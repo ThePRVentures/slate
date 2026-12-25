@@ -193,20 +193,20 @@ The harness is a **stateful supervisor orchestrator** over a shared blackboard, 
 
 ```mermaid
 flowchart TD
-    U([Phase 5 handoff / company]) --> ORQ{​{Orchestrator / Supervisor}}
+    U([Phase 5 handoff / company]) --> ORQ{{Orchestrator / Supervisor}}
 
     ORQ --> S1[Step 1: Intake Agent<br/>Define ContactProfile]
-    S1 -->|Gate: committee defined| FO1{​{Fan-out sourcing}}
+    S1 -->|Gate: committee defined| FO1{{Fan-out sourcing}}
     FO1 --> So1[Sourcing 1]
     FO1 --> So2[Sourcing N]
-    So1 --> FI1{​{Fan-in}}
+    So1 --> FI1{{Fan-in}}
     So2 --> FI1
 
     FI1 -->|Gate: role coverage| S3[Step 3: Identity Resolution<br/>Dedup + attach]
-    S3 -->|Gate: no duplicates| FO2{​{Fan-out verification}}
+    S3 -->|Gate: no duplicates| FO2{{Fan-out verification}}
     FO2 --> V1[Verify 1]
     FO2 --> V2[Verify N]
-    V1 --> FI2{​{Fan-in}}
+    V1 --> FI2{{Fan-in}}
     V2 --> FI2
 
     FI2 -->|Gate: channel verified| S5[Step 5: Scoring Agent<br/>Committee mapping]
@@ -232,7 +232,7 @@ flowchart LR
         U([User])
     end
     subgraph CORE[Orchestration Core]
-        ORQ{​{Orchestrator / Supervisor}}
+        ORQ{{Orchestrator / Supervisor}}
         BB[(Shared State<br/>Blackboard)]
     end
     subgraph AGENTS[Specialist Agents]

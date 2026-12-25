@@ -191,17 +191,17 @@ The harness is a **stateful supervisor orchestrator** coordinating specialist ag
 
 ```mermaid
 flowchart TD
-    U([Phase 2 handoff / company seed]) --> ORQ{​{Orchestrator / Supervisor}}
+    U([Phase 2 handoff / company seed]) --> ORQ{{Orchestrator / Supervisor}}
 
     ORQ --> S1[Step 1: Intake Agent<br/>Build ResearchPlan]
     S1 -->|missing Tier-1 input| HITL1[/HITL: clarify/]
     HITL1 --> S1
-    S1 -->|Gate: plan per focus area| FO{​{Fan-out source collection}}
+    S1 -->|Gate: plan per focus area| FO{{Fan-out source collection}}
 
     FO --> C1[Collector: Website]
     FO --> C2[Collector: News/Filings]
     FO --> C3[Collector: Tech/Jobs/Social]
-    C1 --> FI{​{Fan-in}}
+    C1 --> FI{{Fan-in}}
     C2 --> FI
     C3 --> FI
 
@@ -229,7 +229,7 @@ flowchart LR
         U([User])
     end
     subgraph CORE[Orchestration Core]
-        ORQ{​{Orchestrator / Supervisor}}
+        ORQ{{Orchestrator / Supervisor}}
         BB[(Shared State<br/>Blackboard)]
     end
     subgraph AGENTS[Specialist Agents]

@@ -197,14 +197,14 @@ The harness is a **stateful supervisor orchestrator** that transitions from a **
 
 ```mermaid
 flowchart TD
-    U([Phase 14 handoff: signed contract]) --> ORQ{​{Orchestrator / Supervisor}}
+    U([Phase 14 handoff: signed contract]) --> ORQ{{Orchestrator / Supervisor}}
 
     ORQ --> S1[Step 1: Intake Agent<br/>Delivery + Account Plan]
-    S1 -->|Gate: milestones+KPIs| FO{​{Fan-out implementation}}
+    S1 -->|Gate: milestones+KPIs| FO{{Fan-out implementation}}
     FO --> W1[Workstream: Build]
     FO --> W2[Workstream: Integrate]
     FO --> W3[Workstream: Train]
-    W1 --> FI{​{Fan-in}}
+    W1 --> FI{{Fan-in}}
     W2 --> FI
     W3 --> FI
 
@@ -233,7 +233,7 @@ flowchart LR
         U([Delivery / CSM / AE])
     end
     subgraph CORE[Orchestration Core]
-        ORQ{​{Orchestrator + Long-running Loop}}
+        ORQ{{Orchestrator + Long-running Loop}}
         BB[(Shared State<br/>Durable Account Record)]
     end
     subgraph AGENTS[Specialist Agents]

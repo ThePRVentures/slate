@@ -191,16 +191,16 @@ The harness is a **stateful supervisor orchestrator** over a shared blackboard, 
 
 ```mermaid
 flowchart TD
-    U([Phase 3 handoff / dossier]) --> ORQ{​{Orchestrator / Supervisor}}
+    U([Phase 3 handoff / dossier]) --> ORQ{{Orchestrator / Supervisor}}
 
     ORQ --> S1[Step 1: Intake Agent<br/>Assemble PainContext]
     S1 -->|Gate: context ready| S2[Step 2: Hypothesis Agent<br/>Generate pain hypotheses]
-    S2 -->|Gate: 8+ hypotheses| FO{​{Fan-out evidence linking}}
+    S2 -->|Gate: 8+ hypotheses| FO{{Fan-out evidence linking}}
 
     FO --> E1[Evidence 1]
     FO --> E2[Evidence 2]
     FO --> E3[Evidence N]
-    E1 --> FI{​{Fan-in}}
+    E1 --> FI{{Fan-in}}
     E2 --> FI
     E3 --> FI
 
@@ -227,7 +227,7 @@ flowchart LR
         U([User])
     end
     subgraph CORE[Orchestration Core]
-        ORQ{​{Orchestrator / Supervisor}}
+        ORQ{{Orchestrator / Supervisor}}
         BB[(Shared State<br/>Blackboard)]
     end
     subgraph AGENTS[Specialist Agents]

@@ -194,14 +194,14 @@ The harness is a **stateful supervisor orchestrator** over a shared blackboard, 
 
 ```mermaid
 flowchart TD
-    U([Phase 10 handoff: confirmed pains]) --> ORQ{​{Orchestrator / Supervisor}}
+    U([Phase 10 handoff: confirmed pains]) --> ORQ{{Orchestrator / Supervisor}}
 
     ORQ --> S1[Step 1: Intake Agent<br/>Build QualificationFrame]
-    S1 -->|Gate: all fields present| FO{​{Fan-out gap identification}}
+    S1 -->|Gate: all fields present| FO{{Fan-out gap identification}}
     FO --> G1[Gap: Budget]
     FO --> G2[Gap: Economic Buyer]
     FO --> G3[Gap: Decision Process]
-    G1 --> FI{​{Fan-in}}
+    G1 --> FI{{Fan-in}}
     G2 --> FI
     G3 --> FI
 
@@ -230,7 +230,7 @@ flowchart LR
         U([Sales / User])
     end
     subgraph CORE[Orchestration Core]
-        ORQ{​{Orchestrator / Supervisor}}
+        ORQ{{Orchestrator / Supervisor}}
         BB[(Shared State<br/>Blackboard)]
     end
     subgraph AGENTS[Specialist Agents]

@@ -184,13 +184,13 @@ The harness is a **stateful supervisor orchestrator** over a shared blackboard, 
 
 ```mermaid
 flowchart TD
-    U([Phase 13 handoff: proven value]) --> ORQ{​{Orchestrator / Supervisor}}
+    U([Phase 13 handoff: proven value]) --> ORQ{{Orchestrator / Supervisor}}
 
     ORQ --> S1[Step 1: Intake Agent<br/>Deal File]
-    S1 -->|Gate: scope+value+price| FO{​{Fan-out objection handling}}
+    S1 -->|Gate: scope+value+price| FO{{Fan-out objection handling}}
     FO --> V1[Objection 1]
     FO --> V2[Objection N]
-    V1 --> FI{​{Fan-in}}
+    V1 --> FI{{Fan-in}}
     V2 --> FI
 
     FI -->|Gate: responses ready| S3[Step 3: Proposal Agent<br/>Generate proposal]
@@ -220,7 +220,7 @@ flowchart LR
         U([AE / Approvers / Legal])
     end
     subgraph CORE[Orchestration Core]
-        ORQ{​{Orchestrator + Approval Routing}}
+        ORQ{{Orchestrator + Approval Routing}}
         BB[(Shared State<br/>Blackboard)]
     end
     subgraph AGENTS[Specialist Agents]

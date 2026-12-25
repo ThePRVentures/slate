@@ -200,25 +200,25 @@ The harness is a **stateful supervisor orchestrator** coordinating specialist ag
 
 ```mermaid
 flowchart TD
-    U([Phase 1 handoff / manual criteria]) --> ORQ{​{Orchestrator / Supervisor}}
+    U([Phase 1 handoff / manual criteria]) --> ORQ{{Orchestrator / Supervisor}}
 
     ORQ --> S1[Step 1: Intake Agent<br/>Build DiscoveryQuery]
     S1 -->|missing Tier-1 input| HITL1[/HITL: clarifying questions/]
     HITL1 --> S1
-    S1 -->|Gate: query executable| FO1{​{Fan-out per source/segment}}
+    S1 -->|Gate: query executable| FO1{{Fan-out per source/segment}}
 
     FO1 --> H1[Harvester 1]
     FO1 --> H2[Harvester 2]
     FO1 --> H3[Harvester N]
-    H1 --> FI1{​{Fan-in}}
+    H1 --> FI1{{Fan-in}}
     H2 --> FI1
     H3 --> FI1
 
     FI1 -->|Gate: min volume| S3[Step 3: Entity-Resolution<br/>Dedup & merge]
-    S3 -->|Gate: no duplicates| FO2{​{Fan-out enrichment}}
+    S3 -->|Gate: no duplicates| FO2{{Fan-out enrichment}}
     FO2 --> E1[Enrichment 1]
     FO2 --> E2[Enrichment N]
-    E1 --> FI2{​{Fan-in}}
+    E1 --> FI2{{Fan-in}}
     E2 --> FI2
 
     FI2 -->|Gate: must-haves resolved| S5[Step 5: Scoring Agent<br/>Filter + weighted rubric]
@@ -244,7 +244,7 @@ flowchart LR
         U([User])
     end
     subgraph CORE[Orchestration Core]
-        ORQ{​{Orchestrator / Supervisor}}
+        ORQ{{Orchestrator / Supervisor}}
         BB[(Shared State<br/>Blackboard)]
     end
     subgraph AGENTS[Specialist Agents]

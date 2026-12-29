@@ -1,0 +1,47 @@
+flowchart TD
+  IN(["Stage 7: incoming brief / previous stage artifact"])
+  S1["1. Plan the outreach<br/>Owner: SDR + Account owner<br/>Output: an outreach plan"]
+  G1{"Required inputs + records + human review complete?"}
+  S2["2. Research each person for personalization<br/>Owner: SDR<br/>Output: personalization notes"]
+  G2{"Required inputs + records + human review complete?"}
+  S3["3. Write the messages<br/>Owner: SDR / Copy<br/>Output: draft messages"]
+  G3{"Required inputs + records + human review complete?"}
+  S4["4. Review for quality and compliance<br/>Owner: Manager/Compliance<br/>Output: approved messages"]
+  G4{"Required inputs + records + human review complete?"}
+  S5["5. Schedule and send<br/>Owner: SDR<br/>Output: a send log"]
+  G5{"Required inputs + records + human review complete?"}
+  S6["6. Monitor and triage replies<br/>Owner: SDR<br/>Output: categorized responses"]
+  G6{"Required inputs + records + human review complete?"}
+  S7["7. Optimize and hand off<br/>Owner: SDR + Account owner<br/>Output: the list of warm responders for Stage 8"]
+  G7{"Required inputs + records + human review complete?"}
+  IN --> S1
+  S1 --> G1
+  G1 -->|"No: correct this step"| S1
+  G1 -->|"Yes: approve output"| S2
+  S2 --> G2
+  G2 -->|"No: correct this step"| S2
+  G2 -->|"Yes: approve output"| S3
+  S3 --> G3
+  G3 -->|"No: correct this step"| S3
+  G3 -->|"Yes: approve output"| S4
+  S4 --> G4
+  G4 -->|"No: correct this step"| S4
+  G4 -->|"Yes: approve output"| S5
+  S5 --> G5
+  G5 -->|"No: correct this step"| S5
+  G5 -->|"Yes: approve output"| S6
+  S6 --> G6
+  G6 -->|"No: correct this step"| S6
+  G6 -->|"Yes: approve output"| S7
+  S7 --> G7
+  G7 -->|"No: correct this step"| S7
+  G7 -->|"Yes: approve output"| OUT
+  OUT(["Approved artifact to Stage 8"])
+  HOLD(["Hold / nurture; do not advance"])
+  STOP(["Stop / exclude; preserve evidence"])
+  S4 -.->|"Quality or compliance fails: rewrite"| S3
+  S6 -.->|"Reply / opt-out: stop sequence"| STOP
+  S7 -.->|"No response: revise compliant messaging"| S3
+  S7 -.->|"Not now: nurture; only interested responders advance"| HOLD
+  classDef step fill:#f0f5ff,stroke:#4966dd,color:#17223b;
+  class S1,S2,S3,S4,S5,S6,S7 step;

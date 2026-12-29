@@ -1,0 +1,47 @@
+flowchart TD
+  IN(["Stage 15: incoming brief / previous stage artifact"])
+  S1["1. Plan delivery and the account<br/>Owner: PM + CSM<br/>Output: delivery plan + account plan"]
+  G1{"Required inputs + records + human review complete?"}
+  S2["2. Implement<br/>Owner: Delivery team, in parallel streams<br/>Output: a working, accepted implementation"]
+  G2{"Required inputs + records + human review complete?"}
+  S3["3. Go live and drive adoption<br/>Owner: PM + CSM<br/>Output: a live solution + adoption state"]
+  G3{"Required inputs + records + human review complete?"}
+  S4["4. Measure outcomes<br/>Owner: CSM + analyst<br/>Output: an outcome report"]
+  G4{"Required inputs + records + human review complete?"}
+  S5["5. Manage the relationship and health<br/>Owner: CSM<br/>Output: an account health read"]
+  G5{"Required inputs + records + human review complete?"}
+  S6["6. Spot risk and find expansion<br/>Owner: Reviewer + AE<br/>Output: risk flags + expansion ideas"]
+  G6{"Required inputs + records + human review complete?"}
+  S7["7. Renew, get advocacy and loop back<br/>Owner: AE + CSM<br/>Output: a relationship report + expansion hand-back that restarts the lifecycle"]
+  G7{"Required inputs + records + human review complete?"}
+  IN --> S1
+  S1 --> G1
+  G1 -->|"No: correct this step"| S1
+  G1 -->|"Yes: approve output"| S2
+  S2 --> G2
+  G2 -->|"No: correct this step"| S2
+  G2 -->|"Yes: approve output"| S3
+  S3 --> G3
+  G3 -->|"No: correct this step"| S3
+  G3 -->|"Yes: approve output"| S4
+  S4 --> G4
+  G4 -->|"No: correct this step"| S4
+  G4 -->|"Yes: approve output"| S5
+  S5 --> G5
+  G5 -->|"No: correct this step"| S5
+  G5 -->|"Yes: approve output"| S6
+  S6 --> G6
+  G6 -->|"No: correct this step"| S6
+  G6 -->|"Yes: approve output"| S7
+  S7 --> G7
+  G7 -->|"No: correct this step"| S7
+  G7 -->|"Yes: approve output"| OUT
+  OUT(["Relationship maintained; expansion returns to Stage 4 / 5"])
+  STAGE4(["Return to Stage 4"])
+  STAGE5(["Return to Stage 5"])
+  S5 -.->|"Low adoption: support and retrain"| S3
+  S6 -.->|"Churn risk: recovery plan"| S5
+  S7 -.->|"Expansion hypothesis: re-enter pain identification"| STAGE4
+  S7 -.->|"Evidence-backed expansion: reassess opportunity"| STAGE5
+  classDef step fill:#f0f5ff,stroke:#4966dd,color:#17223b;
+  class S1,S2,S3,S4,S5,S6,S7 step;

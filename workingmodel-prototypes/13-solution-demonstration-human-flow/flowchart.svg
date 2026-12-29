@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1730" viewBox="0 0 1440 1730" role="img" aria-labelledby="title desc">
+<title id="title">Solution Demonstration workflow</title>
+<desc id="desc">Seven human-owned steps, artifact handoffs, approval gate, and labeled exception routes.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#607e98"/></marker></defs>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#29394c}.small{font-size:14px;fill:#64758b}.title{font-size:25px;font-weight:700}.node{fill:#fff;stroke:#d4dfe9;stroke-width:1.5}.edge{fill:none;stroke:#607e98;stroke-width:1.8;marker-end:url(#arrow)}.back{fill:none;stroke:#b17c30;stroke-width:1.5;stroke-dasharray:6 4;marker-end:url(#arrow)}</style>
+<rect width="1440" height="1730" fill="#f5f7fa"/>
+<text x="40" y="48" class="title">13 · Solution Demonstration</text>
+<text x="40" y="78" class="small">Source-derived process · each approved output becomes the next step’s input · all execution is simulated</text>
+<rect x="230" y="105" width="750" height="52" rx="26" fill="#eaf2f8"/>
+<text x="250" y="137">INPUT · Leadership brief / approved previous-stage handoff</text>
+<path class="edge" d="M605 157 V195"/>
+<a href="index.html#step-1" target="_top"><rect class="node" x="230" y="195" width="750" height="140" rx="12"/>
+<text x="250" y="223" font-size="19" font-weight="700">1. Plan the demo</text>
+<text x="250" y="247" class="small">Owner: SE + AE</text>
+<text x="250" y="272" class="small">OUTPUT: a demo plan</text>
+<text x="250" y="316" class="small">Gate: required fields + record rows + evidence review + explicit approval</text></a>
+<path class="edge" d="M605 335 V375"/>
+<a href="index.html#step-2" target="_top"><rect class="node" x="230" y="375" width="750" height="140" rx="12"/>
+<text x="250" y="403" font-size="19" font-weight="700">2. Build the prototype &amp; materials</text>
+<text x="250" y="427" class="small">Owner: SE + Dev</text>
+<text x="250" y="452" class="small">OUTPUT: demo artifacts</text>
+<text x="250" y="496" class="small">Gate: required fields + record rows + evidence review + explicit approval</text></a>
+<path class="edge" d="M605 515 V555"/>
+<a href="index.html#step-3" target="_top"><rect class="node" x="230" y="555" width="750" height="140" rx="12"/>
+<text x="250" y="583" font-size="19" font-weight="700">3. Dry run &amp; QA</text>
+<text x="250" y="607" class="small">Owner: SE + Reviewer</text>
+<text x="250" y="632" class="small">OUTPUT: a validated demo</text>
+<text x="250" y="676" class="small">Gate: required fields + record rows + evidence review + explicit approval</text></a>
+<path class="edge" d="M605 695 V735"/>
+<a href="index.html#step-4" target="_top"><rect class="node" x="230" y="735" width="750" height="140" rx="12"/>
+<text x="250" y="763" font-size="19" font-weight="700">4. Deliver the demo</text>
+<text x="250" y="787" class="small">Owner: AE + SE, with the customer</text>
+<text x="250" y="812" class="small">OUTPUT: session notes (reactions + questions)</text>
+<text x="250" y="856" class="small">Gate: required fields + record rows + evidence review + explicit approval</text></a>
+<path class="edge" d="M605 875 V915"/>
+<a href="index.html#step-5" target="_top"><rect class="node" x="230" y="915" width="750" height="140" rx="12"/>
+<text x="250" y="943" font-size="19" font-weight="700">5. Capture &amp; analyze feedback</text>
+<text x="250" y="967" class="small">Owner: SE + AE</text>
+<text x="250" y="992" class="small">OUTPUT: a feedback analysis</text>
+<text x="250" y="1036" class="small">Gate: required fields + record rows + evidence review + explicit approval</text></a>
+<path class="edge" d="M605 1055 V1095"/>
+<a href="index.html#step-6" target="_top"><rect class="node" x="230" y="1095" width="750" height="140" rx="12"/>
+<text x="250" y="1123" font-size="19" font-weight="700">6. Judge real fit</text>
+<text x="250" y="1147" class="small">Owner: Reviewer + AE</text>
+<text x="250" y="1172" class="small">OUTPUT: a demo outcome + open objections</text>
+<text x="250" y="1216" class="small">Gate: required fields + record rows + evidence review + explicit approval</text></a>
+<path class="edge" d="M605 1235 V1275"/>
+<a href="index.html#step-7" target="_top"><rect class="node" x="230" y="1275" width="750" height="140" rx="12"/>
+<text x="250" y="1303" font-size="19" font-weight="700">7. Report &amp; hand off</text>
+<text x="250" y="1327" class="small">Owner: AE</text>
+<text x="250" y="1352" class="small">OUTPUT: the demo outcome for Stage 14</text>
+<text x="250" y="1396" class="small">Gate: required fields + record rows + evidence review + explicit approval</text></a>
+<text x="1000" y="1287" class="small">Re-demo: rebuild and repeat QA</text>
+<path class="back" d="M230 1345 H65 V445 H230"/>
+<text x="70" y="1340" class="small">↩ S2</text>
+<text x="1000" y="1331" class="small">Fit not proven: return to engineering</text>
+<path class="back" d="M980 1337 H990"/>
+<path class="edge" d="M605 1415 V1470"/>
+<path d="M605 1470 L780 1520 L605 1570 L430 1520 Z" fill="#eaf2f8" stroke="#486d8d"/>
+<text x="496" y="1518" font-size="16">Final human approval</text>
+<text x="510" y="1540" class="small">All gates satisfied?</text>
+<path class="edge" d="M605 1570 V1620"/>
+<text x="618" y="1597" class="small">Yes</text>
+<rect x="230" y="1620" width="750" height="60" rx="25" fill="#e8f2ec"/>
+<text x="250" y="1657">OUTPUT · Approved handoff → Stage 14</text>
+<path class="back" d="M430 1520 H180 V1345 H230"/>
+<text x="205" y="1500" class="small">No: rework / hold</text>
+</svg>

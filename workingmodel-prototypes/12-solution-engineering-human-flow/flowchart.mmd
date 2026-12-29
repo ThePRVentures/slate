@@ -1,0 +1,42 @@
+flowchart TD
+  IN(["Stage 12: incoming brief / previous stage artifact"])
+  S1["1. Assemble the brief<br/>Owner: SE + AE<br/>Output: a solution brief"]
+  G1{"Required inputs + records + human review complete?"}
+  S2["2. Generate options<br/>Owner: SE / architect<br/>Output: candidate options"]
+  G2{"Required inputs + records + human review complete?"}
+  S3["3. Design the architecture<br/>Owner: Architect<br/>Output: architectures per option"]
+  G3{"Required inputs + records + human review complete?"}
+  S4["4. Estimate effort, cost and risk<br/>Owner: Delivery lead<br/>Output: estimated options"]
+  G4{"Required inputs + records + human review complete?"}
+  S5["5. Score and recommend<br/>Owner: SE + AE<br/>Output: a recommendation"]
+  G5{"Required inputs + records + human review complete?"}
+  S6["6. Technical review<br/>Owner: Senior architect<br/>Output: a validated solution + technical risks"]
+  G6{"Required inputs + records + human review complete?"}
+  S7["7. Package the design and hand off<br/>Owner: SE<br/>Output: the solution design doc for Stage 13"]
+  G7{"Required inputs + records + human review complete?"}
+  IN --> S1
+  S1 --> G1
+  G1 -->|"No: correct this step"| S1
+  G1 -->|"Yes: approve output"| S2
+  S2 --> G2
+  G2 -->|"No: correct this step"| S2
+  G2 -->|"Yes: approve output"| S3
+  S3 --> G3
+  G3 -->|"No: correct this step"| S3
+  G3 -->|"Yes: approve output"| S4
+  S4 --> G4
+  G4 -->|"No: correct this step"| S4
+  G4 -->|"Yes: approve output"| S5
+  S5 --> G5
+  G5 -->|"No: correct this step"| S5
+  G5 -->|"Yes: approve output"| S6
+  S6 --> G6
+  G6 -->|"No: correct this step"| S6
+  G6 -->|"Yes: approve output"| S7
+  S7 --> G7
+  G7 -->|"No: correct this step"| S7
+  G7 -->|"Yes: approve output"| OUT
+  OUT(["Approved artifact to Stage 13"])
+  S6 -.->|"Technical risk: redesign / spike"| S3
+  classDef step fill:#f0f5ff,stroke:#4966dd,color:#17223b;
+  class S1,S2,S3,S4,S5,S6,S7 step;

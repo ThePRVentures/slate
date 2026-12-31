@@ -1,0 +1,59 @@
+/* Readable neutral surfaces without increasing the workspace footprint. */
+body{color:var(--text-strong)}
+h1,h2,h3,strong{color:var(--text-strong)}
+p,label,summary{color:var(--text-secondary)}
+small,.hint,.subtitle,.muted,.eyebrow{color:var(--text-muted)}
+input,select,textarea{color:var(--text-strong);border-color:var(--border-clear)}
+input::placeholder,textarea::placeholder{color:#686868;opacity:1}
+button,.button{color:#353535;border-color:var(--border-clear)}
+.primary{color:#fff;background:#176bc0;border-color:#176bc0}
+.primary:hover{background:#12589f;border-color:#12589f}
+.auth-card .primary{background:#365fae;border-color:#365fae}
+.auth-card .primary:hover{background:#2c5096;border-color:#2c5096}
+button:disabled{opacity:1;background:#eee;color:#707070;border-color:#d2d2d2;cursor:not-allowed}
+.quiet{border-color:transparent}
+.danger{color:#a0322c;border-color:#c28a85}
+.notice.error{color:#9c2828;background:#fff5f5;border-color:#d4a2a2}
+.notice.warning{color:#775013;background:#fff8e8}
+.sidebar{background:#f6f6f6;border-color:#d5d5d5}
+.nav-caption,.workspace-tag,.side-footer p,.user-block small{color:#606060}
+.nav-item,.nav-item span{color:#535353}
+.nav-item.selected{background:#e4e4e4;color:#242424}
+.opened-project,.stage-summary-link{color:#303030}
+.stage-branch>summary,.substep-list a,.substep-list button{color:#4b4b4b}
+.stage-branch summary small,.stage-index,.planned-substep{color:#646464}
+.substep-list a>span,.substep-list button>span,.planned-substep>span{color:#626262}
+.substep-list{border-left-color:#c9c9c9}
+.stage-branch.current-stage>summary{background:#e6e6e6;color:#292929}
+.substep-list [aria-current=step]{background:#dedede;color:#242424;box-shadow:inset 2px 0 #5b5b5b}
+.substep-list a:hover,.substep-list button:hover{background:#e5e5e5}
+.read-field{border-bottom-color:#d5d5d5}
+.read-field>span,.unfilled{color:#626262}
+.read-field>div{color:#303030}
+.read-field>span{font-size:11px}
+.stage-branch summary small{font-size:10px}
+.substep-list a,.substep-list button,.planned-substep{font-size:11px}
+.discovery-meta,.discovery-titlebar>.discovery-meta,.step-meta,.discovery-back,.title-separator{color:#606060}
+.info-icon{color:#4d4d4d;border-color:#777}
+.help-tooltip{border-color:#bcbcbc;box-shadow:0 5px 18px #0003;color:#343434}
+.help-tooltip>strong,.upstream-context summary{color:#3f3f3f}
+.upstream-context summary small{color:#626262}
+.step-controls .upstream-context{border-color:#c9c9c9;background:#f8f8f8}
+.tool-record,.card,.account-item,.score-segment,.link-picker,.sensitivity{border-color:#cecece}
+.discovery-empty{color:#626262;background:#f8f8f8;border-color:#bcbcbc}
+.rank-table th,.project-table th{color:#555;background:#f3f3f3}
+.rank-table td,.rank-table th,.project-table td,.project-table th{border-color:#d5d5d5}
+.row-summary,.view-note,.result-count,.properties dt,.activity small,.link-picker legend{color:#626262}
+.badge,.count{color:#555;background:#ededed}
+.edit-view-switch{border-color:#c2c2c2;background:#ededed}
+.edit-view-switch button{color:#555}
+.edit-view-switch button[aria-pressed=true]{color:#222;background:#fff;box-shadow:0 1px 3px #0002}
+.discovery-tree summary{color:#424242}
+.output-document pre{color:#333;border-color:#cecece;background:#fafafa}
+.auth-card label,.auth-switch,.auth-note{color:#595959}
+.auth-card input{border-color:#aaa}
+.auth-switch a{color:#176bc0}
+.toast{border-color:#bdbdbd;color:#333}
+.save-dialog{border-color:#bdbdbd}
+:is(a,button,summary):focus-visible{outline:2px solid #176bc0;outline-offset:3px}
+:is(input,textarea,select):focus{outline:2px solid #176bc066;border-color:#176bc0}

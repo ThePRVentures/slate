@@ -55,6 +55,26 @@ export async function discoveryBrowser(page, context, projectURL) {
   const background = await sidebar.locator('.current-stage > summary').evaluate(el => getComputedStyle(el).backgroundColor);
   const channels = background.match(/\d+/g).slice(0, 3);
   assert.equal(new Set(channels).size, 1, 'Selected stage uses neutral grey, not green');
+  const contrasts = await page.evaluate(() => {
+    const luminance = color => {
+      const rgb = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => {
+        const c = n / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+      });
+      return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+    };
+    return ['.read-field>span', '.unfilled', '.stage-branch summary small', '.substep-list [aria-current=step]', '.discovery-titlebar>button'].map(selector => {
+      const el = document.querySelector(selector);
+      let parent = el, background;
+      while (parent) {
+        const bg = getComputedStyle(parent).backgroundColor;
+        if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') { background = bg; break; }
+        parent = parent.parentElement;
+      }
+      const a = luminance(getComputedStyle(el).color), b = luminance(background || 'rgb(255, 255, 255)');
+      return { selector, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+    });
+  });
+  for (const result of contrasts) assert.ok(result.ratio >= 4.5, `${result.selector} text contrast: ${result.ratio}`);
   const toolHeading = await page.getByRole('heading', { name: 'Brief canvas', exact: true }).boundingBox();
   const toolIcon = await page.getByLabel('Information: Build a useful brief').boundingBox();
   assert.ok(toolIcon.x >= toolHeading.x + toolHeading.width && Math.abs(toolIcon.y + toolIcon.height / 2 - toolHeading.y - toolHeading.height / 2) < 3);
@@ -113,13 +133,20 @@ export async function discoveryBrowser(page, context, projectURL) {
   await page.getByRole('button', { name: 'View', exact: true }).click();
   await dialog.getByRole('button', { name: 'Save & continue' }).click();
   await page.locator('.read-only-tool').waitFor();
+  await page.locator('.toast').getByText('Discovery draft saved.', { exact: true }).waitFor();
+  assert.equal(await page.locator('.content > .notice.success').count(), 0);
+  assert.equal(await page.locator('.toast-region').evaluate(el => getComputedStyle(el).position), 'fixed');
+  const beforeDismiss = await page.locator('.discovery-titlebar').boundingBox();
+  await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click();
+  assert.equal(await page.locator('.toast').count(), 0);
+  assert.deepEqual(await page.locator('.discovery-titlebar').boundingBox(), beforeDismiss);
   assert.equal(await page.locator('.step-tool input, .step-tool textarea, .step-tool select').count(), 0);
   await page.locator('.read-field').getByText('Keep this unsaved draft', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   assert.equal(await page.getByLabel('What we actually deliver', { exact: true }).inputValue(), 'Keep this unsaved draft');
   await sidebar.getByRole('button', { name: 'Brainstorm candidate markets', exact: false }).click();
   await page.getByRole('heading', { name: STEPS[1].title, exact: true }).waitFor();
-  assert.match(await sidebar.locator('[aria-current=step]').textContent(), /Brainstorm/);
+  await sidebar.locator('[aria-current=step]').filter({ hasText: 'Brainstorm' }).waitFor();
   await sidebar.getByRole('button', { name: 'Kickoff & briefing', exact: false }).click();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   assert.equal(await page.getByLabel('What we actually deliver', { exact: true }).inputValue(), 'Keep this unsaved draft');

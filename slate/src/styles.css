@@ -196,6 +196,12 @@ h2{font-size:15px}
 }
 
 /* Dense workspace rhythm: keep content readable without oversized empty panels. */
+/* Shared high-contrast tokens; component overrides are applied below. */
+:root{--text-strong:#242424;--text-secondary:#535353;--text-muted:#626262;--border-clear:#c2c2c2;--line:#d5d5d5;--muted:#626262}
+.toast-region{position:fixed;right:18px;bottom:18px;z-index:1000;width:min(420px,calc(100vw - 32px));pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1px solid #ddd;border-radius:7px;box-shadow:0 5px 24px #0002;color:#444;font-size:12px;pointer-events:auto}
+.toast>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast>button{flex-shrink:0;padding:4px;min-height:28px;min-width:28px}
 .discovery-titlebar{gap:8px;margin-bottom:14px;flex-wrap:nowrap}
 .discovery-titlebar>h1{flex:0 1 auto;font-size:16px;white-space:nowrap}
 .title-separator{color:#aaa;flex-shrink:0}

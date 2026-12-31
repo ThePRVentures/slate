@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { api } from './api';
+import { ExpandableText } from './content-overflow';
 
 export function Link({ to, children, ...props }) {
   return <a href={to} {...props}>{children}</a>;
 }
-export function ErrorNotice({ message }) { return message ? <div className="notice error" role="alert">{message}</div> : null; }
+export function ErrorNotice({ message }) { return message ? <div className="notice error" role="alert"><ExpandableText title="Error details">{message}</ExpandableText></div> : null; }
 export function Heading({ icon = '▧', title, subtitle, children }) {
   return <div className="page-heading"><div className="page-symbol" aria-hidden="true">{icon}</div><div className="heading-row"><div><h1>{title}</h1>{subtitle && <p className="subtitle">{subtitle}</p>}</div>{children}</div></div>;
 }

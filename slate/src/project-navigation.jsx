@@ -33,7 +33,7 @@ export function ProjectNavigation({ id, route }) {
   const completed = live?.completed ?? resource.data?.data.completed ?? [];
   const current = inDiscovery ? live?.view === 'summary' ? null : live?.step ?? (Number(route.split('/')[4]) || null) : Math.min(completed.length + 1, 7);
   const project = live?.project ?? resource.data?.project;
-  return <section className="project-navigation" aria-label="Opened project"><span className="nav-caption">OPEN PROJECT</span>
+  return <section className="project-navigation" aria-label="Opened project">
     {resource.loading && !project ? <p className="hint">Loading project…</p> : resource.error && !project ? <p className="hint">Project navigation unavailable.</p> : <>
       <Link className="opened-project" to={`#/projects/${id}`} aria-current={route === `/projects/${id}` ? 'page' : undefined}>▤ <span>{project?.name}</span></Link>
       <nav aria-label="Project stages"><ol className="stage-list">{STAGES.map(([title, steps], i) => <li key={title}>

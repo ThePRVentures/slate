@@ -9,6 +9,7 @@ import { ProjectNavigation } from './project-navigation';
 import { ErrorNotice, Link, Loading } from './components';
 import './styles.css';
 import './contrast.css';
+import './overflow.css';
 import { allowNavigation } from './navigation';
 
 function App() {

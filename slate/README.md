@@ -71,6 +71,10 @@ Use the same hostname/port consistently. Localhost and 127.0.0.1 have separate c
 
 ## Market Discovery workbench
 
+### Long content
+
+Long descriptions and read-only field values use a short preview with **More**, opening a full-content dialog with its own scrollbar. Activity, project/account lists, discovery collections, ranking tables, linked-record pickers, input context and the hierarchy have bounded scroll areas with **View more / View less** when needed. Expanding a list preserves mounted inputs and drafts; no data is shortened in storage or exports. Textareas scroll internally and cannot be resized beyond the workspace height limit. Dialogs support Escape, a Close button and focus restoration. Activity shows the latest 40 entries supplied by the existing API; View more expands that loaded list, not older server history.
+
 Substeps open in **View** mode. The View/Edit controls sit alongside the title and step metadata. When an edited discovery draft would be left (substep, summary, project link, logout, or in-app browser history), a dialog offers **Save & continue**, **Discard changes**, or **Stay**. Failed saves keep the dialog and draft open. Closing/reloading the browser tab uses the browser's native unsaved-changes warning; browsers do not permit a custom save dialog or reliable asynchronous saving while a tab is closing. Cancel that warning, save inside Slate, then close the tab.
 
 When a project is open, the main sidebar shows its name and all **15 expandable lifecycle stages**, each with its substeps. Market Discovery opens by default and highlights the current tool (or the first incomplete substep on the project overview). Its substeps navigate directly to the workbench and preserve unsaved drafts when switching tools. Stages 2–15 are roadmap outlines marked **Planned · not available yet**; they do not pretend to be implemented tools. The project navigation scrolls independently on desktop and is height-limited on mobile.

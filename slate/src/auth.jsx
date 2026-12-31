@@ -1,3 +1,4 @@
+import { ExpandableText, ScrollCollection } from './content-overflow';
 import React, { useState } from 'react';
 import { api } from './api';
 import { ErrorNotice, Heading, Link, PasswordField } from './components';
@@ -37,7 +38,7 @@ export function AccountPage({ session, onSession, notify }) {
       setCurrent(''); setNew(''); setConfirm(''); notify('Password updated. Your other sessions have been signed out.'); location.hash = '#/projects';
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
-  return <><Heading icon="⚙" title="My account" subtitle="Keep your account secure." /><section className="card narrow"><h2>{session.user.name}</h2><p>{session.user.email}</p><span className="badge">{session.user.role === 'admin' ? 'Admin' : 'Member'}</span>
+  return <><Heading icon="⚙" title="My account" subtitle="Keep your account secure." /><section className="card narrow"><ExpandableText title="Account name"><h2>{session.user.name}</h2></ExpandableText><ExpandableText title="Account email">{session.user.email}</ExpandableText><span className="badge">{session.user.role === 'admin' ? 'Admin' : 'Member'}</span>
     {session.user.mustChangePassword && <div className="notice warning">You are using a temporary password. Set your own password to continue.</div>}
     <ErrorNotice message={error} /><form className="stack" onSubmit={submit}><PasswordField label="Current password" name="currentPassword" value={currentPassword} onChange={setCurrent} autoComplete="current-password" minLength={undefined} /><PasswordField label="New password" name="newPassword" value={newPassword} onChange={setNew} /><PasswordField label="Confirm new password" name="confirm" value={confirm} onChange={setConfirm} /><p className="hint">12–128 characters. All earlier sessions are revoked when you change your password.</p><button className="primary" disabled={busy}>{busy ? 'Updating…' : 'Update password'}</button></form></section></>;
 }

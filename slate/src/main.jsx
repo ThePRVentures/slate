@@ -1,19 +1,40 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api } from './api';
 import { AuthPage, AccountPage } from './auth';
 import { ProjectsPage, ProjectEditor, ProjectPage } from './projects';
 import { AdminPage } from './admin';
+import { DiscoveryPage } from './discovery';
+import { ProjectNavigation } from './project-navigation';
 import { ErrorNotice, Link, Loading } from './components';
 import './styles.css';
+import { allowNavigation } from './navigation';
 
 function App() {
   const [session, setSession] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [route, setRoute] = useState(location.hash.slice(1) || '/projects');
+  const acceptedHash = useRef(location.hash || '#/projects');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('slate-sidebar-collapsed') === 'true'; } catch { return false; }
+  });
+  function toggleSidebar() {
+    setSidebarCollapsed(value => {
+      try { localStorage.setItem('slate-sidebar-collapsed', String(!value)); } catch { /* Storage may be unavailable. */ }
+      return !value;
+    });
+  }
   const refresh = useCallback(async () => { try { const data = await api('/session'); setSession(data); setError(''); return data; } catch (e) { setError(e.message); } }, []);
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => {
-    const nav = () => { setRoute(location.hash.slice(1) || '/projects'); window.scrollTo(0, 0); };
+    const nav = async () => {
+      const target = location.hash || '#/projects';
+      if (target === acceptedHash.current) return;
+      // Keep the current editor mounted while resolving browser back/forward or typed hashes.
+      history.replaceState(null, '', acceptedHash.current);
+      if (!await allowNavigation()) return;
+      history.replaceState(null, '', target); acceptedHash.current = target;
+      setRoute(target.slice(1)); window.scrollTo(0, 0);
+    };
     const expiry = () => refresh(); const focus = () => refresh();
     window.addEventListener('hashchange', nav); window.addEventListener('slate-session-expired', expiry); window.addEventListener('focus', focus);
     const interval = setInterval(refresh, 30000);
@@ -27,24 +48,30 @@ function App() {
     else if (session.user && ['/login', '/register'].includes(route)) location.hash = '#/projects';
   }, [session, route]);
   async function logout() {
+    if (!await allowNavigation()) return;
     try { setSession(await api('/auth/logout', { method: 'POST', body: {} })); setNotice(''); location.hash = '#/login'; }
     catch (e) { setError(e.message); }
   }
   const brand = <Link className="brand" to={session?.user ? '#/projects' : '#/login'}><span className="brand-icon">S</span>Slate</Link>;
   if (!session) return <><header className="public-header">{brand}</header><main className="public-main"><Loading /><ErrorNotice message={error} />{error && <button onClick={refresh}>Retry connection</button>}</main></>;
   if (!session.user) return <><header className="public-header">{brand}</header><main className="public-main"><AuthPage key={route} register={route === '/register'} session={session} onSession={setSession} refresh={refresh} /></main></>;
-  let page, breadcrumb = 'Projects';
-  if (route === '/account' || session.user.mustChangePassword) { page = <AccountPage session={session} onSession={setSession} notify={setNotice} />; breadcrumb = 'My account'; }
+  let page;
+  if (route === '/account' || session.user.mustChangePassword) { page = <AccountPage session={session} onSession={setSession} notify={setNotice} />; }
   else if (route === '/admin') {
-    breadcrumb = 'Accounts & access';
     page = session.user.role === 'admin' ? <AdminPage notify={setNotice} refreshSession={refresh} /> : <ErrorNotice message="Administrator access required." />;
   } else if (route === '/projects/new') page = <ProjectEditor notify={setNotice} />;
-  else if (/^\/projects\/\d+(\/edit)?$/.test(route)) {
+   else if (/^\/projects\/\d+\/discovery(?:\/[1-7])?$/.test(route)) {
+     const id = route.split('/')[2];
+     page = <DiscoveryPage key={id} id={id} initialStep={Number(route.split('/')[4]) || undefined} notify={setNotice} />;
+   }
+   else if (/^\/projects\/\d+(\/edit)?$/.test(route)) {
     const [, id, edit] = route.match(/^\/projects\/(\d+)(\/edit)?$/);
     page = <ProjectPage key={route} id={id} edit={!!edit} notify={setNotice} />;
   } else if (route === '/projects' || route === '/') page = <ProjectsPage />;
   else page = <><h1>Page not found</h1><Link to="#/projects">Back to projects</Link></>;
-  return <div className="shell"><aside className="sidebar">{brand}<div className="user-block"><span className="avatar">{session.user.name[0]?.toUpperCase()}</span><div><strong>{session.user.name}</strong><small>{session.user.email}</small></div></div><nav aria-label="Workspace"><span className="nav-caption">Workspace</span><Link className={'nav-item ' + (route.startsWith('/projects') ? 'selected' : '')} to="#/projects"><span aria-hidden="true">▧</span>Projects</Link><Link className={'nav-item ' + (route === '/account' ? 'selected' : '')} to="#/account"><span aria-hidden="true">⚙</span>My account</Link>{session.user.role === 'admin' && <><span className="nav-caption">Administration</span><Link className={'nav-item ' + (route === '/admin' ? 'selected' : '')} to="#/admin"><span aria-hidden="true">♙</span>Accounts & access</Link></>}</nav><div className="side-footer"><p>One shared workspace.<br />Same project access for everyone.</p><button className="quiet" onClick={logout}>Log out ↗</button></div></aside><div className="main-column"><header className="topbar"><Link to="#/projects">Slate</Link><span>/</span><span>{breadcrumb}</span><span className="top-role">{session.user.role === 'admin' ? 'Admin' : 'Member'}</span></header><main className="content"><ErrorNotice message={error} />{notice && <div className="notice success" role="status">{notice}</div>}{page}</main></div></div>;
+  const sidebarToggle = <button className={'sidebar-toggle ' + (sidebarCollapsed ? 'sidebar-reopen' : 'quiet')} type="button" aria-controls="workspace-sidebar" aria-expanded={!sidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path d={sidebarCollapsed ? 'm13 9 3 3-3 3' : 'm16 9-3 3 3 3'} /></svg></button>;
+  const openedProject = !session.user.mustChangePassword && route.match(/^\/projects\/(\d+)(?:\/|$)/)?.[1];
+  return <div className={"shell" + (sidebarCollapsed ? " sidebar-collapsed" : "")}><aside id="workspace-sidebar" className="sidebar" hidden={sidebarCollapsed}><div className="sidebar-heading">{brand}{sidebarToggle}</div><div className="user-block"><span className="avatar">{session.user.name[0]?.toUpperCase()}</span><div><strong>{session.user.name}</strong><small>{session.user.email}</small></div></div><div className="sidebar-scroll"><nav aria-label="Workspace"><span className="nav-caption">Workspace</span><Link className={'nav-item ' + (route.startsWith('/projects') ? 'selected' : '')} to="#/projects"><span aria-hidden="true">▧</span>Projects</Link><Link className={'nav-item ' + (route === '/account' ? 'selected' : '')} to="#/account"><span aria-hidden="true">⚙</span>My account</Link>{session.user.role === 'admin' && <><span className="nav-caption">Administration</span><Link className={'nav-item ' + (route === '/admin' ? 'selected' : '')} to="#/admin"><span aria-hidden="true">♙</span>Accounts & access</Link></>}</nav>{openedProject && <ProjectNavigation key={openedProject} id={openedProject} route={route} />}</div><div className="side-footer"><p>One shared workspace.<br />Same project access for everyone.</p><button className="quiet" onClick={logout}>Log out ↗</button></div></aside><div className="main-column">{sidebarCollapsed && sidebarToggle}<main className="content"><ErrorNotice message={error} />{notice && <div className="notice success" role="status">{notice}</div>}{page}</main></div></div>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

@@ -4,7 +4,7 @@ Validated in the supplied Windows environment using Node.js 20.10.0 and installe
 
 ## Results
 
-- `npm test`: **9 tests passed**, 0 failed (backend integration and environment-file startup checks).
+- `npm test`: **12 tests passed**, 0 failed (backend integration, Market Discovery and environment-file startup checks).
 - `npm run build`: React/Vite production build passed.
 - `node tests/dev-smoke.js`: same-origin development server serves the React entry, transformed JSX and session API successfully.
 - `npm run test:browser`: live React browser scenario passed, with no captured JavaScript runtime exceptions.
@@ -25,6 +25,8 @@ Validated in the supplied Windows environment using Node.js 20.10.0 and installe
 
 ## Live frontend coverage
 
+- Market Discovery: all seven tools filled through the UI, sequential completion, source-linked ratings, 4.05/5 weighted score, blocking/resolving a high-severity challenge, hierarchy, Markdown export, mobile layout, stale-write rejection and upstream invalidation.
+- Project create/edit forms no longer expose status or due date; archive/restore remain separate management actions.
 - Login page hides Create account while registration is disabled.
 - Administrator enables registration and creates a member through the real UI.
 - A separate browser session self-registers as a member, sees the admin's project and edits it.
@@ -38,4 +40,4 @@ Validated in the supplied Windows environment using Node.js 20.10.0 and installe
 
 ## Limitations
 
-These are application and browser checks, not a penetration test or production-operating certification. No real email, account-verification, MFA, SSO, external integrations or workflow modules are included. Deployment prerequisites and recovery limitations are documented in `E:\businesscopilit\slate\README.md`.
+These are application and browser checks, not a penetration test or production-operating certification. Market Discovery is a manual guided workflow, not automated research or independent source verification. No real email, account-verification, MFA, SSO, external integrations or later lifecycle modules are included. Deployment prerequisites and recovery limitations are documented in `E:\businesscopilit\slate\README.md`.

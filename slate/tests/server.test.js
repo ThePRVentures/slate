@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { createSlate } from '../server/app.js';
 import { openDatabase } from '../server/database.js';
 import { verifyPassword } from '../server/security.js';
+import { emptyDiscovery, validateDiscovery, ranking, issues } from '../shared/discovery.js';
+import { discoveryFixture } from './discovery-fixture.js';
 
 const ADMIN = 'admin@example.test', PASS = 'Admin passphrase 123!';
 async function start(options = {}) {
@@ -167,5 +169,80 @@ test('database restart retains projects and registration state without bootstrap
     const next = second.client(); await login(next);
     assert.equal((await next.call('/api/projects')).data.projects[0].name, 'Persistent');
     assert.equal((await next.call('/api/session')).data.registrationEnabled, true);
+  } finally { if (first) await first.app.close(); if (second) await second.app.close(); rmSync(folder, { recursive: true }); }
+});
+
+test('discovery schema, evidence requirements, ranking math and ties', () => {
+  const d = discoveryFixture();
+  validateDiscovery(d);
+  for (let step = 1; step <= 7; step++) assert.deepEqual(issues(d, step), []);
+  assert.equal(ranking(d)[0].score, 4.05);
+  d.weights.fit = 24; assert.equal(ranking(d)[0].score, null);
+  d.weights.fit = 25; d.scores[0].evidenceIds = []; assert.equal(ranking(d)[0].score, null);
+  d.scores[0].evidenceIds = ['missing']; assert.throws(() => validateDiscovery(d), /Evidence/);
+  d.scores[0].evidenceIds = ['ev0']; d.evidence[0].url = 'javascript:alert(1)'; assert.throws(() => validateDiscovery(d), /HTTP/);
+  d.evidence[0].url = 'https://example.com'; d.evidence[0].date = '2026-02-30'; assert.throws(() => validateDiscovery(d), /date/);
+  assert.throws(() => validateDiscovery({ ...emptyDiscovery(), ideas: [null] }), /fields/);
+  assert.throws(() => validateDiscovery({ ...emptyDiscovery(), unexpected: true }), /fields/);
+});
+
+test('shared discovery saves, completes seven steps, blocks weak commitment, detects conflicts and invalidates downstream steps', async () => {
+  const { app, client } = await start();
+  try {
+    const admin = client(), member = client(), guest = client(); await login(admin);
+    await admin.call('/api/admin/settings', 'PATCH', { registrationEnabled: true }); await member.call('/api/session');
+    await member.call('/api/auth/register', 'POST', { name: 'Researcher', email: 'research@example.test', password: PASS, confirm: PASS });
+    const created = await member.call('/api/projects', 'POST', { name: 'Discovery project', objective: 'Find a market' });
+    assert.equal(created.status, 201); // No status or due date needed.
+    const id = created.data.project.id, path = `/api/projects/${id}/discovery`;
+    await guest.call('/api/session'); assert.equal((await guest.call(path)).status, 401);
+    assert.equal((await member.call('/api/projects/999/discovery')).status, 404);
+    const initial = await member.call(path); assert.equal(initial.data.version, 0);
+    assert.equal((await member.call(path, 'PUT', { version: 0, data: emptyDiscovery(), completeStep: 1 })).status, 400);
+    const d = discoveryFixture();
+    assert.equal((await member.call(path, 'PUT', { version: 0, data: d }, { 'X-CSRF-Token': '' })).status, 403);
+    assert.equal((await member.call(path, 'PUT', { version: 0, data: d, completeStep: 7 })).status, 400);
+    let version = 0;
+    for (let step = 1; step <= 7; step++) {
+      const saved = await member.call(path, 'PUT', { version, data: d, completeStep: step });
+      assert.equal(saved.status, 200, saved.data.error); version = saved.data.version;
+      assert.equal(saved.data.data.completed.length, step);
+    }
+    assert.equal((await admin.call(path)).data.data.completed.length, 7);
+    assert.equal((await member.call(path, 'PUT', { version: version - 1, data: d })).status, 409);
+    d.challenges.push({ id: 'blocker', segmentId: 'seg1', claim: 'Count scope', problem: 'Does not match population', severity: 'High', required: 'Direct count', owner: 'Analyst', state: 'Open', resolution: '', evidenceIds: [] });
+    const changed = await admin.call(path, 'PUT', { version, data: d });
+    assert.equal(changed.status, 200); version = changed.data.version;
+    assert.deepEqual(changed.data.data.completed, [1, 2, 3, 4, 5]);
+    assert.equal((await admin.call(path, 'PUT', { version, data: d, completeStep: 6 })).status, 400);
+    d.challenges[0].state = 'Resolved';
+    assert.equal((await admin.call(path, 'PUT', { version, data: d, completeStep: 6 })).status, 400);
+    d.challenges[0].resolution = 'Reopened and verified units'; d.challenges[0].evidenceIds = ['ev0'];
+    const resolved = await admin.call(path, 'PUT', { version, data: d, completeStep: 6 }); assert.equal(resolved.status, 200); version = resolved.data.version;
+    d.brief.goal = 'A changed objective';
+    const upstream = await member.call(path, 'PUT', { version, data: d }); assert.deepEqual(upstream.data.data.completed, []);
+    assert.ok(app.db.prepare("SELECT COUNT(*) AS n FROM audit WHERE event='Discovery draft saved'").get().n > 0);
+    const deleted = await member.call(`/api/projects/${id}`, 'DELETE', { confirmName: 'Discovery project', version: 1 }); assert.equal(deleted.status, 200);
+    assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM discovery').get().n, 0);
+  } finally { await app.close(); }
+});
+
+test('discovery survives database restart and password gates apply', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'slate-discovery-')), file = join(folder, 'db.sqlite');
+  let first, second;
+  try {
+    first = await start({ database: file }); const c = first.client(); await login(c);
+    const p = (await c.call('/api/projects', 'POST', { name: 'Persist discovery' })).data.project;
+    const path = `/api/projects/${p.id}/discovery`;
+    assert.equal((await c.call(path, 'PUT', { version: 0, data: discoveryFixture(), completeStep: 1 })).status, 200);
+    await c.call('/api/admin/accounts', 'POST', { name: 'New member', email: 'new@example.test', password: PASS });
+    const invited = first.client(); await login(invited, 'new@example.test', PASS);
+    assert.equal((await invited.call(path)).status, 428);
+    await first.app.close(); first = null;
+    second = await start({ database: file, adminEmail: '', adminPassword: '' });
+    const after = second.client(); await login(after);
+    const loaded = await after.call(path);
+    assert.equal(loaded.data.version, 1); assert.equal(loaded.data.data.brief.offering, 'Invoice matching service');
+    assert.deepEqual(loaded.data.data.completed, [1]);
   } finally { if (first) await first.app.close(); if (second) await second.app.close(); rmSync(folder, { recursive: true }); }
 });

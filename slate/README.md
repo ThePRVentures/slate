@@ -1,4 +1,4 @@
-# Slate — authentication and projects
+# Slate — projects & Market Discovery
 
 A real, minimal **React + JavaScript** application with a Node.js server and SQLite database. The visual design uses quiet Notion-inspired typography, a light sidebar, simple document pages and restrained borders.
 
@@ -11,7 +11,7 @@ A real, minimal **React + JavaScript** application with a Node.js server and SQL
 - Everyone has the **same project permissions**: create, list, search, view, edit, archive/restore and delete shared projects. Account administration is the only extra capability for the admin.
 - Admin-created/reset accounts must change the temporary password before using the workspace.
 - Projects and account/settings data survive browser refresh, logout and server restart.
-- **No discovery workflows, AI, contacts, outreach, billing or integrations in this release.**
+- **Market Discovery:** a seven-step guided workbench with shared drafts, source-linked research, scoring, review and a target brief. No AI-generated findings, automated research, contacts, outreach, billing or later lifecycle modules.
 
 ## Start locally (Windows / PowerShell)
 
@@ -65,8 +65,31 @@ Use the same hostname/port consistently. Localhost and 127.0.0.1 have separate c
 2. Open **Accounts & access** to create a member and set a temporary password. Share it through an approved secure channel; the application does not email it.
 3. Members sign in and set their own password before entering the workspace.
 4. To permit self-registration, enable **Public account creation**. New users receive the Member role regardless of any role supplied by a client. Disable it at any time; direct requests are blocked too.
-5. Open **Projects → New project**, add name, description, objective, status and optional due date.
-6. Open a project to view its details/activity or edit it. Project management offers archive and name-confirmed deletion. Restore by editing an archived project's status.
+5. Open **Projects → New project**, add name and description. Project objective, status and due-date inputs have been removed.
+6. Open **Market Discovery** inside the project. Work through the seven tools below; save drafts explicitly.
+7. Project management offers archive, restore and name-confirmed deletion. Deletion also removes that project's discovery records.
+
+## Market Discovery workbench
+
+Substeps open in **View** mode. The View/Edit controls sit alongside the title and step metadata. When an edited discovery draft would be left (substep, summary, project link, logout, or in-app browser history), a dialog offers **Save & continue**, **Discard changes**, or **Stay**. Failed saves keep the dialog and draft open. Closing/reloading the browser tab uses the browser's native unsaved-changes warning; browsers do not permit a custom save dialog or reliable asynchronous saving while a tab is closing. Cancel that warning, save inside Slate, then close the tab.
+
+When a project is open, the main sidebar shows its name and all **15 expandable lifecycle stages**, each with its substeps. Market Discovery opens by default and highlights the current tool (or the first incomplete substep on the project overview). Its substeps navigate directly to the workbench and preserve unsaved drafts when switching tools. Stages 2–15 are roadmap outlines marked **Planned · not available yet**; they do not pretend to be implemented tools. The project navigation scrolls independently on desktop and is height-limited on mobile.
+
+The steps follow `E:\businesscopilit\workingmodel-manual-playbooks\condensed-workflows\01-market-discovery-manual-guide.md`:
+
+1. **Kickoff & briefing — Brief canvas:** offering, buyer, goal, geography, deal size, constraints, exclusions, source references and lead review.
+2. **Brainstorm — Opportunity board:** candidate cards with angles, relevance and source URLs; a search launcher opens external research in a new tab.
+3. **Cluster — Segment builder:** link originating ideas, define membership and exclusions, and record a practical find method.
+4. **Research — Evidence notebook:** size, demand, trends and alternatives; source quotes, dates, population scope, estimates/proxies, confidence and gaps.
+5. **Compare — Weighted scorecard:** seven consistent criteria, 1–5 ratings, reasons and supporting evidence. Weights must total 100. Missing evidence yields an incomplete ranking. A local sensitivity sandbox compares another weight mix without changing saved results.
+6. **Challenge — Review desk:** per-segment review notes and objections with severity, owner, required evidence and linked resolutions. Unresolved high-severity objections block completion.
+7. **Commit — Decision & target brief:** A/B/C tiers, reasons, reconsideration conditions, hard filters, exclusions, queries, decision maker and handoff recipient.
+
+Click **Market Discovery** in the project sidebar to open the whole-stage summary: the seven-substep hierarchy, segment → idea/evidence/challenge relationships and the assembled decision brief. Click a substep to show only its tool, **ⓘ teaching panels**, relevant upstream input context and quality checks. There are no Workbench/Hierarchy/Outputs tabs or live-output side panel. Switching between the summary and substeps preserves unsaved drafts. Exports on the summary download a Markdown brief or JSON workspace snapshot (including unsaved edits); JSON import is not implemented.
+
+Drafts can be saved at any point. Completion is sequential and checked on the server; changing upstream inputs clears downstream completion until reviewed again. Concurrent edits return a conflict without discarding the local draft: export it before loading the latest version. There is no autosave, automatic merge, or full historical snapshot store; saved edits have audit events. Existing projects/accounts remain intact; the discovery table is added automatically on server startup. Legacy status/date columns remain for compatibility but are not project form parameters.
+
+Research is **manual and source-based**, not an external data integration. Source quality and commercial judgment require human verification; a passed completeness check does not prove a market claim. Slate does not fetch/paywall-bypass sources, email the handoff, or implement Company Discovery. Anonymous and temporary-password sessions cannot access the workbench; all active workspace members share project permissions.
 
 **All active accounts share all projects.** There are no private projects or department roles in this scope. Only expose public registration if you want anyone who can reach the app to join that shared workspace.
 

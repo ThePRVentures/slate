@@ -45,6 +45,13 @@ export async function openDatabase(path, adminEmail, adminPassword) {
         detail TEXT NOT NULL, project_id INTEGER, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
       CREATE INDEX IF NOT EXISTS audit_project ON audit(project_id,id);
+      CREATE TABLE IF NOT EXISTS discovery(
+        project_id INTEGER PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+        data TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_by INTEGER REFERENCES users(id)
+      );
+      INSERT OR IGNORE INTO schema_version VALUES(2);
     `);
     if (!db.prepare("SELECT id FROM users WHERE role='admin'").get()) {
       if (!adminEmail || !adminPassword) throw new Error('First run requires SLATE_ADMIN_EMAIL and SLATE_ADMIN_PASSWORD (12–128 characters). No default credentials are provided.');

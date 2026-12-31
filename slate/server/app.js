@@ -4,6 +4,7 @@ import { join, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDatabase, publicUser, audit } from './database.js';
 import { token, digest, equal, cookies, identity, passwordError, hashPassword, verifyPassword } from './security.js';
+import { emptyDiscovery, validateDiscovery, issues } from '../shared/discovery.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const COOKIE = 'slate_session';
@@ -11,12 +12,12 @@ export const STATUSES = ['Planning', 'Active', 'On hold', 'Completed', 'Archived
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
 const fail = (status, message) => { throw new HttpError(status, message); };
 
-async function body(req) {
+async function body(req, limit = 65536) {
   if (!(req.headers['content-type'] || '').startsWith('application/json')) fail(415, 'Send JSON data.');
   let text = '', length = 0;
   for await (const chunk of req) {
     length += chunk.length;
-    if (length > 65536) fail(413, 'Request is too large.');
+    if (length > limit) fail(413, 'Request is too large.');
     text += chunk.toString('utf8');
   }
   let parsed;
@@ -28,16 +29,16 @@ async function body(req) {
 function projectFields(data) {
   const name = typeof data.name === 'string' ? data.name.trim() : '';
   const description = typeof data.description === 'string' ? data.description.trim() : '';
-  const objective = typeof data.objective === 'string' ? data.objective.trim() : '';
   const dueDate = data.dueDate || '';
   if (!name || name.length > 120) fail(400, 'Enter a project name of 1–120 characters.');
-  if (description.length > 5000 || objective.length > 2000) fail(400, 'Description is limited to 5,000 characters; objective to 2,000.');
-  if (!STATUSES.includes(data.status)) fail(400, 'Choose a valid project status.');
+  if (description.length > 5000) fail(400, 'Description is limited to 5,000 characters.');
+  const status = data.status ?? 'Planning';
+  if (!STATUSES.includes(status)) fail(400, 'Choose a valid project status.');
   if (typeof dueDate !== 'string' || (dueDate && (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
       !Number.isFinite(Date.parse(dueDate)) || new Date(dueDate).toISOString().slice(0, 10) !== dueDate))) {
     fail(400, 'Enter a valid due date.');
   }
-  return { name, description, objective, status: data.status, dueDate: dueDate || null };
+  return { name, description, status, dueDate: dueDate || null };
 }
 
 export async function createSlate(options = {}) {
@@ -109,7 +110,7 @@ export async function createSlate(options = {}) {
       if (req.headers['sec-fetch-site'] === 'cross-site') fail(403, 'Cross-site requests are not allowed.');
       if (origin && req.headers.origin && req.headers.origin !== origin) fail(403, 'Invalid request origin.');
       if (!equal(req.headers['x-csrf-token'], ctx.session.csrf)) fail(403, 'This session or form expired. Reload and try again.');
-      data = await body(req);
+      data = await body(req, /^\/api\/projects\/\d+\/discovery$/.test(route) ? 1048576 : 65536);
     }
     if (ctx.user?.must_change && !['/api/session', '/api/auth/password', '/api/auth/logout'].includes(route)) {
       fail(428, 'Set your own password before continuing.');
@@ -218,6 +219,46 @@ export async function createSlate(options = {}) {
     }
     if (route.startsWith('/api/projects')) {
       requireUser(ctx);
+      const discoveryMatch = route.match(/^\/api\/projects\/(\d+)\/discovery$/);
+      if (discoveryMatch) {
+        const id = Number(discoveryMatch[1]), project = getProject(id);
+        const read = () => {
+          const row = db.prepare('SELECT d.*,u.name AS editor FROM discovery d LEFT JOIN users u ON u.id=d.updated_by WHERE project_id=?').get(id);
+          const state = row ? JSON.parse(row.data) : emptyDiscovery();
+          return { project, data: state, version: row?.version || 0, updatedAt: row?.updated_at || null, editor: row?.editor || null,
+            checks: Array.from({ length: 7 }, (_, i) => issues(state, i + 1)) };
+        };
+        if (method === 'GET') return send(200, read());
+        if (method === 'PUT') {
+          if (!Number.isInteger(data.version) || data.version < 0) fail(400, 'Missing discovery version.');
+          const state = validateDiscovery(data.data);
+          db.transaction(() => {
+            const current = db.prepare('SELECT * FROM discovery WHERE project_id=?').get(id);
+            if ((current?.version || 0) !== data.version) fail(409, 'Discovery changed in another session. Your draft is preserved. Export it before loading the latest version.');
+            const previous = current ? JSON.parse(current.data) : emptyDiscovery();
+            // Any upstream edit invalidates completed downstream work until reviewed again.
+            const groups = [['brief'], ['ideas'], ['segments'], ['evidence'], ['weights', 'scores'], ['reviews', 'challenges'], ['decisions', 'commitment']];
+            const changedAt = groups.findIndex(keys => keys.some(k => JSON.stringify(previous[k]) !== JSON.stringify(state[k])));
+            let completed = previous.completed.filter(n => changedAt < 0 || n < changedAt + 1);
+            if (data.completeStep !== undefined) {
+              const step = data.completeStep;
+              if (!Number.isInteger(step) || step < 1 || step > 7) fail(400, 'Invalid completion step.');
+              if (completed.length < step - 1) fail(400, 'Complete the earlier steps first.');
+              const gaps = Array.from({ length: step }, (_, i) => issues(state, i + 1)).flat();
+              if (gaps.length) fail(400, gaps.slice(0, 6).join(' '));
+              completed = Array.from({ length: Math.max(completed.length, step) }, (_, i) => i + 1);
+            }
+            state.completed = completed;
+            db.prepare(`INSERT INTO discovery(project_id,data,version,updated_by) VALUES(?,?,1,?)
+              ON CONFLICT(project_id) DO UPDATE SET data=excluded.data,version=discovery.version+1,updated_at=CURRENT_TIMESTAMP,updated_by=excluded.updated_by`)
+              .run(id, JSON.stringify(state), ctx.user.id);
+            db.prepare('UPDATE projects SET updated_at=CURRENT_TIMESTAMP WHERE id=?').run(id);
+            audit(db, ctx.user.id, data.completeStep ? 'Discovery step completed' : 'Discovery draft saved', data.completeStep ? `Step ${data.completeStep} quality checks passed.` : 'Shared discovery workspace updated.', id);
+          })();
+          return send(200, read());
+        }
+        fail(405, 'Method not allowed.');
+      }
       if (route === '/api/projects' && method === 'GET') {
         const q = (url.searchParams.get('q') || '').slice(0, 120), status = url.searchParams.get('status') || '';
         if (status && !STATUSES.includes(status)) fail(400, 'Invalid status filter.');
@@ -230,8 +271,8 @@ export async function createSlate(options = {}) {
       if (route === '/api/projects' && method === 'POST') {
         const p = projectFields(data);
         const id = db.transaction(() => {
-          const id = db.prepare('INSERT INTO projects(name,description,objective,status,due_date,created_by) VALUES(?,?,?,?,?,?)')
-            .run(p.name, p.description, p.objective, p.status, p.dueDate, ctx.user.id).lastInsertRowid;
+          const id = db.prepare('INSERT INTO projects(name,description,status,due_date,created_by) VALUES(?,?,?,?,?)')
+            .run(p.name, p.description, p.status, p.dueDate, ctx.user.id).lastInsertRowid;
           audit(db, ctx.user.id, 'Project created', p.name, id); return id;
         })();
         return send(201, { project: getProject(id) });
@@ -244,11 +285,11 @@ export async function createSlate(options = {}) {
           return send(200, { project: existing, activity });
         }
         if (method === 'PATCH') {
-          const p = projectFields(data), v = version(data);
+          const p = projectFields({ ...data, status: data.status ?? existing.status, dueDate: data.dueDate ?? existing.due_date }), v = version(data);
           db.transaction(() => {
-            const changed = db.prepare(`UPDATE projects SET name=?,description=?,objective=?,status=?,due_date=?,
+            const changed = db.prepare(`UPDATE projects SET name=?,description=?,status=?,due_date=?,
               version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=?`)
-              .run(p.name, p.description, p.objective, p.status, p.dueDate, id, v).changes;
+              .run(p.name, p.description, p.status, p.dueDate, id, v).changes;
             if (!changed) fail(409, 'This project changed in another session. Your draft is preserved. Load the latest version and reconcile before saving.');
             audit(db, ctx.user.id, 'Project updated', `${p.name} · ${p.status}`, id);
           })();

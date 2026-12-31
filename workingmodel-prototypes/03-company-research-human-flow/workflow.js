@@ -89,6 +89,43 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Plan the research”, prepared by Researcher + Account owner. It captures a short research plan. Assign research angles to sources and owners, then sequence the investigation within the time budget. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Account research agenda. Each record captures Research angle, Preferred source, Owner. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S03-P01",
+        "actions": [
+          "Open the approved target account and confirm the official domain, segment and research priority.",
+          "Write the questions the dossier must answer under business, operations, technology, organization and financial signals.",
+          "Assign depth/time budget and a preferred source for each question; mark which answers matter most for the offering.",
+          "Review the plan with the account owner and explicitly defer lower-priority areas if the time budget is limited."
+        ],
+        "completion": "The research scope is account-specific and time-boxed, with a source route for each important question.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 2,
+            "step": 7,
+            "title": "the approved target company list for Stage 3",
+            "fields": [
+              "Approval rationale",
+              "Research instructions"
+            ],
+            "columns": [
+              "Company",
+              "Tier",
+              "Known facts",
+              "Why chosen"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Canonical company domain and entity identifiers; permitted source/filing access; account owner research depth and time budget.",
+        "tools": [
+          "docs",
+          "crm",
+          "sheets"
+        ],
+        "future": "Add question-level tasks and time budget, linked to the canonical account and intended dossier sections."
+      },
       "input": "What starts the work: a company (or list) handed over from Company Discovery, with basic facts already attached.\n\nWhat humans gather first:\n- The company name + website.\n- How deep to go (quick scan for Tier-C vs. full dossier for Tier-A).\n- Which angles matter for our offering (e.g., \"focus on their finance operations and tech stack\")."
     },
     {
@@ -161,6 +198,67 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Gather sources”, prepared by Researcher, across many places. It captures a pile of raw findings with links. Build a searchable finding library with source, publication date, type and credibility. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Source-backed finding cards. Each record captures Finding, Source / URL, Published date, Source type, Credibility. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S03-P02",
+        "actions": [
+          "Read official product, about, careers and investor pages; save a source row for every relevant finding.",
+          "Search news and filings using the canonical entity and date range. Keep parent-company and subsidiary claims distinct.",
+          "Inspect careers requirements and public-web technology reports as clues, explicitly labeling inference about internal systems.",
+          "Capture title, URL, publication/access dates, excerpt and credibility; note corroborating or contradicting sources.",
+          "Check the plan for uncovered sections and stop only when coverage or the timebox is reached, listing remaining gaps."
+        ],
+        "completion": "Findings remain source-linked and contextual; anonymous reviews or detection tools cannot alone establish company facts.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 2,
+            "step": 7,
+            "title": "the approved target company list for Stage 3",
+            "fields": [
+              "Approval rationale",
+              "Research instructions"
+            ],
+            "columns": [
+              "Company",
+              "Tier",
+              "Known facts",
+              "Why chosen"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 3,
+            "step": 1,
+            "title": "a short research plan",
+            "fields": [
+              "Target company",
+              "Research depth",
+              "Time budget (hours)",
+              "Key questions"
+            ],
+            "columns": [
+              "Research angle",
+              "Preferred source",
+              "Owner"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Canonical company domain and entity identifiers; permitted source/filing access; account owner research depth and time budget.",
+        "tools": [
+          "website",
+          "search",
+          "filings",
+          "linkedin",
+          "builtwith",
+          "reviews",
+          "sheets"
+        ],
+        "future": "Add a source inbox with fact extraction fields, document citations, source duplication checks and account-specific coverage tracking."
+      },
       "input": "a short research plan"
     },
     {
@@ -233,6 +331,81 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Structure the facts”, prepared by Researcher. It captures a draft dossier. Write business, operations and organization sections. The fact register remains attached to the dossier. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Company dossier editor. Each record captures Dossier area, Statement, Fact / inference, Source reference. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S03-P03",
+        "actions": [
+          "Create the dossier from a template with business model, products, operations, technology, organization, size and financial sections.",
+          "Move each finding into its section using its original evidence ID and quote/reference, not a newly untraceable paraphrase.",
+          "Label every statement Fact, Inference or Unknown; identify the supporting evidence and confidence.",
+          "Attach a fact register and list unresolved contradictions rather than choosing a convenient number."
+        ],
+        "completion": "Readers can trace each material sentence to evidence and distinguish narrative from verified facts.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 2,
+            "step": 7,
+            "title": "the approved target company list for Stage 3",
+            "fields": [
+              "Approval rationale",
+              "Research instructions"
+            ],
+            "columns": [
+              "Company",
+              "Tier",
+              "Known facts",
+              "Why chosen"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 3,
+            "step": 1,
+            "title": "a short research plan",
+            "fields": [
+              "Target company",
+              "Research depth",
+              "Time budget (hours)",
+              "Key questions"
+            ],
+            "columns": [
+              "Research angle",
+              "Preferred source",
+              "Owner"
+            ],
+            "purpose": "Reference the original Account research agenda so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 3,
+            "step": 2,
+            "title": "a pile of raw findings with links",
+            "fields": [
+              "Coverage goal",
+              "Credibility rule"
+            ],
+            "columns": [
+              "Finding",
+              "Source / URL",
+              "Published date",
+              "Source type",
+              "Credibility"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Canonical company domain and entity identifiers; permitted source/filing access; account owner research depth and time budget.",
+        "tools": [
+          "docs",
+          "sheets",
+          "storage"
+        ],
+        "future": "Add dossier sections backed by normalized evidence links and fact/inference status; a rich-text narrative alone is insufficient."
+      },
       "input": "a pile of raw findings with links"
     },
     {
@@ -304,6 +477,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Make sense of it”, prepared by Researcher + SME. It captures an enriched dossier. Keep Source A and Source B visible together, record the chosen interpretation and retain uncertainty. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Conflicting-source comparison. Each record captures Conflicting claim, Source A, Source B, Resolution, Confidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S03-P04",
+        "actions": [
+          "Open conflicting facts side by side and compare entity scope, date, metric definition and first-party authority.",
+          "Prefer the most relevant source with an explanation; when unresolved, retain the range or Unknown rather than forcing one answer.",
+          "Ask the SME to interpret likely system dependencies and label that interpretation as inference.",
+          "Write a short company narrative consistent with the reconciled register and save a decision log of changed claims."
+        ],
+        "completion": "The selected source fits the right entity and period; the alternative claim remains visible with a resolution or open question.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 2,
+            "step": 7,
+            "title": "the approved target company list for Stage 3",
+            "fields": [
+              "Approval rationale",
+              "Research instructions"
+            ],
+            "columns": [
+              "Company",
+              "Tier",
+              "Known facts",
+              "Why chosen"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 3,
+            "step": 1,
+            "title": "a short research plan",
+            "fields": [
+              "Target company",
+              "Research depth",
+              "Time budget (hours)",
+              "Key questions"
+            ],
+            "columns": [
+              "Research angle",
+              "Preferred source",
+              "Owner"
+            ],
+            "purpose": "Reference the original Account research agenda so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 3,
+            "step": 2,
+            "title": "a pile of raw findings with links",
+            "fields": [
+              "Coverage goal",
+              "Credibility rule"
+            ],
+            "columns": [
+              "Finding",
+              "Source / URL",
+              "Published date",
+              "Source type",
+              "Credibility"
+            ],
+            "purpose": "Reference the original Source-backed finding cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 3,
+            "step": 3,
+            "title": "a draft dossier",
+            "fields": [
+              "Business model",
+              "Operations & technology",
+              "Organization & financial signals"
+            ],
+            "columns": [
+              "Dossier area",
+              "Statement",
+              "Fact / inference",
+              "Source reference"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Canonical company domain and entity identifiers; permitted source/filing access; account owner research depth and time budget.",
+        "tools": [
+          "docs",
+          "sheets",
+          "meeting"
+        ],
+        "future": "Add contradiction cases with source A/B links, chosen interpretation, reviewer rationale and retained superseded values."
+      },
       "input": "a draft dossier"
     },
     {
@@ -369,6 +636,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Assess relevance to us”, prepared by Account owner. It captures a dossier with a relevance read. Organize operational hooks and next questions without implying that customer pain is confirmed. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Operational relevance board. Each record captures Operational area, Offering relevance, Evidence strength, Next question. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S03-P05",
+        "actions": [
+          "Read the dossier beside the current capability sheet and identify operational areas where the offering could plausibly matter.",
+          "For each hook record the supporting account fact, relevant capability and a non-leading question for later validation.",
+          "Assess coverage and confidence separately from relevance; an interesting hook may still have weak evidence.",
+          "Highlight the strongest hooks without turning them into confirmed pains or a promised solution."
+        ],
+        "completion": "Each hook has both an account signal and an actual capability; uncertainty is not hidden by an attractive fit story.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 2,
+            "step": 7,
+            "title": "the approved target company list for Stage 3",
+            "fields": [
+              "Approval rationale",
+              "Research instructions"
+            ],
+            "columns": [
+              "Company",
+              "Tier",
+              "Known facts",
+              "Why chosen"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 3,
+            "step": 1,
+            "title": "a short research plan",
+            "fields": [
+              "Target company",
+              "Research depth",
+              "Time budget (hours)",
+              "Key questions"
+            ],
+            "columns": [
+              "Research angle",
+              "Preferred source",
+              "Owner"
+            ],
+            "purpose": "Reference the original Account research agenda so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 3,
+            "step": 2,
+            "title": "a pile of raw findings with links",
+            "fields": [
+              "Coverage goal",
+              "Credibility rule"
+            ],
+            "columns": [
+              "Finding",
+              "Source / URL",
+              "Published date",
+              "Source type",
+              "Credibility"
+            ],
+            "purpose": "Reference the original Source-backed finding cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 3,
+            "step": 4,
+            "title": "an enriched dossier",
+            "fields": [
+              "Company narrative",
+              "Dependencies & complexity"
+            ],
+            "columns": [
+              "Conflicting claim",
+              "Source A",
+              "Source B",
+              "Resolution",
+              "Confidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Canonical company domain and entity identifiers; permitted source/filing access; account owner research depth and time budget.",
+        "tools": [
+          "docs",
+          "crm",
+          "board"
+        ],
+        "future": "Add capability-to-evidence mapping, coverage warnings and linked next questions ready for Stage 4."
+      },
       "input": "an enriched dossier"
     },
     {
@@ -437,6 +798,119 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Fact-check”, prepared by Reviewer. It captures a validated dossier. Review each claim against sources and freshness. Mark each check only after inspecting its evidence. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Fact-check queue. Each record captures Claim, Source exists?, Fresh?, Fact/inference correct?, Action. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S03-P06",
+        "actions": [
+          "Sample key claims and reopen their cited sources, checking date, entity and exact meaning.",
+          "Inspect all high-impact claims and inferences affecting the pain hypotheses; check for missing or contradictory evidence.",
+          "Create a finding with severity, requested correction and owner. Return source problems to Step 2 and interpretation problems to Step 4.",
+          "Record resolution evidence and the reviewer decision on the new dossier version."
+        ],
+        "completion": "No unresolved material fabrication/staleness issue; reviewers verify citations rather than merely checking that URLs exist.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 2,
+            "step": 7,
+            "title": "the approved target company list for Stage 3",
+            "fields": [
+              "Approval rationale",
+              "Research instructions"
+            ],
+            "columns": [
+              "Company",
+              "Tier",
+              "Known facts",
+              "Why chosen"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 3,
+            "step": 2,
+            "title": "a pile of raw findings with links",
+            "fields": [
+              "Coverage goal",
+              "Credibility rule"
+            ],
+            "columns": [
+              "Finding",
+              "Source / URL",
+              "Published date",
+              "Source type",
+              "Credibility"
+            ],
+            "purpose": "Reference the original Source-backed finding cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 3,
+            "step": 3,
+            "title": "a draft dossier",
+            "fields": [
+              "Business model",
+              "Operations & technology",
+              "Organization & financial signals"
+            ],
+            "columns": [
+              "Dossier area",
+              "Statement",
+              "Fact / inference",
+              "Source reference"
+            ],
+            "purpose": "Reference the original Company dossier editor so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 3,
+            "step": 4,
+            "title": "an enriched dossier",
+            "fields": [
+              "Company narrative",
+              "Dependencies & complexity"
+            ],
+            "columns": [
+              "Conflicting claim",
+              "Source A",
+              "Source B",
+              "Resolution",
+              "Confidence"
+            ],
+            "purpose": "Reference the original Conflicting-source comparison so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 3,
+            "step": 5,
+            "title": "a dossier with a relevance read",
+            "fields": [
+              "Completeness assessment",
+              "Commercial hooks"
+            ],
+            "columns": [
+              "Operational area",
+              "Offering relevance",
+              "Evidence strength",
+              "Next question"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Canonical company domain and entity identifiers; permitted source/filing access; account owner research depth and time budget.",
+        "tools": [
+          "docs",
+          "website",
+          "filings",
+          "sheets"
+        ],
+        "future": "Add claim-level findings and resolution workflow linked to source versions and the amended dossier."
+      },
       "input": "a dossier with a relevance read"
     },
     {
@@ -506,6 +980,118 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Finalize the dossier”, prepared by Account owner. It captures the company dossier for Stage 4. Publish an executive summary, operational hooks and known unknowns backed by the research records. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Final research dossier. Each record captures Dossier section, Readiness, Handoff note. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S03-P07",
+        "actions": [
+          "Confirm the reviewed dossier matches the latest source register and no blocking findings remain.",
+          "Write an executive summary, operational hooks, confidence and known unknowns.",
+          "Package the dossier, source manifest and review history under the same account ID and immutable version.",
+          "Pass that version to Stage 4 with the specific areas to probe and the warning that inferred pains are not yet customer facts."
+        ],
+        "completion": "Stage 4 can identify the company and reuse the actual evidence without re-researching undocumented assertions.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 2,
+            "step": 7,
+            "title": "the approved target company list for Stage 3",
+            "fields": [
+              "Approval rationale",
+              "Research instructions"
+            ],
+            "columns": [
+              "Company",
+              "Tier",
+              "Known facts",
+              "Why chosen"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 3,
+            "step": 1,
+            "title": "a short research plan",
+            "fields": [
+              "Target company",
+              "Research depth",
+              "Time budget (hours)",
+              "Key questions"
+            ],
+            "columns": [
+              "Research angle",
+              "Preferred source",
+              "Owner"
+            ],
+            "purpose": "Reference the original Account research agenda so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 3,
+            "step": 4,
+            "title": "an enriched dossier",
+            "fields": [
+              "Company narrative",
+              "Dependencies & complexity"
+            ],
+            "columns": [
+              "Conflicting claim",
+              "Source A",
+              "Source B",
+              "Resolution",
+              "Confidence"
+            ],
+            "purpose": "Reference the original Conflicting-source comparison so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 3,
+            "step": 5,
+            "title": "a dossier with a relevance read",
+            "fields": [
+              "Completeness assessment",
+              "Commercial hooks"
+            ],
+            "columns": [
+              "Operational area",
+              "Offering relevance",
+              "Evidence strength",
+              "Next question"
+            ],
+            "purpose": "Reference the original Operational relevance board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 3,
+            "step": 6,
+            "title": "a validated dossier",
+            "fields": [
+              "Reviewer verdict",
+              "Second-look requests"
+            ],
+            "columns": [
+              "Claim",
+              "Source exists?",
+              "Fresh?",
+              "Fact/inference correct?",
+              "Action"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Canonical company domain and entity identifiers; permitted source/filing access; account owner research depth and time budget.",
+        "tools": [
+          "docs",
+          "crm",
+          "storage"
+        ],
+        "future": "Add an account dossier bundle containing source records, narrative and review decisions; preserve the bundle when the narrative is edited later."
+      },
       "input": "a validated dossier"
     }
   ],

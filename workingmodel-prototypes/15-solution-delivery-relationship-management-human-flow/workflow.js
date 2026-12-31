@@ -87,6 +87,45 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Plan delivery & the account”, prepared by PM + CSM. It captures delivery plan + account plan. Sequence milestones and assign owners, target weeks and acceptance criteria. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Delivery & account milestone plan. Each record captures Milestone, Owner, Target week, Acceptance. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S15-P01",
+        "actions": [
+          "Read the executed contract and list commitments, acceptance metrics, dependencies and support obligations.",
+          "Build milestones and workstreams with owners, estimates, target dates and acceptance evidence.",
+          "Agree governance cadence, change control and escalation routes with the customer.",
+          "Create the account success plan with baseline/KPIs, adoption measures and relationship owners; capture expansion ideas as hypotheses only."
+        ],
+        "completion": "The plan covers all contracted obligations and has owners/customer dependencies; no guessed success baseline is silently accepted.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 14,
+            "step": 7,
+            "title": "the signed contract for Stage 15",
+            "fields": [
+              "Seller signature",
+              "Customer signature",
+              "Delivery commitments",
+              "Contract note"
+            ],
+            "columns": [
+              "Commitment",
+              "Delivery owner",
+              "Due / acceptance"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Delivery team and approved engineering environment; real baseline/current measurements; customer acceptance, support and renewal policy.",
+        "tools": [
+          "issues",
+          "crm",
+          "docs",
+          "sheets"
+        ],
+        "future": "Add project/account-plan entities, milestone dependencies, capacity and contractual obligation links."
+      },
       "input": "What starts the work: the signed contract + commitments from Commercial Conversion (Stage 14).\n\nWhat humans gather first:\n- The agreed scope and success metrics.\n- A delivery method and plan; the team and roles.\n- Governance cadence (standups, QBRs) and the support model/SLA."
     },
     {
@@ -175,6 +214,66 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Implement”, prepared by Delivery team, in parallel streams. It captures a working, accepted implementation. Track build, integration and training streams by status, with blockers and acceptance evidence. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Implementation stream board. Each record captures Stream, Owner, Status, Acceptance evidence, Blocker. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S15-P02",
+        "actions": [
+          "Create parallel configuration, integration, migration, testing and training tasks from the approved plan.",
+          "Engineers implement in the actual approved stack and environment, review code/configuration and run functional/security/data checks.",
+          "Record changes, blockers and scope deviations in the project tracker; request change approval before expanding commitments.",
+          "Rehearse migration and rollback on permitted data; train users and retain attendance/material references.",
+          "Collect customer acceptance against the agreed criteria for the exact delivered version."
+        ],
+        "completion": "A completed task or board status is not an implementation. Working build, test evidence and customer acceptance must exist outside the prototype.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 14,
+            "step": 7,
+            "title": "the signed contract for Stage 15",
+            "fields": [
+              "Seller signature",
+              "Customer signature",
+              "Delivery commitments",
+              "Contract note"
+            ],
+            "columns": [
+              "Commitment",
+              "Delivery owner",
+              "Due / acceptance"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 15,
+            "step": 1,
+            "title": "delivery plan + account plan",
+            "fields": [
+              "Implementation scope",
+              "Governance & support",
+              "Account success plan"
+            ],
+            "columns": [
+              "Milestone",
+              "Owner",
+              "Target week",
+              "Acceptance"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Delivery team and approved engineering environment; real baseline/current measurements; customer acceptance, support and renewal policy.",
+        "tools": [
+          "issues",
+          "code",
+          "git",
+          "api",
+          "storage"
+        ],
+        "future": "Add release/build evidence, issue linkage, change control and acceptance records. Integrate actual delivery tools only after repo/deployment permission and secret handling are established."
+      },
       "input": "delivery plan + account plan"
     },
     {
@@ -265,6 +364,84 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Go live & drive adoption”, prepared by PM + CSM. It captures a live solution + adoption state. Check rollout readiness and licensed/active users, then record adoption actions. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Go-live & adoption worksheet. Each record captures User group, Enabled, Active, Adoption barrier. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S15-P03",
+        "actions": [
+          "Review cutover prerequisites and rollback triggers with the customer and accountable operations owner.",
+          "Deploy through the approved external release process; record release/environment identifiers and monitor early errors.",
+          "Provision approved user access, onboard the intended cohorts and define what counts as active use.",
+          "Measure licensed/enabled/active users over a named period, investigate non-use and schedule training or workflow changes.",
+          "Keep rollback available and record whether the system is actually live, held or reverted."
+        ],
+        "completion": "Production go-live requires a real deployment/acceptance record. Adoption percentage has a valid denominator and is not a guess from training attendance.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 14,
+            "step": 7,
+            "title": "the signed contract for Stage 15",
+            "fields": [
+              "Seller signature",
+              "Customer signature",
+              "Delivery commitments",
+              "Contract note"
+            ],
+            "columns": [
+              "Commitment",
+              "Delivery owner",
+              "Due / acceptance"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 15,
+            "step": 1,
+            "title": "delivery plan + account plan",
+            "fields": [
+              "Implementation scope",
+              "Governance & support",
+              "Account success plan"
+            ],
+            "columns": [
+              "Milestone",
+              "Owner",
+              "Target week",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Delivery & account milestone plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 15,
+            "step": 2,
+            "title": "a working, accepted implementation",
+            "fields": [
+              "Blockers & trade-offs",
+              "Customer acceptance notes"
+            ],
+            "columns": [
+              "Stream",
+              "Owner",
+              "Status",
+              "Acceptance evidence",
+              "Blocker"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Delivery team and approved engineering environment; real baseline/current measurements; customer acceptance, support and renewal policy.",
+        "tools": [
+          "issues",
+          "analytics",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add controlled release references, cohort/period definitions and aggregate analytics input. Slate must not deploy production merely by changing status."
+      },
       "input": "a working, accepted implementation"
     },
     {
@@ -360,6 +537,105 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Measure outcomes”, prepared by CSM + analyst. It captures an outcome report. Compare baseline and current effort from actual measurement inputs; label fictional samples clearly. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Measured value worksheet. Each record captures KPI, Baseline, Current, Target, Data source. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S15-P04",
+        "actions": [
+          "Obtain approved aggregate data for the baseline and current periods using the same process/cohort definition.",
+          "Check units, sample size, exceptions, seasonality and missing data before comparing values.",
+          "Compute actual KPI changes and capacity value; distinguish gross improvements, net benefits and cash savings.",
+          "Compare with contracted success criteria and original value assumptions, documenting attribution limits.",
+          "Publish an outcome report with query/dataset references, calculations and reviewer/customer confirmation where appropriate."
+        ],
+        "completion": "Value is measured from real comparable data; gaps remain Unknown rather than success. Query references make the report reproducible.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 14,
+            "step": 7,
+            "title": "the signed contract for Stage 15",
+            "fields": [
+              "Seller signature",
+              "Customer signature",
+              "Delivery commitments",
+              "Contract note"
+            ],
+            "columns": [
+              "Commitment",
+              "Delivery owner",
+              "Due / acceptance"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 15,
+            "step": 1,
+            "title": "delivery plan + account plan",
+            "fields": [
+              "Implementation scope",
+              "Governance & support",
+              "Account success plan"
+            ],
+            "columns": [
+              "Milestone",
+              "Owner",
+              "Target week",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Delivery & account milestone plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 15,
+            "step": 2,
+            "title": "a working, accepted implementation",
+            "fields": [
+              "Blockers & trade-offs",
+              "Customer acceptance notes"
+            ],
+            "columns": [
+              "Stream",
+              "Owner",
+              "Status",
+              "Acceptance evidence",
+              "Blocker"
+            ],
+            "purpose": "Reference the original Implementation stream board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 15,
+            "step": 3,
+            "title": "a live solution + adoption state",
+            "fields": [
+              "Go-live state",
+              "Licensed users",
+              "Active users",
+              "Cutover & rollback plan",
+              "Adoption actions"
+            ],
+            "columns": [
+              "User group",
+              "Enabled",
+              "Active",
+              "Adoption barrier"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Delivery team and approved engineering environment; real baseline/current measurements; customer acceptance, support and renewal policy.",
+        "tools": [
+          "bi",
+          "analytics",
+          "sheets",
+          "storage"
+        ],
+        "future": "Add metric definitions, baselines, periods, aggregate-source imports and formula provenance; no unrestricted warehouse credentials in local storage."
+      },
       "input": "a live solution + adoption state"
     },
     {
@@ -445,6 +721,109 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Manage the relationship & health”, prepared by CSM. It captures an account health read. Inspect adoption, value, sentiment and support evidence alongside the illustrative health index. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Account health review. Each record captures Health signal, Trend, Evidence, Action owner. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S15-P05",
+        "actions": [
+          "Review adoption, realized value, support load, engagement and customer sentiment for the same account period.",
+          "Calculate or assess health using documented dimension weights and thresholds; show underlying evidence, not only a color.",
+          "Run the QBR with customer goals, outcomes and unresolved issues; record disagreement or negative feedback honestly.",
+          "Create follow-up/escalation actions with owner/date and track whether support issues are actually resolved."
+        ],
+        "completion": "Positive sentiment cannot conceal declining usage or missing value. Health is supported by current data and a real action plan.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 14,
+            "step": 7,
+            "title": "the signed contract for Stage 15",
+            "fields": [
+              "Seller signature",
+              "Customer signature",
+              "Delivery commitments",
+              "Contract note"
+            ],
+            "columns": [
+              "Commitment",
+              "Delivery owner",
+              "Due / acceptance"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 15,
+            "step": 1,
+            "title": "delivery plan + account plan",
+            "fields": [
+              "Implementation scope",
+              "Governance & support",
+              "Account success plan"
+            ],
+            "columns": [
+              "Milestone",
+              "Owner",
+              "Target week",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Delivery & account milestone plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 15,
+            "step": 3,
+            "title": "a live solution + adoption state",
+            "fields": [
+              "Go-live state",
+              "Licensed users",
+              "Active users",
+              "Cutover & rollback plan",
+              "Adoption actions"
+            ],
+            "columns": [
+              "User group",
+              "Enabled",
+              "Active",
+              "Adoption barrier"
+            ],
+            "purpose": "Reference the original Go-live & adoption worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 15,
+            "step": 4,
+            "title": "an outcome report",
+            "fields": [
+              "Baseline hours per week",
+              "Current hours per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Measurement method"
+            ],
+            "columns": [
+              "KPI",
+              "Baseline",
+              "Current",
+              "Target",
+              "Data source"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Delivery team and approved engineering environment; real baseline/current measurements; customer acceptance, support and renewal policy.",
+        "tools": [
+          "csm",
+          "crm",
+          "support",
+          "survey",
+          "bi",
+          "meeting"
+        ],
+        "future": "Add configurable health dimensions, trend periods, source links and account-review actions, with support/analytics adapters restricted to needed data."
+      },
       "input": "an outcome report"
     },
     {
@@ -523,6 +902,128 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Spot risk & find expansion”, prepared by Reviewer + AE. It captures risk flags + expansion ideas. Separate account risks from new expansion hypotheses and assign owners and next actions. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Risk & expansion board. Each record captures Type, Signal / idea, Evidence, Owner, Next action. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S15-P06",
+        "actions": [
+          "Reviewer compares the health story with actual usage, outcomes and unresolved support tickets.",
+          "Identify churn risks with severity, likely cause, owner and recovery action.",
+          "Separately record new pains from QBRs, usage or customer statements with evidence and a hypothesis label.",
+          "Decide whether to prioritize recovery, validate expansion or both; do not propose upsell to cover unresolved delivery failure."
+        ],
+        "completion": "Risk and opportunity records remain separate. New pain is not treated as qualified simply because the customer already buys something.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 14,
+            "step": 7,
+            "title": "the signed contract for Stage 15",
+            "fields": [
+              "Seller signature",
+              "Customer signature",
+              "Delivery commitments",
+              "Contract note"
+            ],
+            "columns": [
+              "Commitment",
+              "Delivery owner",
+              "Due / acceptance"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 15,
+            "step": 1,
+            "title": "delivery plan + account plan",
+            "fields": [
+              "Implementation scope",
+              "Governance & support",
+              "Account success plan"
+            ],
+            "columns": [
+              "Milestone",
+              "Owner",
+              "Target week",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Delivery & account milestone plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 15,
+            "step": 3,
+            "title": "a live solution + adoption state",
+            "fields": [
+              "Go-live state",
+              "Licensed users",
+              "Active users",
+              "Cutover & rollback plan",
+              "Adoption actions"
+            ],
+            "columns": [
+              "User group",
+              "Enabled",
+              "Active",
+              "Adoption barrier"
+            ],
+            "purpose": "Reference the original Go-live & adoption worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 15,
+            "step": 4,
+            "title": "an outcome report",
+            "fields": [
+              "Baseline hours per week",
+              "Current hours per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Measurement method"
+            ],
+            "columns": [
+              "KPI",
+              "Baseline",
+              "Current",
+              "Target",
+              "Data source"
+            ],
+            "purpose": "Reference the original Measured value worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 15,
+            "step": 5,
+            "title": "an account health read",
+            "fields": [
+              "Adoption score (0–100)",
+              "Value score (0–100)",
+              "Sentiment score (0–100)",
+              "QBR & escalation notes"
+            ],
+            "columns": [
+              "Health signal",
+              "Trend",
+              "Evidence",
+              "Action owner"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Delivery team and approved engineering environment; real baseline/current measurements; customer acceptance, support and renewal policy.",
+        "tools": [
+          "crm",
+          "csm",
+          "support",
+          "analytics",
+          "docs"
+        ],
+        "future": "Add risk recovery plans and expansion hypotheses linked to the same account, each with evidence and distinct decision gates."
+      },
       "input": "an account health read"
     },
     {
@@ -615,6 +1116,126 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Renew, get advocacy & loop back”, prepared by AE + CSM. It captures a relationship report + expansion hand-back that restarts the lifecycle. Document renewal status, advocacy permission and the approved Stage 4/5 expansion destination. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Renewal & expansion hand-back. Each record captures Next action, Owner, Trigger / due date, Destination. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S15-P07",
+        "actions": [
+          "Start renewal review early enough for the actual procurement timeline; confirm continuing scope, value and unresolved risks.",
+          "Follow the appropriate commercial/legal/signature workflow for the real renewal, rather than flipping a renewal label.",
+          "Ask for reference/case-study permission separately, recording exact allowed use and approval; do not publish before permission.",
+          "Route a new pain hypothesis to Stage 4 or an already evidence-backed opportunity to Stage 5 with the existing account ID.",
+          "Publish the relationship report and maintain the next review date even when no expansion is appropriate."
+        ],
+        "completion": "Renewal completion requires its real contractual evidence; advocacy requires permission; expansion re-enters validation rather than jumping to a sale.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 14,
+            "step": 7,
+            "title": "the signed contract for Stage 15",
+            "fields": [
+              "Seller signature",
+              "Customer signature",
+              "Delivery commitments",
+              "Contract note"
+            ],
+            "columns": [
+              "Commitment",
+              "Delivery owner",
+              "Due / acceptance"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 15,
+            "step": 1,
+            "title": "delivery plan + account plan",
+            "fields": [
+              "Implementation scope",
+              "Governance & support",
+              "Account success plan"
+            ],
+            "columns": [
+              "Milestone",
+              "Owner",
+              "Target week",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Delivery & account milestone plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 15,
+            "step": 4,
+            "title": "an outcome report",
+            "fields": [
+              "Baseline hours per week",
+              "Current hours per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Measurement method"
+            ],
+            "columns": [
+              "KPI",
+              "Baseline",
+              "Current",
+              "Target",
+              "Data source"
+            ],
+            "purpose": "Reference the original Measured value worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 15,
+            "step": 5,
+            "title": "an account health read",
+            "fields": [
+              "Adoption score (0–100)",
+              "Value score (0–100)",
+              "Sentiment score (0–100)",
+              "QBR & escalation notes"
+            ],
+            "columns": [
+              "Health signal",
+              "Trend",
+              "Evidence",
+              "Action owner"
+            ],
+            "purpose": "Reference the original Account health review so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 15,
+            "step": 6,
+            "title": "risk flags + expansion ideas",
+            "fields": [
+              "Honest health challenge",
+              "Expansion boundaries"
+            ],
+            "columns": [
+              "Type",
+              "Signal / idea",
+              "Evidence",
+              "Owner",
+              "Next action"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Delivery team and approved engineering environment; real baseline/current measurements; customer acceptance, support and renewal policy.",
+        "tools": [
+          "crm",
+          "docs",
+          "mail",
+          "esign"
+        ],
+        "future": "Add recurring review/renewal tasks, permission-scoped advocacy records and an explicit cross-stage hand-back preserving account and pain/opportunity IDs."
+      },
       "input": "risk flags + expansion ideas"
     }
   ],

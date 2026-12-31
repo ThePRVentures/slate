@@ -102,6 +102,44 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Plan the outreach”, prepared by SDR + Account owner. It captures an outreach plan. Order touches by day and channel with a purpose for each; retain timing and volume guardrails. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Outreach cadence timeline. Each record captures Touch, Day, Channel, Purpose. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S07-P01",
+        "actions": [
+          "Read the approved stakeholder map, value angle and channel restrictions for each contact.",
+          "Create an ordered cadence with touch number, channel, relative day, purpose and CTA.",
+          "Set maximum touches, business-hour windows, timezone and immediate-stop conditions for reply/opt-out/bounce.",
+          "Review the contact-specific approach with the account owner; keep the cadence as a plan, not enrollment in a live campaign."
+        ],
+        "completion": "Only approved targets/channels enter the plan. A valid sequence cannot authorize contacting a previously blocked person.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 6,
+            "step": 7,
+            "title": "the stakeholder map for Stage 7",
+            "fields": [
+              "Approved entry strategy",
+              "Secondary coverage"
+            ],
+            "columns": [
+              "Person",
+              "Priority",
+              "Value angle",
+              "Allowed demo channel"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Authorized work mailbox or sequencer; current channel permissions and suppression state; sender identity and recipient timezone.",
+        "tools": [
+          "crm",
+          "docs",
+          "sheets",
+          "sequencer"
+        ],
+        "future": "Add contact-specific cadence records and policy-aware scheduling, with live enrollment disabled until mailbox, permission and stop-event controls exist."
+      },
       "input": "What starts the work: the stakeholder map + buying context from Contact Discovery (Stage 6).\n\nWhat humans gather first:\n- Who to contact and the pain/value angle for each.\n- Which channels to use (email, LinkedIn, phone) and the brand voice.\n- How many touches over how many days (the cadence).\n- Any assets (a case study, a calendar link) and the main call-to-action (usually \"book a meeting\").\n- Compliance rules (opt-out, no spam, respect quiet hours)."
     },
     {
@@ -160,6 +198,65 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Research each person for personalization”, prepared by SDR. It captures personalization notes. Collect relevant professional hooks, their sources and the connection to the proposed pain. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Professional personalization cards. Each record captures Person, Professional hook, Source, Pain connection. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S07-P02",
+        "actions": [
+          "Read the person’s current professional role and relevant public company news or posts.",
+          "Select one genuinely relevant hook linked to the opportunity, not a personal detail merely available online.",
+          "Capture source URL/date and a short relevance explanation for the message writer.",
+          "If no safe hook exists, use a direct professional question rather than invented personalization."
+        ],
+        "completion": "The note is professional, current and source-linked; it does not expose private or sensitive facts or imply surveillance.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 6,
+            "step": 7,
+            "title": "the stakeholder map for Stage 7",
+            "fields": [
+              "Approved entry strategy",
+              "Secondary coverage"
+            ],
+            "columns": [
+              "Person",
+              "Priority",
+              "Value angle",
+              "Allowed demo channel"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 7,
+            "step": 1,
+            "title": "an outreach plan",
+            "fields": [
+              "Contact-specific hook",
+              "Call to action",
+              "Maximum touches",
+              "Cadence span (days)",
+              "Timing & volume rules"
+            ],
+            "columns": [
+              "Touch",
+              "Day",
+              "Channel",
+              "Purpose"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Authorized work mailbox or sequencer; current channel permissions and suppression state; sender identity and recipient timezone.",
+        "tools": [
+          "linkedin",
+          "website",
+          "search",
+          "docs"
+        ],
+        "future": "Add per-contact hook/evidence cards and reusable approved account context, with sensitive-data warnings."
+      },
       "input": "an outreach plan"
     },
     {
@@ -239,6 +336,81 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Write the messages”, prepared by SDR / Copy. It captures draft messages. Write a subject and sequence messages, preview the exact copy, and include opt-out instructions. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Outreach message writing desk. Each record captures Touch, Channel, CTA, Claim source. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S07-P03",
+        "actions": [
+          "Draft first touch and each follow-up separately with subject, recipient role, value angle and concrete CTA.",
+          "Use the approved hook cautiously: ask about an unconfirmed workflow rather than declaring the recipient has a pain.",
+          "Include the required sender identification and opt-out instruction according to the organization’s channel/jurisdiction policy.",
+          "Read the draft aloud, remove unsupported claims and unnecessary attachments, and save a version for review without sending."
+        ],
+        "completion": "Every planned touch has readable copy and policy-required elements. A draft preview or spellcheck is not permission to send.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 6,
+            "step": 7,
+            "title": "the stakeholder map for Stage 7",
+            "fields": [
+              "Approved entry strategy",
+              "Secondary coverage"
+            ],
+            "columns": [
+              "Person",
+              "Priority",
+              "Value angle",
+              "Allowed demo channel"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 7,
+            "step": 1,
+            "title": "an outreach plan",
+            "fields": [
+              "Contact-specific hook",
+              "Call to action",
+              "Maximum touches",
+              "Cadence span (days)",
+              "Timing & volume rules"
+            ],
+            "columns": [
+              "Touch",
+              "Day",
+              "Channel",
+              "Purpose"
+            ],
+            "purpose": "Reference the original Outreach cadence timeline so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 7,
+            "step": 2,
+            "title": "personalization notes",
+            "fields": [
+              "Relevance boundary"
+            ],
+            "columns": [
+              "Person",
+              "Professional hook",
+              "Source",
+              "Pain connection"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Authorized work mailbox or sequencer; current channel permissions and suppression state; sender identity and recipient timezone.",
+        "tools": [
+          "docs",
+          "mail",
+          "sequencer"
+        ],
+        "future": "Add per-contact/per-channel message versions, preview, required-copy checks and attachment references; retain manual author control."
+      },
       "input": "personalization notes"
     },
     {
@@ -315,6 +487,102 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Review for quality & compliance”, prepared by Manager/Compliance. It captures approved messages. Check factual claims, tone and opt-out language beside the draft messages. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Copy & compliance review. Each record captures Message, Claims checked, Opt-out present, Reviewer. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S07-P04",
+        "actions": [
+          "Review the exact message version against the source evidence, contact permission and planned cadence.",
+          "Check opt-out, sender identity, relevant jurisdiction policy and whether claims overstate customer pain or proof.",
+          "Use an approved mail deliverability checker if available as a technical signal only; it cannot certify legal compliance.",
+          "Record reviewer, approved version, allowed recipients/channels and conditions. Any edit after approval must return for review."
+        ],
+        "completion": "Approval binds to specific copy and contact conditions. Block missing permission, deceptive claims or absent opt-out.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 6,
+            "step": 7,
+            "title": "the stakeholder map for Stage 7",
+            "fields": [
+              "Approved entry strategy",
+              "Secondary coverage"
+            ],
+            "columns": [
+              "Person",
+              "Priority",
+              "Value angle",
+              "Allowed demo channel"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 7,
+            "step": 1,
+            "title": "an outreach plan",
+            "fields": [
+              "Contact-specific hook",
+              "Call to action",
+              "Maximum touches",
+              "Cadence span (days)",
+              "Timing & volume rules"
+            ],
+            "columns": [
+              "Touch",
+              "Day",
+              "Channel",
+              "Purpose"
+            ],
+            "purpose": "Reference the original Outreach cadence timeline so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 7,
+            "step": 2,
+            "title": "personalization notes",
+            "fields": [
+              "Relevance boundary"
+            ],
+            "columns": [
+              "Person",
+              "Professional hook",
+              "Source",
+              "Pain connection"
+            ],
+            "purpose": "Reference the original Professional personalization cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 7,
+            "step": 3,
+            "title": "draft messages",
+            "fields": [
+              "Subject",
+              "First-touch message",
+              "Follow-up message",
+              "Opt-out instructions"
+            ],
+            "columns": [
+              "Touch",
+              "Channel",
+              "CTA",
+              "Claim source"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Authorized work mailbox or sequencer; current channel permissions and suppression state; sender identity and recipient timezone.",
+        "tools": [
+          "docs",
+          "privacy",
+          "crm",
+          "mail"
+        ],
+        "future": "Add immutable approved-copy references, approval expiry and invalidation after changes; enforce role-controlled compliance review in a production backend."
+      },
       "input": "draft messages"
     },
     {
@@ -404,6 +672,104 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Schedule & send”, prepared by SDR. It captures a send log. Set a local date/time and timezone; inspect recipients and suppression state. Nothing is actually sent. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Simulated send schedule. Each record captures Recipient, Message, Channel, Send status. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S07-P05",
+        "actions": [
+          "Immediately before sending, recheck suppression, recipient identity and that the chosen copy is the approved version.",
+          "Select allowed local sending time and volume in the approved mailbox/sequencer; preview actual recipient, reply-to and links.",
+          "The authorized human sends or schedules the message outside Slate, observing quiet hours and provider limits.",
+          "Capture message ID, time/timezone, recipient, template version and send/result status. Cancel queued follow-ups if the contact status changes."
+        ],
+        "completion": "A queued entry is not a sent event. Failure or uncertain delivery is recorded accurately; no duplicate retry without checking provider state.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 6,
+            "step": 7,
+            "title": "the stakeholder map for Stage 7",
+            "fields": [
+              "Approved entry strategy",
+              "Secondary coverage"
+            ],
+            "columns": [
+              "Person",
+              "Priority",
+              "Value angle",
+              "Allowed demo channel"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 7,
+            "step": 1,
+            "title": "an outreach plan",
+            "fields": [
+              "Contact-specific hook",
+              "Call to action",
+              "Maximum touches",
+              "Cadence span (days)",
+              "Timing & volume rules"
+            ],
+            "columns": [
+              "Touch",
+              "Day",
+              "Channel",
+              "Purpose"
+            ],
+            "purpose": "Reference the original Outreach cadence timeline so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 7,
+            "step": 3,
+            "title": "draft messages",
+            "fields": [
+              "Subject",
+              "First-touch message",
+              "Follow-up message",
+              "Opt-out instructions"
+            ],
+            "columns": [
+              "Touch",
+              "Channel",
+              "CTA",
+              "Claim source"
+            ],
+            "purpose": "Reference the original Outreach message writing desk so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 7,
+            "step": 4,
+            "title": "approved messages",
+            "fields": [
+              "Compliance review",
+              "Truthfulness & tone review",
+              "Opt-out & cadence review"
+            ],
+            "columns": [
+              "Message",
+              "Claims checked",
+              "Opt-out present",
+              "Reviewer"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Authorized work mailbox or sequencer; current channel permissions and suppression state; sender identity and recipient timezone.",
+        "tools": [
+          "mail",
+          "sequencer",
+          "calendar",
+          "crm"
+        ],
+        "future": "Add mailbox OAuth and an explicit final-send gate only after secure storage, idempotency and suppression sync. Until then, launch the client and log the actual external send."
+      },
       "input": "approved messages"
     },
     {
@@ -482,6 +848,124 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Monitor & triage replies”, prepared by SDR. It captures categorized responses. Read the reply and select its intent; any reply stops the sequence, and only explicit interest advances. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Response triage desk. Each record captures Contact, Event, Sequence action. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S07-P06",
+        "actions": [
+          "Open the actual reply thread and provider delivery events; do not treat open/click tracking as reliable proof of interest.",
+          "On any reply, opt-out or relevant bounce stop/cancel the remaining sequence in the sending system first.",
+          "Classify intent from the customer’s words and store the original reply plus reasoning. Route ambiguous replies to human review.",
+          "Update suppression immediately for opt-outs and log stop time and affected sequence/message IDs; preserve legitimate service conversations separately."
+        ],
+        "completion": "No further automated follow-up is pending for a replied or opted-out contact. Only explicit interest proceeds; not-now is nurture, not a warm lead.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 6,
+            "step": 7,
+            "title": "the stakeholder map for Stage 7",
+            "fields": [
+              "Approved entry strategy",
+              "Secondary coverage"
+            ],
+            "columns": [
+              "Person",
+              "Priority",
+              "Value angle",
+              "Allowed demo channel"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 7,
+            "step": 1,
+            "title": "an outreach plan",
+            "fields": [
+              "Contact-specific hook",
+              "Call to action",
+              "Maximum touches",
+              "Cadence span (days)",
+              "Timing & volume rules"
+            ],
+            "columns": [
+              "Touch",
+              "Day",
+              "Channel",
+              "Purpose"
+            ],
+            "purpose": "Reference the original Outreach cadence timeline so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 7,
+            "step": 3,
+            "title": "draft messages",
+            "fields": [
+              "Subject",
+              "First-touch message",
+              "Follow-up message",
+              "Opt-out instructions"
+            ],
+            "columns": [
+              "Touch",
+              "Channel",
+              "CTA",
+              "Claim source"
+            ],
+            "purpose": "Reference the original Outreach message writing desk so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 7,
+            "step": 4,
+            "title": "approved messages",
+            "fields": [
+              "Compliance review",
+              "Truthfulness & tone review",
+              "Opt-out & cadence review"
+            ],
+            "columns": [
+              "Message",
+              "Claims checked",
+              "Opt-out present",
+              "Reviewer"
+            ],
+            "purpose": "Reference the original Copy & compliance review so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 7,
+            "step": 5,
+            "title": "a send log",
+            "fields": [
+              "Recipient timezone",
+              "Scheduled local time",
+              "Daily volume cap",
+              "Suppression state",
+              "Scheduling notes"
+            ],
+            "columns": [
+              "Recipient",
+              "Message",
+              "Channel",
+              "Send status"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Authorized work mailbox or sequencer; current channel permissions and suppression state; sender identity and recipient timezone.",
+        "tools": [
+          "mail",
+          "sequencer",
+          "crm"
+        ],
+        "future": "Add synchronized reply/bounce/opt-out events, audited stop actions and a shared suppression store. A static inbox label alone cannot safely control real sequences."
+      },
       "input": "a send log"
     },
     {
@@ -548,6 +1032,123 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Optimize & hand off”, prepared by SDR + Account owner. It captures the list of warm responders for Stage 8. Prepare a conversation brief with intent, context and the next owner. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Warm responder handoff. Each record captures Responder, Intent, Conversation context, Next owner. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S07-P07",
+        "actions": [
+          "Filter categorized responses to genuine positive responders and read the full context before routing.",
+          "Create a brief with contact, thread reference, stated interest, suggested meeting goal and assigned owner.",
+          "For non-responders inspect relevance and cadence; propose a revised message for review instead of extending touches indefinitely.",
+          "Pass positive responders to Stage 8; preserve opt-out/nurture states and record what the next owner should confirm."
+        ],
+        "completion": "No opt-out, rejection or silence is turned into a positive lead. Handoff includes the actual thread, not only a sentiment label.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 6,
+            "step": 7,
+            "title": "the stakeholder map for Stage 7",
+            "fields": [
+              "Approved entry strategy",
+              "Secondary coverage"
+            ],
+            "columns": [
+              "Person",
+              "Priority",
+              "Value angle",
+              "Allowed demo channel"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 7,
+            "step": 1,
+            "title": "an outreach plan",
+            "fields": [
+              "Contact-specific hook",
+              "Call to action",
+              "Maximum touches",
+              "Cadence span (days)",
+              "Timing & volume rules"
+            ],
+            "columns": [
+              "Touch",
+              "Day",
+              "Channel",
+              "Purpose"
+            ],
+            "purpose": "Reference the original Outreach cadence timeline so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 7,
+            "step": 3,
+            "title": "draft messages",
+            "fields": [
+              "Subject",
+              "First-touch message",
+              "Follow-up message",
+              "Opt-out instructions"
+            ],
+            "columns": [
+              "Touch",
+              "Channel",
+              "CTA",
+              "Claim source"
+            ],
+            "purpose": "Reference the original Outreach message writing desk so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 7,
+            "step": 5,
+            "title": "a send log",
+            "fields": [
+              "Recipient timezone",
+              "Scheduled local time",
+              "Daily volume cap",
+              "Suppression state",
+              "Scheduling notes"
+            ],
+            "columns": [
+              "Recipient",
+              "Message",
+              "Channel",
+              "Send status"
+            ],
+            "purpose": "Reference the original Simulated send schedule so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 7,
+            "step": 6,
+            "title": "categorized responses",
+            "fields": [
+              "Reply classification",
+              "Reply text",
+              "Interpretation rationale"
+            ],
+            "columns": [
+              "Contact",
+              "Event",
+              "Sequence action"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Authorized work mailbox or sequencer; current channel permissions and suppression state; sender identity and recipient timezone.",
+        "tools": [
+          "crm",
+          "docs",
+          "mail"
+        ],
+        "future": "Add responder routing queues and approved optimization experiments, with explicit acceptance by the meeting owner."
+      },
       "input": "categorized responses"
     }
   ],

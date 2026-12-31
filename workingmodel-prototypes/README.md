@@ -26,6 +26,24 @@ Open **http://localhost:8080/**. Keep the same hostname and port to retain brows
 
 ## What is included
 
+### 105 separate manual creation workspaces
+
+Every `#step-N/tool` now includes its own execution contract, not a single tool shared at workflow level:
+
+- **Required inputs:** the lifecycle entry plus the relevant earlier steps, including non-adjacent outputs. Each source lists exact field names and record columns, currently supplied values, missing information, revision, and source-step link.
+- **Honest state:** missing, draft-only, stale, held, fictional entry, accepted and reference-only artifacts are distinct. A missing source never silently falls back to another workflow's data.
+- **Special cross-workflow inputs:** Problem Discovery and Pain-Point Validation show the original Stage 4 pain register alongside customer evidence. Other browser workspaces are reference-only until accepted and must be checked for the same account/context.
+- **Step-specific manual work plan:** all 441 playbook actions are available as local progress checkboxes inside the 105 tools, with the step's completion check and required externally supplied context.
+- **Tools/websites for that step:** candidate external links with instructions, access/fallback information and what result to bring back. Account-specific links are not invented.
+- **Manual result references:** save tool, document/record title, optional HTTP(S) URL and observed result/caveats. Draft entries persist, and saved references travel with approved artifacts and backups.
+- **Reuse:** copy any displayed source into working notes, or use the existing record mapper with a new upstream-source selector to append records from a non-adjacent source.
+
+The native artifact editor remains below these inputs and instructions. The overview still opens through the small creation-tool link; each of the 15 workflows has seven independently persisted tools.
+
+External links open a separate tab; they do not connect accounts, transfer inputs, execute operations or verify a result. Input completeness is advisory alongside existing approval rules, so a fictional standalone run can still demonstrate a workflow. Checking manual actions is not proof of completion. This is still a browser-local prototype, not a secured production integration.
+
+The application generator reads the hand-authored procedures/tool registry in `E:\businesscopilit\workingmodel-manual-playbooks\tools` and embeds them in the generated application files. Keep that sibling documentation folder when rebuilding; running the generated HTML requires no Python or access to the documentation folder.
+
 ### Field and output explanations
 
 Every step output, structured field and record column has a small **?** help control in its overview and creation tool. Hover to read what it is and what it captures. Where useful, an illustrative example is shown separately from the definition.
@@ -153,6 +171,7 @@ python 'E:\businesscopilit\workingmodel-prototypes\tools\build.py'
 node --test 'E:\businesscopilit\workingmodel-prototypes\tests\core.test.cjs'
 node --test 'E:\businesscopilit\workingmodel-prototypes\tests\artifact-model.test.cjs'
 node --test 'E:\businesscopilit\workingmodel-prototypes\tests\help.test.cjs'
+node --test 'E:\businesscopilit\workingmodel-prototypes\tests\execution.test.cjs'
 python 'E:\businesscopilit\workingmodel-prototypes\tests\browser_smoke.py'
 ```
 

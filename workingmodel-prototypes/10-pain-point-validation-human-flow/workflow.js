@@ -68,6 +68,63 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Pair hypotheses with evidence”, prepared by AE + SE. It captures a set of hypothesis-evidence cases. Pair each original hypothesis with discovery evidence and keep missing evidence explicit. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Hypothesis–evidence case files. Each record captures Hypothesis ID, Original hypothesis, Discovery evidence, Missing evidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S10-P01",
+        "actions": [
+          "Open the original Stage 4 pain register and latest Stage 9 discovery bundle together.",
+          "Create one case per hypothesis ID; link every related quote, process observation and document.",
+          "Record confirmation standard and whose process/budget perspective is relevant for this case.",
+          "Mark hypotheses with no evidence as such rather than omitting them from the validation exercise."
+        ],
+        "completion": "Every original hypothesis has a traceable case, including unsupported ones; later wording cannot erase what was originally guessed.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 9,
+            "step": 7,
+            "title": "the discovery report for Stage 10",
+            "fields": [
+              "Current-state summary",
+              "Requirements summary",
+              "Hypothesis reconciliation"
+            ],
+            "columns": [
+              "Original hypothesis",
+              "Customer evidence",
+              "Remaining gap"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Confirmation standard agreed with the reviewer; direct customer evidence and authority of the confirming stakeholders.",
+        "tools": [
+          "docs",
+          "sheets",
+          "crm"
+        ],
+        "future": "Add many-to-many hypothesis/evidence links, missing-evidence flags and a required second input from Stage 4."
+      },
       "input": "What starts the work: the discovery report (real problems + hypothesis mapping) from Problem Discovery (Stage 9).\n\nWhat humans gather first:\n- The original pain hypotheses (from Stage 4) and the discovery evidence (Stage 9).\n- What \"confirmed\" means for us (just stated? quantified? observed?).\n- Whose confirmation matters most (the economic buyer's word weighs more)."
     },
     {
@@ -129,6 +186,81 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Weigh supporting vs. contradicting evidence”, prepared by SE. It captures evidence-weighed cases. Read both sides together; quote the customer and explain how strongly the evidence supports the claim. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Support and contradiction desk. Each record captures Case, Supporting quote, Contradicting quote / absence, Source, Strength. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S10-P02",
+        "actions": [
+          "Search approved notes/transcripts for the process and hypothesis terms, then read the surrounding context.",
+          "Put exact supporting quotes on one side and contradictory/limiting statements on the other, with speaker and timestamp.",
+          "Assess directness and authority of the speaker; distinguish firsthand process facts from someone’s impression.",
+          "Write a balanced conclusion and unresolved gaps without discarding inconvenient counter-evidence."
+        ],
+        "completion": "One vague comment is not enough for a strong status. A quote must retain the qualifiers that affect its meaning.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 9,
+            "step": 7,
+            "title": "the discovery report for Stage 10",
+            "fields": [
+              "Current-state summary",
+              "Requirements summary",
+              "Hypothesis reconciliation"
+            ],
+            "columns": [
+              "Original hypothesis",
+              "Customer evidence",
+              "Remaining gap"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 10,
+            "step": 1,
+            "title": "a set of hypothesis-evidence cases",
+            "fields": [
+              "Confirmation standard",
+              "Whose confirmation matters"
+            ],
+            "columns": [
+              "Hypothesis ID",
+              "Original hypothesis",
+              "Discovery evidence",
+              "Missing evidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Confirmation standard agreed with the reviewer; direct customer evidence and authority of the confirming stakeholders.",
+        "tools": [
+          "docs",
+          "sheets",
+          "storage"
+        ],
+        "future": "Add contextual transcript search, excerpt anchors and side-by-side evidence weighing with reviewer annotations."
+      },
       "input": "a set of hypothesis-evidence cases"
     },
     {
@@ -204,6 +336,99 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Decide the status”, prepared by AE. It captures statused cases. Move pains into Confirmed, Refined, Rejected or Need more evidence; attach reasons and sources. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Validation verdict board. Each record captures Pain, Status, Reason, Evidence reference. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S10-P03",
+        "actions": [
+          "Compare each case to the written confirmation standard, not the desired sales outcome.",
+          "Assign Confirmed, Refined, Rejected or Need more evidence and record a reason citing evidence.",
+          "For Refined, write how the original hypothesis changed; for Rejected retain the disproving evidence.",
+          "Route Need more evidence cases to a named question/session rather than passing them forward as confirmed."
+        ],
+        "completion": "Status is recorded per pain, not globally for the whole account; unsupported or rejected cases are excluded from pursuit scope.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 9,
+            "step": 7,
+            "title": "the discovery report for Stage 10",
+            "fields": [
+              "Current-state summary",
+              "Requirements summary",
+              "Hypothesis reconciliation"
+            ],
+            "columns": [
+              "Original hypothesis",
+              "Customer evidence",
+              "Remaining gap"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 10,
+            "step": 1,
+            "title": "a set of hypothesis-evidence cases",
+            "fields": [
+              "Confirmation standard",
+              "Whose confirmation matters"
+            ],
+            "columns": [
+              "Hypothesis ID",
+              "Original hypothesis",
+              "Discovery evidence",
+              "Missing evidence"
+            ],
+            "purpose": "Reference the original Hypothesis–evidence case files so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 10,
+            "step": 2,
+            "title": "evidence-weighed cases",
+            "fields": [
+              "Evidence weighing rationale"
+            ],
+            "columns": [
+              "Case",
+              "Supporting quote",
+              "Contradicting quote / absence",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Confirmation standard agreed with the reviewer; direct customer evidence and authority of the confirming stakeholders.",
+        "tools": [
+          "sheets",
+          "crm",
+          "board"
+        ],
+        "future": "Add independent per-case status/reason/history and links to evidence. Existing single status field must not overwrite mixed case outcomes."
+      },
       "input": "evidence-weighed cases"
     },
     {
@@ -293,6 +518,117 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Refine & quantify the real pains”, prepared by AE + SE. It captures validated, quantified pains. Use customer wording and customer-reported time/cost data; do not silently treat estimates as observed facts. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Customer impact quantification. Each record captures Pain, Customer wording, Quantification source. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S10-P04",
+        "actions": [
+          "Rewrite supported pains in the customer’s words and preserve the confirming quote.",
+          "Use customer-reported or observed inputs for people/time/cost; attach the measurement period and who supplied each number.",
+          "Calculate impact in consistent units and keep confidence/range if inputs are estimates.",
+          "Confirm the interpretation with the process owner and record whether it is measured, reported or still assumed."
+        ],
+        "completion": "A customer estimate is not relabeled as a time study. Rejected/pending cases do not gain quantified-confirmed status through arithmetic.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 9,
+            "step": 7,
+            "title": "the discovery report for Stage 10",
+            "fields": [
+              "Current-state summary",
+              "Requirements summary",
+              "Hypothesis reconciliation"
+            ],
+            "columns": [
+              "Original hypothesis",
+              "Customer evidence",
+              "Remaining gap"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 10,
+            "step": 1,
+            "title": "a set of hypothesis-evidence cases",
+            "fields": [
+              "Confirmation standard",
+              "Whose confirmation matters"
+            ],
+            "columns": [
+              "Hypothesis ID",
+              "Original hypothesis",
+              "Discovery evidence",
+              "Missing evidence"
+            ],
+            "purpose": "Reference the original Hypothesis–evidence case files so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 10,
+            "step": 2,
+            "title": "evidence-weighed cases",
+            "fields": [
+              "Evidence weighing rationale"
+            ],
+            "columns": [
+              "Case",
+              "Supporting quote",
+              "Contradicting quote / absence",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Reference the original Support and contradiction desk so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 10,
+            "step": 3,
+            "title": "statused cases",
+            "fields": [
+              "Pain status",
+              "Status rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Status",
+              "Reason",
+              "Evidence reference"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Confirmation standard agreed with the reviewer; direct customer evidence and authority of the confirming stakeholders.",
+        "tools": [
+          "sheets",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add unit/source metadata and customer acknowledgment for impact inputs, keeping original estimates and refined versions."
+      },
       "input": "statused cases"
     },
     {
@@ -359,6 +695,119 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Prioritize the confirmed pains”, prepared by AE. It captures a ranked confirmed-pain list. Rate confirmation, impact, urgency and fit while retaining the confirming stakeholder. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Validated pain scorecards. Each record captures Pain, Status, Confirmation / 5, Impact / 5, Urgency / 5, Fit / 5, Confirmed by. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S10-P05",
+        "actions": [
+          "Filter to confirmed/refined cases and keep other cases in a separate retained register.",
+          "Rate confirmation, impact, urgency and fit; include who confirmed the pain and whether they know the process directly.",
+          "Compare the practical urgency and customer priority rather than sorting solely by estimated euros.",
+          "Publish the ranked subset with explicit remaining measurement caveats."
+        ],
+        "completion": "Ranking does not pull unsupported pains back into the confirmed set or hide the difference between refined and fully confirmed.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 9,
+            "step": 7,
+            "title": "the discovery report for Stage 10",
+            "fields": [
+              "Current-state summary",
+              "Requirements summary",
+              "Hypothesis reconciliation"
+            ],
+            "columns": [
+              "Original hypothesis",
+              "Customer evidence",
+              "Remaining gap"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 10,
+            "step": 2,
+            "title": "evidence-weighed cases",
+            "fields": [
+              "Evidence weighing rationale"
+            ],
+            "columns": [
+              "Case",
+              "Supporting quote",
+              "Contradicting quote / absence",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Reference the original Support and contradiction desk so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 10,
+            "step": 3,
+            "title": "statused cases",
+            "fields": [
+              "Pain status",
+              "Status rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Status",
+              "Reason",
+              "Evidence reference"
+            ],
+            "purpose": "Reference the original Validation verdict board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 10,
+            "step": 4,
+            "title": "validated, quantified pains",
+            "fields": [
+              "Customer problem statement",
+              "People affected",
+              "Hours per person per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Measurement caveat"
+            ],
+            "columns": [
+              "Pain",
+              "Customer wording",
+              "Quantification source"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Confirmation standard agreed with the reviewer; direct customer evidence and authority of the confirming stakeholders.",
+        "tools": [
+          "sheets",
+          "crm"
+        ],
+        "future": "Add status-aware rankings and stakeholder authority/priority context with score explanations."
+      },
       "input": "validated, quantified pains"
     },
     {
@@ -425,6 +874,158 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Anti-bias challenge”, prepared by Reviewer. It captures a final validated pain set. Check that counter-evidence is retained and cases are not confirmed simply to keep a deal alive. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Anti-bias review checklist. Each record captures Case, Bias risk, Counter-evidence retained?, Action. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S10-P06",
+        "actions": [
+          "Have a reviewer read the hypothesis before reading the seller’s conclusion, then inspect both sides of evidence.",
+          "Look for selective quoting, weak confirmation and replacing customer wording with product language.",
+          "Downgrade thin cases and specify missing evidence or another stakeholder to interview.",
+          "Route unresolved cases back to Stage 9 and record the decision rather than approving to preserve pipeline momentum."
+        ],
+        "completion": "No case advances solely because the team wants it to. Contradictions and rejected cases are still auditable.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 9,
+            "step": 7,
+            "title": "the discovery report for Stage 10",
+            "fields": [
+              "Current-state summary",
+              "Requirements summary",
+              "Hypothesis reconciliation"
+            ],
+            "columns": [
+              "Original hypothesis",
+              "Customer evidence",
+              "Remaining gap"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 10,
+            "step": 1,
+            "title": "a set of hypothesis-evidence cases",
+            "fields": [
+              "Confirmation standard",
+              "Whose confirmation matters"
+            ],
+            "columns": [
+              "Hypothesis ID",
+              "Original hypothesis",
+              "Discovery evidence",
+              "Missing evidence"
+            ],
+            "purpose": "Reference the original Hypothesis–evidence case files so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 10,
+            "step": 2,
+            "title": "evidence-weighed cases",
+            "fields": [
+              "Evidence weighing rationale"
+            ],
+            "columns": [
+              "Case",
+              "Supporting quote",
+              "Contradicting quote / absence",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Reference the original Support and contradiction desk so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 10,
+            "step": 3,
+            "title": "statused cases",
+            "fields": [
+              "Pain status",
+              "Status rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Status",
+              "Reason",
+              "Evidence reference"
+            ],
+            "purpose": "Reference the original Validation verdict board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 10,
+            "step": 4,
+            "title": "validated, quantified pains",
+            "fields": [
+              "Customer problem statement",
+              "People affected",
+              "Hours per person per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Measurement caveat"
+            ],
+            "columns": [
+              "Pain",
+              "Customer wording",
+              "Quantification source"
+            ],
+            "purpose": "Reference the original Customer impact quantification so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 10,
+            "step": 5,
+            "title": "a ranked confirmed-pain list",
+            "fields": [
+              "Priority rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Status",
+              "Confirmation / 5",
+              "Impact / 5",
+              "Urgency / 5",
+              "Fit / 5",
+              "Confirmed by"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Confirmation standard agreed with the reviewer; direct customer evidence and authority of the confirming stakeholders.",
+        "tools": [
+          "docs",
+          "sheets",
+          "meeting"
+        ],
+        "future": "Add anti-bias findings with case-level downgrade/rework, preventing invalidated cases from flowing into qualification."
+      },
       "input": "a ranked confirmed-pain list"
     },
     {
@@ -494,6 +1095,158 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Report & hand off”, prepared by AE. It captures the validation report for Stage 11. Record final statuses, reasoning, quantified impact and caveats for qualification. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Validation report editor. Each record captures Pain, Final status, Quantified impact, Reason, Next-stage caveat. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S10-P07",
+        "actions": [
+          "Write a summary of all case statuses and reasons, with the supported subset clearly separated.",
+          "Bundle original hypotheses, quotes, customer wording, impact calculations and reviewer decisions.",
+          "Identify budget/authority questions that remain qualification gaps rather than declaring them solved by pain confirmation.",
+          "Hand Stage 11 the approved confirmed/refined subset and preserve the rejected/pending appendix."
+        ],
+        "completion": "The receiving AE can audit why each pain is accepted and what still needs qualification; pain confirmation is not budget approval.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 9,
+            "step": 7,
+            "title": "the discovery report for Stage 10",
+            "fields": [
+              "Current-state summary",
+              "Requirements summary",
+              "Hypothesis reconciliation"
+            ],
+            "columns": [
+              "Original hypothesis",
+              "Customer evidence",
+              "Remaining gap"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 10,
+            "step": 1,
+            "title": "a set of hypothesis-evidence cases",
+            "fields": [
+              "Confirmation standard",
+              "Whose confirmation matters"
+            ],
+            "columns": [
+              "Hypothesis ID",
+              "Original hypothesis",
+              "Discovery evidence",
+              "Missing evidence"
+            ],
+            "purpose": "Reference the original Hypothesis–evidence case files so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 10,
+            "step": 3,
+            "title": "statused cases",
+            "fields": [
+              "Pain status",
+              "Status rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Status",
+              "Reason",
+              "Evidence reference"
+            ],
+            "purpose": "Reference the original Validation verdict board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 10,
+            "step": 4,
+            "title": "validated, quantified pains",
+            "fields": [
+              "Customer problem statement",
+              "People affected",
+              "Hours per person per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Measurement caveat"
+            ],
+            "columns": [
+              "Pain",
+              "Customer wording",
+              "Quantification source"
+            ],
+            "purpose": "Reference the original Customer impact quantification so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 10,
+            "step": 5,
+            "title": "a ranked confirmed-pain list",
+            "fields": [
+              "Priority rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Status",
+              "Confirmation / 5",
+              "Impact / 5",
+              "Urgency / 5",
+              "Fit / 5",
+              "Confirmed by"
+            ],
+            "purpose": "Reference the original Validated pain scorecards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 10,
+            "step": 6,
+            "title": "a final validated pain set",
+            "fields": [
+              "Counter-evidence review",
+              "Reviewer verdict"
+            ],
+            "columns": [
+              "Case",
+              "Bias risk",
+              "Counter-evidence retained?",
+              "Action"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Confirmation standard agreed with the reviewer; direct customer evidence and authority of the confirming stakeholders.",
+        "tools": [
+          "docs",
+          "crm",
+          "storage"
+        ],
+        "future": "Add per-case export filters and a qualification handoff linked to validated pain/evidence versions."
+      },
       "input": "a final validated pain set"
     }
   ],

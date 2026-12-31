@@ -82,6 +82,43 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Decide the meeting goal”, prepared by AE. It captures an engagement plan. Define the objective and participants. Build an ordered agenda around what the customer needs. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Meeting agenda builder. Each record captures Attendee, Role, Contribution. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S08-P01",
+        "actions": [
+          "Read the positive reply and original value angle; determine whether the next call is introduction, discovery or demo.",
+          "Write one meeting outcome and a short agenda with the customer’s concerns first.",
+          "Choose internal attendees based on the technical/business questions, not availability alone.",
+          "Define a reasonable next-step target without assuming the first meeting must secure budget or a deal."
+        ],
+        "completion": "The meeting has a purpose grounded in the reply and a proportionate level of qualification pressure.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 7,
+            "step": 7,
+            "title": "the list of warm responders for Stage 8",
+            "fields": [
+              "Handoff summary",
+              "Optimization for non-responders"
+            ],
+            "columns": [
+              "Responder",
+              "Intent",
+              "Conversation context",
+              "Next owner"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Customer availability and actual reply thread; authorized calendar/meeting access; recording permission or a notes-only plan.",
+        "tools": [
+          "crm",
+          "docs",
+          "mail"
+        ],
+        "future": "Add meeting-plan records linked to the responder thread, participant roles and success criteria."
+      },
       "input": "What starts the work: a positive responder + the message thread from Customer Outreach (Stage 7).\n\nWhat humans gather first:\n- Who replied and what they said.\n- The meeting goal (intro, discovery, demo).\n- Availability/calendars, an agenda, any materials to send ahead.\n- Who should attend from our side."
     },
     {
@@ -168,6 +205,63 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Book the meeting”, prepared by SDR. It captures a confirmed meeting. Choose a local meeting time, duration and timezone; track attendance and booking state. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Meeting booking workspace. Each record captures Attendee, Availability, Response. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S08-P02",
+        "actions": [
+          "Check internal calendars and propose customer-friendly time slots with explicit timezone and duration.",
+          "Send a booking link or negotiate by email; treat a proposed time as tentative until the attendee confirms.",
+          "Create the actual calendar event with agenda, meeting URL and necessary participants. Inspect RSVP state.",
+          "Send reminders according to policy; reschedule or cancel the same event rather than leaving duplicate invitations.",
+          "Record event ID, time/timezone, attendees and confirmed state for the prep team."
+        ],
+        "completion": "A saved timestamp in Slate is not a booking. Confirmation requires the real event and attendee acceptance or explicit written agreement.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 7,
+            "step": 7,
+            "title": "the list of warm responders for Stage 8",
+            "fields": [
+              "Handoff summary",
+              "Optimization for non-responders"
+            ],
+            "columns": [
+              "Responder",
+              "Intent",
+              "Conversation context",
+              "Next owner"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 8,
+            "step": 1,
+            "title": "an engagement plan",
+            "fields": [
+              "Meeting goal",
+              "Success definition",
+              "Agenda"
+            ],
+            "columns": [
+              "Attendee",
+              "Role",
+              "Contribution"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Customer availability and actual reply thread; authorized calendar/meeting access; recording permission or a notes-only plan.",
+        "tools": [
+          "mail",
+          "calendar",
+          "booking",
+          "meeting"
+        ],
+        "future": "Add event references and RSVP history first; later use least-privilege calendar access and idempotent create/update/cancel operations."
+      },
       "input": "an engagement plan"
     },
     {
@@ -237,6 +331,82 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Build context & rapport angles”, prepared by AE, with research. It captures a context pack. Draft a natural opener, account context and anticipated questions using professional sources. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Rapport research notepad. Each record captures Topic, Source, Why relevant. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S08-P03",
+        "actions": [
+          "Review the contact’s professional role, previous thread and current company news.",
+          "Draft a relevant opener and likely questions using the documented opportunity, not personal/private facts.",
+          "Record anticipated objections as hypotheses and attach source dates for time-sensitive details.",
+          "Save a compact context pack the AE can scan just before the call."
+        ],
+        "completion": "Preparation is current, relevant and respectful; it does not substitute for asking the customer directly.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 7,
+            "step": 7,
+            "title": "the list of warm responders for Stage 8",
+            "fields": [
+              "Handoff summary",
+              "Optimization for non-responders"
+            ],
+            "columns": [
+              "Responder",
+              "Intent",
+              "Conversation context",
+              "Next owner"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 8,
+            "step": 1,
+            "title": "an engagement plan",
+            "fields": [
+              "Meeting goal",
+              "Success definition",
+              "Agenda"
+            ],
+            "columns": [
+              "Attendee",
+              "Role",
+              "Contribution"
+            ],
+            "purpose": "Reference the original Meeting agenda builder so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 8,
+            "step": 2,
+            "title": "a confirmed meeting",
+            "fields": [
+              "Meeting date & time",
+              "Timezone",
+              "Duration (minutes)",
+              "Booking state",
+              "Invite / reminder notes"
+            ],
+            "columns": [
+              "Attendee",
+              "Availability",
+              "Response"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Customer availability and actual reply thread; authorized calendar/meeting access; recording permission or a notes-only plan.",
+        "tools": [
+          "linkedin",
+          "website",
+          "crm",
+          "docs"
+        ],
+        "future": "Add meeting-linked research cards and concise briefing view alongside live notes, preserving original thread/source links."
+      },
       "input": "a confirmed meeting"
     },
     {
@@ -310,6 +480,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Prepare the briefing”, prepared by AE / SE. It captures a meeting brief. Build timed agenda items with owners; prepare talking points and open discovery questions. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Meeting running order. Each record captures Agenda item, Minutes, Owner. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S08-P04",
+        "actions": [
+          "Turn the meeting goal into a timed agenda with owner per item.",
+          "Write open questions and talking points; identify what the SE should explain and what should be learned from the customer.",
+          "Prepare the pre-read or short deck and verify that claims and links match the approved evidence.",
+          "Send the pre-read through approved email if useful, then log its message/version and finalize the internal brief."
+        ],
+        "completion": "The agenda fits the scheduled duration, includes listening time and ends with a next-step discussion.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 7,
+            "step": 7,
+            "title": "the list of warm responders for Stage 8",
+            "fields": [
+              "Handoff summary",
+              "Optimization for non-responders"
+            ],
+            "columns": [
+              "Responder",
+              "Intent",
+              "Conversation context",
+              "Next owner"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 8,
+            "step": 1,
+            "title": "an engagement plan",
+            "fields": [
+              "Meeting goal",
+              "Success definition",
+              "Agenda"
+            ],
+            "columns": [
+              "Attendee",
+              "Role",
+              "Contribution"
+            ],
+            "purpose": "Reference the original Meeting agenda builder so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 8,
+            "step": 2,
+            "title": "a confirmed meeting",
+            "fields": [
+              "Meeting date & time",
+              "Timezone",
+              "Duration (minutes)",
+              "Booking state",
+              "Invite / reminder notes"
+            ],
+            "columns": [
+              "Attendee",
+              "Availability",
+              "Response"
+            ],
+            "purpose": "Reference the original Meeting booking workspace so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 8,
+            "step": 3,
+            "title": "a context pack",
+            "fields": [
+              "Recent account context",
+              "Rapport opener",
+              "Anticipated concerns"
+            ],
+            "columns": [
+              "Topic",
+              "Source",
+              "Why relevant"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Customer availability and actual reply thread; authorized calendar/meeting access; recording permission or a notes-only plan.",
+        "tools": [
+          "docs",
+          "slides",
+          "mail",
+          "crm"
+        ],
+        "future": "Add agenda timing totals, question-guide templates and pre-read version/send references instead of merely a text description."
+      },
       "input": "a context pack"
     },
     {
@@ -388,6 +652,118 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Run the meeting”, prepared by AE leads, SE assists. It captures meeting notes. Capture notes and customer quotes on separate pages, timestamp observations, and assign follow-up actions. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Meeting notes & action pad. Each record captures Action, Owner, Due date. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S08-P05",
+        "actions": [
+          "Open the brief and confirm attendees and purpose at the start of the call.",
+          "Ask permission before recording/transcription where required; if unavailable, proceed with careful attributed notes only.",
+          "Follow the agenda while asking follow-up questions based on what is said; separate direct quotes from interpretations.",
+          "Log action items as they arise with owner/date and read the agreed next actions back before ending.",
+          "Afterward save notes/transcript references in approved storage and correct transcription errors against the recording only if authorized."
+        ],
+        "completion": "The record states who said what, what remains uncertain and what was agreed. No unsupported automatic summary is treated as the customer’s words.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 7,
+            "step": 7,
+            "title": "the list of warm responders for Stage 8",
+            "fields": [
+              "Handoff summary",
+              "Optimization for non-responders"
+            ],
+            "columns": [
+              "Responder",
+              "Intent",
+              "Conversation context",
+              "Next owner"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 8,
+            "step": 1,
+            "title": "an engagement plan",
+            "fields": [
+              "Meeting goal",
+              "Success definition",
+              "Agenda"
+            ],
+            "columns": [
+              "Attendee",
+              "Role",
+              "Contribution"
+            ],
+            "purpose": "Reference the original Meeting agenda builder so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 8,
+            "step": 2,
+            "title": "a confirmed meeting",
+            "fields": [
+              "Meeting date & time",
+              "Timezone",
+              "Duration (minutes)",
+              "Booking state",
+              "Invite / reminder notes"
+            ],
+            "columns": [
+              "Attendee",
+              "Availability",
+              "Response"
+            ],
+            "purpose": "Reference the original Meeting booking workspace so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 8,
+            "step": 3,
+            "title": "a context pack",
+            "fields": [
+              "Recent account context",
+              "Rapport opener",
+              "Anticipated concerns"
+            ],
+            "columns": [
+              "Topic",
+              "Source",
+              "Why relevant"
+            ],
+            "purpose": "Reference the original Rapport research notepad so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 8,
+            "step": 4,
+            "title": "a meeting brief",
+            "fields": [
+              "Talking points",
+              "Discovery questions",
+              "Pre-read"
+            ],
+            "columns": [
+              "Agenda item",
+              "Minutes",
+              "Owner"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Customer availability and actual reply thread; authorized calendar/meeting access; recording permission or a notes-only plan.",
+        "tools": [
+          "meeting",
+          "docs",
+          "crm"
+        ],
+        "future": "Add live note timestamps, attendee attribution, consent evidence and action extraction controlled by the human; keep recording external unless secure integration is approved."
+      },
       "input": "a meeting brief"
     },
     {
@@ -462,6 +838,97 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Capture the outcome”, prepared by AE. It captures an engagement outcome. Read the captured outcome evidence, choose advance/nurture/disqualify, then write the follow-up. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Engagement disposition desk. Each record captures Signal, Interpretation, Confidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S08-P06",
+        "actions": [
+          "Review notes and commitments, identifying explicit intent, objections and real pains heard.",
+          "Choose advance, nurture or disqualify with a reason and evidence reference.",
+          "Update the correct CRM opportunity/contact stage, retaining the old state and any nurture date.",
+          "Draft a recap that accurately reflects what was agreed and flags unresolved questions."
+        ],
+        "completion": "Politeness is not buying intent; an absent next step is a gap. Nurture/disqualified outcomes do not enter Problem Discovery automatically.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 7,
+            "step": 7,
+            "title": "the list of warm responders for Stage 8",
+            "fields": [
+              "Handoff summary",
+              "Optimization for non-responders"
+            ],
+            "columns": [
+              "Responder",
+              "Intent",
+              "Conversation context",
+              "Next owner"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 8,
+            "step": 1,
+            "title": "an engagement plan",
+            "fields": [
+              "Meeting goal",
+              "Success definition",
+              "Agenda"
+            ],
+            "columns": [
+              "Attendee",
+              "Role",
+              "Contribution"
+            ],
+            "purpose": "Reference the original Meeting agenda builder so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 8,
+            "step": 4,
+            "title": "a meeting brief",
+            "fields": [
+              "Talking points",
+              "Discovery questions",
+              "Pre-read"
+            ],
+            "columns": [
+              "Agenda item",
+              "Minutes",
+              "Owner"
+            ],
+            "purpose": "Reference the original Meeting running order so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 8,
+            "step": 5,
+            "title": "meeting notes",
+            "fields": [
+              "Recording permission",
+              "Meeting notes",
+              "Customer quotes"
+            ],
+            "columns": [
+              "Action",
+              "Owner",
+              "Due date"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Customer availability and actual reply thread; authorized calendar/meeting access; recording permission or a notes-only plan.",
+        "tools": [
+          "crm",
+          "docs",
+          "mail"
+        ],
+        "future": "Add record-level disposition, supporting quote references, nurture reminders and CRM update audit history."
+      },
       "input": "meeting notes"
     },
     {
@@ -532,6 +999,118 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Follow up & hand off”, prepared by AE + Manager. It captures the engagement record for Stage 9. Write the manager review and a specific next action with an owner and date. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Relationship & next-action brief. Each record captures Contact, Relationship context, Discovery focus. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S08-P07",
+        "actions": [
+          "Manager reviews the notes, outcome and proposed next action against the actual commitments.",
+          "AE sends the approved recap in the existing thread and captures its message ID.",
+          "Confirm the customer’s next action or booking; if not confirmed, record waiting/nurture instead of inventing agreement.",
+          "For advancing relationships package notes, thread, people involved and initial problems into the Stage 9 handoff."
+        ],
+        "completion": "A specific owner/action/date and actual customer acknowledgment support advancement; a merely drafted recap does not count as sent.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 7,
+            "step": 7,
+            "title": "the list of warm responders for Stage 8",
+            "fields": [
+              "Handoff summary",
+              "Optimization for non-responders"
+            ],
+            "columns": [
+              "Responder",
+              "Intent",
+              "Conversation context",
+              "Next owner"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 8,
+            "step": 1,
+            "title": "an engagement plan",
+            "fields": [
+              "Meeting goal",
+              "Success definition",
+              "Agenda"
+            ],
+            "columns": [
+              "Attendee",
+              "Role",
+              "Contribution"
+            ],
+            "purpose": "Reference the original Meeting agenda builder so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 8,
+            "step": 2,
+            "title": "a confirmed meeting",
+            "fields": [
+              "Meeting date & time",
+              "Timezone",
+              "Duration (minutes)",
+              "Booking state",
+              "Invite / reminder notes"
+            ],
+            "columns": [
+              "Attendee",
+              "Availability",
+              "Response"
+            ],
+            "purpose": "Reference the original Meeting booking workspace so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 8,
+            "step": 5,
+            "title": "meeting notes",
+            "fields": [
+              "Recording permission",
+              "Meeting notes",
+              "Customer quotes"
+            ],
+            "columns": [
+              "Action",
+              "Owner",
+              "Due date"
+            ],
+            "purpose": "Reference the original Meeting notes & action pad so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 8,
+            "step": 6,
+            "title": "an engagement outcome",
+            "fields": [
+              "Outcome",
+              "Evidence of intent",
+              "Follow-up draft"
+            ],
+            "columns": [
+              "Signal",
+              "Interpretation",
+              "Confidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Customer availability and actual reply thread; authorized calendar/meeting access; recording permission or a notes-only plan.",
+        "tools": [
+          "docs",
+          "crm",
+          "mail",
+          "calendar"
+        ],
+        "future": "Add follow-up send references and next-action confirmation separate from local approval, with an acceptance queue for discovery."
+      },
       "input": "an engagement outcome"
     }
   ],

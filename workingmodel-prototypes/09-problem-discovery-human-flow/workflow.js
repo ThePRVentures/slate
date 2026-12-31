@@ -78,6 +78,63 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Plan discovery”, prepared by AE + SE. It captures a discovery plan. Choose stakeholders and session objectives; keep open questions and requested documents ready. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Discovery interview plan. Each record captures Stakeholder, Process perspective, Session objective. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S09-P01",
+        "actions": [
+          "Review the engagement record and earlier hypotheses, keeping them as questions to test rather than a script to confirm.",
+          "List processes and stakeholder perspectives to cover: frontline user, manager, technical owner and economic buyer as relevant.",
+          "Create an open-question guide and request a minimal set of anonymized process documents/screenshots.",
+          "Schedule sessions and assign a facilitator/note-taker; define what coverage is sufficient and where another session may be needed."
+        ],
+        "completion": "The plan covers more than one viewpoint and does not lead the customer toward the proposed product.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 8,
+            "step": 7,
+            "title": "the engagement record for Stage 9",
+            "fields": [
+              "Manager review",
+              "Confirmed next action",
+              "Next-action owner & date"
+            ],
+            "columns": [
+              "Contact",
+              "Relationship context",
+              "Discovery focus"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Available customer stakeholders; permitted process documents/screenshots; recording/storage consent and access restrictions.",
+        "tools": [
+          "docs",
+          "crm",
+          "calendar"
+        ],
+        "future": "Add process/stakeholder coverage planning, document-request tracking and question guides linked to hypotheses."
+      },
       "input": "What starts the work: the relationship + initial pains from Customer Engagement (Stage 8).\n\nWhat humans gather first:\n- Transcripts/notes from prior calls, shared documents, screenshots.\n- A discovery approach (which processes to map, who to interview).\n- The hypotheses from earlier stages to test (quietly, not leadingly)."
     },
     {
@@ -154,6 +211,82 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Run sessions & collect inputs”, prepared by AE + Customer. It captures raw transcripts/notes/docs. Capture notes with speaker, quote, process and session references. Do not mix observations with your inference. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Discovery session notepad. Each record captures Speaker, Quote / observation, Process, Session reference. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S09-P02",
+        "actions": [
+          "Run interviews or workshops with the planned stakeholders, asking them to describe a real recent example.",
+          "Obtain required recording/document permissions or take notes-only. Store shared material only in the approved account workspace.",
+          "Tag each quote/observation with speaker, role, time/session reference and process; note when another stakeholder disagrees.",
+          "Request only the minimum data needed; redact sensitive identifiers before moving content into less restricted tools.",
+          "Save raw evidence separately from the analyst’s synthesis so later reviewers can trace it."
+        ],
+        "completion": "Quotes are attributable and documents have provenance/access controls; recordings are not made or retained without the required permission.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 8,
+            "step": 7,
+            "title": "the engagement record for Stage 9",
+            "fields": [
+              "Manager review",
+              "Confirmed next action",
+              "Next-action owner & date"
+            ],
+            "columns": [
+              "Contact",
+              "Relationship context",
+              "Discovery focus"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 9,
+            "step": 1,
+            "title": "a discovery plan",
+            "fields": [
+              "Processes to map",
+              "Open question guide",
+              "Documents requested"
+            ],
+            "columns": [
+              "Stakeholder",
+              "Process perspective",
+              "Session objective"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Available customer stakeholders; permitted process documents/screenshots; recording/storage consent and access restrictions.",
+        "tools": [
+          "meeting",
+          "docs",
+          "storage"
+        ],
+        "future": "Add consent-aware upload/storage, transcript indexing, speaker/time anchors and source access permissions. Keep raw originals immutable."
+      },
       "input": "a discovery plan"
     },
     {
@@ -241,6 +374,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Map the current state”, prepared by SE / analyst. It captures a current-state process map. Create and connect process activities; label handoffs and delays. The record ledger captures owner, system and source. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Current-state process designer. Each record captures Order, Activity, Owner, System, Handoff / delay, Source. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S09-P03",
+        "actions": [
+          "Identify the start/end of the process, then create swimlanes for people/teams and systems.",
+          "Add activities in actual order with inputs, outputs and handoffs; draw decision branches and exception paths explicitly.",
+          "Mark delays, queues and workarounds with units/durations where known and attach evidence references to each node.",
+          "Walk through a concrete example with the customer, correct the map and save both editable diagram and review export."
+        ],
+        "completion": "The map describes current practice, not the desired automation design. Every important activity/branch is sourced or marked uncertain.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 8,
+            "step": 7,
+            "title": "the engagement record for Stage 9",
+            "fields": [
+              "Manager review",
+              "Confirmed next action",
+              "Next-action owner & date"
+            ],
+            "columns": [
+              "Contact",
+              "Relationship context",
+              "Discovery focus"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 9,
+            "step": 1,
+            "title": "a discovery plan",
+            "fields": [
+              "Processes to map",
+              "Open question guide",
+              "Documents requested"
+            ],
+            "columns": [
+              "Stakeholder",
+              "Process perspective",
+              "Session objective"
+            ],
+            "purpose": "Reference the original Discovery interview plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 9,
+            "step": 2,
+            "title": "raw transcripts/notes/docs",
+            "fields": [
+              "Recording permission",
+              "Session notes",
+              "Source handling"
+            ],
+            "columns": [
+              "Speaker",
+              "Quote / observation",
+              "Process",
+              "Session reference"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Available customer stakeholders; permitted process documents/screenshots; recording/storage consent and access restrictions.",
+        "tools": [
+          "draw",
+          "board",
+          "docs"
+        ],
+        "future": "Extend the existing canvas with swimlanes, node source references, branch semantics and customer-confirmed versions; accept draw.io exports as linked attachments."
+      },
       "input": "raw transcripts/notes/docs"
     },
     {
@@ -324,6 +551,120 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Extract problems & requirements”, prepared by SE. It captures a requirements + problem list. Sort requirement cards into must-have, nice-to-have or constraint and retain customer wording and source. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Requirements classification board. Each record captures ID, Requirement / problem, Must / nice / constraint, Customer said / inference, Source, Success measure. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S09-P04",
+        "actions": [
+          "Read the process map and original quotes; extract one problem or requirement per row with a stable requirement ID.",
+          "Classify Must, Nice or Constraint and separate Customer said from Inference.",
+          "Add the process node, evidence reference and proposed observable success measure for each requirement.",
+          "Ask the customer to clarify ambiguous wording rather than translating it directly into your preferred feature."
+        ],
+        "completion": "Must-haves are actually customer requirements; each item can be traced to a source or clearly marked inference.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 8,
+            "step": 7,
+            "title": "the engagement record for Stage 9",
+            "fields": [
+              "Manager review",
+              "Confirmed next action",
+              "Next-action owner & date"
+            ],
+            "columns": [
+              "Contact",
+              "Relationship context",
+              "Discovery focus"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 9,
+            "step": 1,
+            "title": "a discovery plan",
+            "fields": [
+              "Processes to map",
+              "Open question guide",
+              "Documents requested"
+            ],
+            "columns": [
+              "Stakeholder",
+              "Process perspective",
+              "Session objective"
+            ],
+            "purpose": "Reference the original Discovery interview plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 9,
+            "step": 2,
+            "title": "raw transcripts/notes/docs",
+            "fields": [
+              "Recording permission",
+              "Session notes",
+              "Source handling"
+            ],
+            "columns": [
+              "Speaker",
+              "Quote / observation",
+              "Process",
+              "Session reference"
+            ],
+            "purpose": "Reference the original Discovery session notepad so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 9,
+            "step": 3,
+            "title": "a current-state process map",
+            "fields": [
+              "Process boundaries",
+              "Workarounds & delays"
+            ],
+            "columns": [
+              "Order",
+              "Activity",
+              "Owner",
+              "System",
+              "Handoff / delay",
+              "Source"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Available customer stakeholders; permitted process documents/screenshots; recording/storage consent and access restrictions.",
+        "tools": [
+          "docs",
+          "sheets",
+          "board"
+        ],
+        "future": "Add requirement IDs, process/evidence links, validation status and testable acceptance criteria to the board."
+      },
       "input": "a current-state process map"
     },
     {
@@ -395,6 +736,121 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Analyze gaps & prioritize”, prepared by AE + SE. It captures a prioritized problem list. Compare the present state to the desired state, then score customer priority, evidence and fit. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Current-to-desired gap matrix. Each record captures Problem, Current state, Desired state, Customer priority / 5, Evidence / 5, Fit / 5. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S09-P05",
+        "actions": [
+          "Place the current and desired states side by side for each problem using the customer’s measures.",
+          "Estimate the size of the gap and score customer priority, evidence, impact, clarity and solution fit.",
+          "Resolve conflicting priorities by asking whose outcome and authority matter, rather than averaging incompatible views blindly.",
+          "Publish the ranked problem list with rationale and leave uncertain gaps flagged."
+        ],
+        "completion": "The priorities belong to the customer, not the sales team. Unclear baseline/target pairs are held for clarification.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 8,
+            "step": 7,
+            "title": "the engagement record for Stage 9",
+            "fields": [
+              "Manager review",
+              "Confirmed next action",
+              "Next-action owner & date"
+            ],
+            "columns": [
+              "Contact",
+              "Relationship context",
+              "Discovery focus"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 9,
+            "step": 2,
+            "title": "raw transcripts/notes/docs",
+            "fields": [
+              "Recording permission",
+              "Session notes",
+              "Source handling"
+            ],
+            "columns": [
+              "Speaker",
+              "Quote / observation",
+              "Process",
+              "Session reference"
+            ],
+            "purpose": "Reference the original Discovery session notepad so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 9,
+            "step": 3,
+            "title": "a current-state process map",
+            "fields": [
+              "Process boundaries",
+              "Workarounds & delays"
+            ],
+            "columns": [
+              "Order",
+              "Activity",
+              "Owner",
+              "System",
+              "Handoff / delay",
+              "Source"
+            ],
+            "purpose": "Reference the original Current-state process designer so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 9,
+            "step": 4,
+            "title": "a requirements + problem list",
+            "fields": [
+              "Customer-stated goals",
+              "Inference boundary"
+            ],
+            "columns": [
+              "ID",
+              "Requirement / problem",
+              "Must / nice / constraint",
+              "Customer said / inference",
+              "Source",
+              "Success measure"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Available customer stakeholders; permitted process documents/screenshots; recording/storage consent and access restrictions.",
+        "tools": [
+          "sheets",
+          "crm"
+        ],
+        "future": "Add customer-priority attribution and missing clarity/impact dimensions, with linked baseline/target units and source references."
+      },
       "input": "a requirements + problem list"
     },
     {
@@ -463,6 +919,160 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Challenge our understanding”, prepared by Reviewer. It captures a validated understanding + open questions. Challenge unsupported assumptions, missing stakeholder views and incomplete closure plans. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Understanding review queue. Each record captures Claim, Quoted source, Inference risk, Missing stakeholder, Closure plan. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S09-P06",
+        "actions": [
+          "Trace the strongest conclusions back to actual quotes and the current-state map.",
+          "Check which people or process variants were not covered; identify inferences presented too confidently.",
+          "Create open questions with stakeholder, requested evidence and owner for the next session.",
+          "Approve only the supported understanding; route gaps to further interviews and keep existing evidence intact."
+        ],
+        "completion": "The reviewer can distinguish quoted fact from interpretation and identify the remaining discovery scope.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 8,
+            "step": 7,
+            "title": "the engagement record for Stage 9",
+            "fields": [
+              "Manager review",
+              "Confirmed next action",
+              "Next-action owner & date"
+            ],
+            "columns": [
+              "Contact",
+              "Relationship context",
+              "Discovery focus"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 9,
+            "step": 1,
+            "title": "a discovery plan",
+            "fields": [
+              "Processes to map",
+              "Open question guide",
+              "Documents requested"
+            ],
+            "columns": [
+              "Stakeholder",
+              "Process perspective",
+              "Session objective"
+            ],
+            "purpose": "Reference the original Discovery interview plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 9,
+            "step": 2,
+            "title": "raw transcripts/notes/docs",
+            "fields": [
+              "Recording permission",
+              "Session notes",
+              "Source handling"
+            ],
+            "columns": [
+              "Speaker",
+              "Quote / observation",
+              "Process",
+              "Session reference"
+            ],
+            "purpose": "Reference the original Discovery session notepad so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 9,
+            "step": 3,
+            "title": "a current-state process map",
+            "fields": [
+              "Process boundaries",
+              "Workarounds & delays"
+            ],
+            "columns": [
+              "Order",
+              "Activity",
+              "Owner",
+              "System",
+              "Handoff / delay",
+              "Source"
+            ],
+            "purpose": "Reference the original Current-state process designer so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 9,
+            "step": 4,
+            "title": "a requirements + problem list",
+            "fields": [
+              "Customer-stated goals",
+              "Inference boundary"
+            ],
+            "columns": [
+              "ID",
+              "Requirement / problem",
+              "Must / nice / constraint",
+              "Customer said / inference",
+              "Source",
+              "Success measure"
+            ],
+            "purpose": "Reference the original Requirements classification board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 9,
+            "step": 5,
+            "title": "a prioritized problem list",
+            "fields": [
+              "Current vs. desired state",
+              "Customer priority rationale"
+            ],
+            "columns": [
+              "Problem",
+              "Current state",
+              "Desired state",
+              "Customer priority / 5",
+              "Evidence / 5",
+              "Fit / 5"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Available customer stakeholders; permitted process documents/screenshots; recording/storage consent and access restrictions.",
+        "tools": [
+          "docs",
+          "meeting",
+          "sheets"
+        ],
+        "future": "Add open-question queues linked to stakeholders and claims, with explicit discovery-loop assignments and resolution evidence."
+      },
       "input": "a prioritized problem list"
     },
     {
@@ -533,6 +1143,163 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Synthesize & hand off”, prepared by AE. It captures the discovery report for Stage 10. Synthesize current state, requirements and hypothesis reconciliation, carrying open gaps forward. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Discovery report editor. Each record captures Original hypothesis, Customer evidence, Remaining gap. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S09-P07",
+        "actions": [
+          "Compile the corrected current-state map, requirement register, prioritized problems and supporting evidence manifest.",
+          "Map each earlier pain hypothesis to the actual discovery evidence, including contradiction or lack of support.",
+          "Share a concise read-back with the customer when appropriate and retain their corrections or lack of confirmation explicitly.",
+          "If material gaps remain, arrange another session; otherwise freeze the Stage 10 handoff while preserving original Stage 4 hypothesis IDs."
+        ],
+        "completion": "The report retains both source evidence and original hypotheses. Customer silence is not confirmation of the report.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 8,
+            "step": 7,
+            "title": "the engagement record for Stage 9",
+            "fields": [
+              "Manager review",
+              "Confirmed next action",
+              "Next-action owner & date"
+            ],
+            "columns": [
+              "Contact",
+              "Relationship context",
+              "Discovery focus"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 9,
+            "step": 2,
+            "title": "raw transcripts/notes/docs",
+            "fields": [
+              "Recording permission",
+              "Session notes",
+              "Source handling"
+            ],
+            "columns": [
+              "Speaker",
+              "Quote / observation",
+              "Process",
+              "Session reference"
+            ],
+            "purpose": "Reference the original Discovery session notepad so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 9,
+            "step": 3,
+            "title": "a current-state process map",
+            "fields": [
+              "Process boundaries",
+              "Workarounds & delays"
+            ],
+            "columns": [
+              "Order",
+              "Activity",
+              "Owner",
+              "System",
+              "Handoff / delay",
+              "Source"
+            ],
+            "purpose": "Reference the original Current-state process designer so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 9,
+            "step": 4,
+            "title": "a requirements + problem list",
+            "fields": [
+              "Customer-stated goals",
+              "Inference boundary"
+            ],
+            "columns": [
+              "ID",
+              "Requirement / problem",
+              "Must / nice / constraint",
+              "Customer said / inference",
+              "Source",
+              "Success measure"
+            ],
+            "purpose": "Reference the original Requirements classification board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 9,
+            "step": 5,
+            "title": "a prioritized problem list",
+            "fields": [
+              "Current vs. desired state",
+              "Customer priority rationale"
+            ],
+            "columns": [
+              "Problem",
+              "Current state",
+              "Desired state",
+              "Customer priority / 5",
+              "Evidence / 5",
+              "Fit / 5"
+            ],
+            "purpose": "Reference the original Current-to-desired gap matrix so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 9,
+            "step": 6,
+            "title": "a validated understanding + open questions",
+            "fields": [
+              "Reviewer challenge",
+              "Open questions"
+            ],
+            "columns": [
+              "Claim",
+              "Quoted source",
+              "Inference risk",
+              "Missing stakeholder",
+              "Closure plan"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          },
+          {
+            "id": "original-pains",
+            "kind": "external",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Use the original Stage 4 hypotheses as questions to test against customer discovery evidence; preserve the original pain IDs."
+          }
+        ],
+        "supplies": "Available customer stakeholders; permitted process documents/screenshots; recording/storage consent and access restrictions.",
+        "tools": [
+          "docs",
+          "draw",
+          "crm",
+          "storage",
+          "mail"
+        ],
+        "future": "Add a versioned discovery bundle and customer read-back record, plus cross-stage references that preserve hypothesis identity."
+      },
       "input": "a validated understanding + open questions"
     }
   ],

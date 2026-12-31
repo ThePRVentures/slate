@@ -76,6 +76,43 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Define who we need”, prepared by Account owner. It captures a target profile. Map the economic buyer, champion and technical evaluator; label whose approval influences whom. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Buying committee role map. Each record captures Committee role, Likely title, Reason needed. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S06-P01",
+        "actions": [
+          "Open the approved opportunity and identify who owns the workflow, who funds change, who evaluates technology and who may block adoption.",
+          "Draw committee roles before naming people; distinguish decision authority from everyday use and enthusiasm.",
+          "Write likely titles and responsibilities for each function, including regional or business-unit scope.",
+          "List required buying coverage and permitted contact channels, then give the researcher a role-based target profile."
+        ],
+        "completion": "The required functions follow from this deal, not a generic list of executives. Budget authority remains unknown until supported.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 5,
+            "step": 7,
+            "title": "the opportunity brief for Stage 6",
+            "fields": [
+              "Pursuit rationale",
+              "Buying context",
+              "Entry strategy"
+            ],
+            "columns": [
+              "Opportunity",
+              "Target role",
+              "Why they care"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Current professional identity sources; jurisdiction/channel contact policy; permission evidence and a current suppression list.",
+        "tools": [
+          "crm",
+          "docs",
+          "draw"
+        ],
+        "future": "Add role profiles separate from people and explicit influence relationships, with opportunity/account scope."
+      },
       "input": "What starts the work: a qualified opportunity + buying context from Opportunity Assessment (Stage 5).\n\nWhat humans gather first:\n- The company and the opportunity (what problem we're bringing).\n- Which roles likely care (e.g., \"Head of Ops owns this; CFO signs the cheque\").\n- A mental model of the buying committee (who decides, who uses, who blocks, who champions).\n- Any do-not-contact rules and compliance constraints."
     },
     {
@@ -145,6 +182,62 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Find the people”, prepared by SDR / researcher. It captures a list of candidate people. Create person cards with title, account, source and likely buying role. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in People sourcing directory. Each record captures Name, Title, Company, Source, Likely role. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S06-P02",
+        "actions": [
+          "Search the company name plus role/title synonyms on LinkedIn and the company leadership/team pages.",
+          "Inspect current role dates, account affiliation and job responsibilities; use conference speakers or public news only as supplementary evidence.",
+          "Record name, title, public professional URL, source date and the committee function the role might fulfill.",
+          "Mark uncertain employment or title fit for checking; do not enrich with sensitive personal details or bypass profile restrictions."
+        ],
+        "completion": "Each candidate has a traceable professional source and correct company context. Title alone is not evidence of buying authority.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 5,
+            "step": 7,
+            "title": "the opportunity brief for Stage 6",
+            "fields": [
+              "Pursuit rationale",
+              "Buying context",
+              "Entry strategy"
+            ],
+            "columns": [
+              "Opportunity",
+              "Target role",
+              "Why they care"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 6,
+            "step": 1,
+            "title": "a target profile",
+            "fields": [
+              "Deal-specific influence model",
+              "Do-not-contact constraints"
+            ],
+            "columns": [
+              "Committee role",
+              "Likely title",
+              "Reason needed"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current professional identity sources; jurisdiction/channel contact policy; permission evidence and a current suppression list.",
+        "tools": [
+          "linkedin",
+          "website",
+          "search",
+          "directory",
+          "sheets"
+        ],
+        "future": "Add person-source records, employment periods, candidate committee roles and source-specific manual launch links."
+      },
       "input": "a target profile"
     },
     {
@@ -202,6 +295,79 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Dedupe & attach to the account”, prepared by Researcher/Ops. It captures a clean people list. Compare candidate identities and retain aliases when merging into a canonical account contact. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Contact identity merge desk. Each record captures Canonical person, Account, Aliases, Identity confidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S06-P03",
+        "actions": [
+          "Compare candidate profiles by name, company, role history and URL; beware of namesakes and old employment records.",
+          "Merge only when the identity evidence supports one person, recording aliases and all contributing sources.",
+          "Attach the canonical person to the correct account and employment relationship, not just a company name string.",
+          "Retain uncertain matches separately and export a clean list plus merge log for verification."
+        ],
+        "completion": "No merge is based solely on similar spelling. A person can have multiple historical affiliations without being duplicated incorrectly.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 5,
+            "step": 7,
+            "title": "the opportunity brief for Stage 6",
+            "fields": [
+              "Pursuit rationale",
+              "Buying context",
+              "Entry strategy"
+            ],
+            "columns": [
+              "Opportunity",
+              "Target role",
+              "Why they care"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 6,
+            "step": 1,
+            "title": "a target profile",
+            "fields": [
+              "Deal-specific influence model",
+              "Do-not-contact constraints"
+            ],
+            "columns": [
+              "Committee role",
+              "Likely title",
+              "Reason needed"
+            ],
+            "purpose": "Reference the original Buying committee role map so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 6,
+            "step": 2,
+            "title": "a list of candidate people",
+            "fields": [
+              "Title mapping rationale"
+            ],
+            "columns": [
+              "Name",
+              "Title",
+              "Company",
+              "Source",
+              "Likely role"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current professional identity sources; jurisdiction/channel contact policy; permission evidence and a current suppression list.",
+        "tools": [
+          "crm",
+          "sheets",
+          "linkedin",
+          "website"
+        ],
+        "future": "Add person IDs, dated account affiliations, duplicate-review queues and reversible source-preserving merges."
+      },
       "input": "a list of candidate people"
     },
     {
@@ -285,6 +451,79 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Get & verify contact details”, prepared by Ops. It captures verified, compliant contacts. Review channel verification, permission and suppression. A checked item is only a local review, not legal consent. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Contact permission review. Each record captures Person, Channel, Address, Verification, Permission, Suppressed?. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S06-P04",
+        "actions": [
+          "Identify an appropriately sourced work channel and record where it came from. Do not guess a private address or assume public listing permits marketing.",
+          "For a business email, run a verification check and retain provider result/time. Treat accept-all or unknown as uncertain, not confirmed deliverability.",
+          "Have the authorized reviewer assess jurisdiction, purpose, channel, legal basis/permission, notice and the current suppression list.",
+          "Record separate outcomes for identity, deliverability and permission; block suppressed or unsupported channels regardless of other checks.",
+          "Publish only allowed contacts with restrictions and review date; retain blocked candidates so they are not accidentally reintroduced."
+        ],
+        "completion": "Permission is a human compliance decision and cannot be inferred from Hunter, LinkedIn or a valid-looking email. No real contacting from a demo approval.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 5,
+            "step": 7,
+            "title": "the opportunity brief for Stage 6",
+            "fields": [
+              "Pursuit rationale",
+              "Buying context",
+              "Entry strategy"
+            ],
+            "columns": [
+              "Opportunity",
+              "Target role",
+              "Why they care"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 6,
+            "step": 1,
+            "title": "a target profile",
+            "fields": [
+              "Deal-specific influence model",
+              "Do-not-contact constraints"
+            ],
+            "columns": [
+              "Committee role",
+              "Likely title",
+              "Reason needed"
+            ],
+            "purpose": "Reference the original Buying committee role map so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 6,
+            "step": 3,
+            "title": "a clean people list",
+            "fields": [
+              "Identity matching rules"
+            ],
+            "columns": [
+              "Canonical person",
+              "Account",
+              "Aliases",
+              "Identity confidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current professional identity sources; jurisdiction/channel contact policy; permission evidence and a current suppression list.",
+        "tools": [
+          "verify",
+          "privacy",
+          "crm",
+          "website"
+        ],
+        "future": "Add permission/suppression as separate records with reviewer/evidence/expiry; secure personal-data storage and deletion controls must precede contact integrations."
+      },
       "input": "a clean people list"
     },
     {
@@ -365,6 +604,98 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Map the committee & prioritize”, prepared by Account owner. It captures a stakeholder map. Position stakeholders and draw labeled influence relationships. Record authority, champion strength and sequencing below. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Stakeholder influence canvas. Each record captures Person, Committee role, Authority / 5, Champion / 5, Reachability / 5, Sequence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S06-P05",
+        "actions": [
+          "Place verified people into the committee map using their actual responsibilities and account scope.",
+          "Add labeled influence/approval relationships only where supported; unknown relationships remain questions.",
+          "Rate role relevance, authority, reachability, champion potential and confidence independently.",
+          "Choose a primary entry and backup contacts; explain champion-led versus top-down sequencing and preserve the evidence for that judgment."
+        ],
+        "completion": "The map covers key roles without treating one friendly contact as the whole committee. Uncertain authority is called out.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 5,
+            "step": 7,
+            "title": "the opportunity brief for Stage 6",
+            "fields": [
+              "Pursuit rationale",
+              "Buying context",
+              "Entry strategy"
+            ],
+            "columns": [
+              "Opportunity",
+              "Target role",
+              "Why they care"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 6,
+            "step": 1,
+            "title": "a target profile",
+            "fields": [
+              "Deal-specific influence model",
+              "Do-not-contact constraints"
+            ],
+            "columns": [
+              "Committee role",
+              "Likely title",
+              "Reason needed"
+            ],
+            "purpose": "Reference the original Buying committee role map so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 6,
+            "step": 3,
+            "title": "a clean people list",
+            "fields": [
+              "Identity matching rules"
+            ],
+            "columns": [
+              "Canonical person",
+              "Account",
+              "Aliases",
+              "Identity confidence"
+            ],
+            "purpose": "Reference the original Contact identity merge desk so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 6,
+            "step": 4,
+            "title": "verified, compliant contacts",
+            "fields": [
+              "Compliance review",
+              "Legal basis / permission notes",
+              "Suppression check"
+            ],
+            "columns": [
+              "Person",
+              "Channel",
+              "Address",
+              "Verification",
+              "Permission",
+              "Suppressed?"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current professional identity sources; jurisdiction/channel contact policy; permission evidence and a current suppression list.",
+        "tools": [
+          "draw",
+          "crm",
+          "sheets"
+        ],
+        "future": "Add relationship evidence, role coverage indicators and multi-threaded contact sequencing to the visual map."
+      },
       "input": "verified, compliant contacts"
     },
     {
@@ -426,6 +757,120 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Check the targets”, prepared by Reviewer. It captures a verified stakeholder map. Check current employment, role fit and allowed channels; assign any necessary follow-up. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Stakeholder freshness review. Each record captures Person, Current employer checked, Role fit, Channel review, Follow-up. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S06-P06",
+        "actions": [
+          "Recheck current employment and role on professional and company sources before approving contact.",
+          "Inspect channel permission and suppression evidence, dates and restrictions alongside identity verification.",
+          "Challenge incorrect buyer mappings and stale profiles; route those people back to sourcing or verification.",
+          "Record a reviewer decision per person and whether the committee still has uncovered functions."
+        ],
+        "completion": "All chosen targets are current enough, role-relevant and allowed for the intended channel; failed checks block those targets.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 5,
+            "step": 7,
+            "title": "the opportunity brief for Stage 6",
+            "fields": [
+              "Pursuit rationale",
+              "Buying context",
+              "Entry strategy"
+            ],
+            "columns": [
+              "Opportunity",
+              "Target role",
+              "Why they care"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 6,
+            "step": 1,
+            "title": "a target profile",
+            "fields": [
+              "Deal-specific influence model",
+              "Do-not-contact constraints"
+            ],
+            "columns": [
+              "Committee role",
+              "Likely title",
+              "Reason needed"
+            ],
+            "purpose": "Reference the original Buying committee role map so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 6,
+            "step": 2,
+            "title": "a list of candidate people",
+            "fields": [
+              "Title mapping rationale"
+            ],
+            "columns": [
+              "Name",
+              "Title",
+              "Company",
+              "Source",
+              "Likely role"
+            ],
+            "purpose": "Reference the original People sourcing directory so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 6,
+            "step": 4,
+            "title": "verified, compliant contacts",
+            "fields": [
+              "Compliance review",
+              "Legal basis / permission notes",
+              "Suppression check"
+            ],
+            "columns": [
+              "Person",
+              "Channel",
+              "Address",
+              "Verification",
+              "Permission",
+              "Suppressed?"
+            ],
+            "purpose": "Reference the original Contact permission review so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 6,
+            "step": 5,
+            "title": "a stakeholder map",
+            "fields": [
+              "Primary entry strategy",
+              "Coverage gaps"
+            ],
+            "columns": [
+              "Person",
+              "Committee role",
+              "Authority / 5",
+              "Champion / 5",
+              "Reachability / 5",
+              "Sequence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current professional identity sources; jurisdiction/channel contact policy; permission evidence and a current suppression list.",
+        "tools": [
+          "linkedin",
+          "website",
+          "crm",
+          "privacy"
+        ],
+        "future": "Add per-person freshness/permission review, recheck dates, blocking findings and coverage gaps."
+      },
       "input": "a stakeholder map"
     },
     {
@@ -491,6 +936,118 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Approve & package”, prepared by Account owner. It captures the stakeholder map for Stage 7. Write the primary and secondary entry strategy and retain person-specific value angles. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Contact entry strategy pack. Each record captures Person, Priority, Value angle, Allowed demo channel. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S06-P07",
+        "actions": [
+          "Choose primary and secondary verified targets, with the appropriate channel and opportunity-specific value angle.",
+          "Attach the committee map and permission references; include any limits on timing, geography or use of the channel.",
+          "State the sequence stop conditions and open questions to be handled before real outreach.",
+          "Give Stage 7 an approved target/version bundle and require acceptance of the suppression constraints."
+        ],
+        "completion": "The outreach owner receives both contact context and restrictions, not an unrestricted list of email addresses.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 5,
+            "step": 7,
+            "title": "the opportunity brief for Stage 6",
+            "fields": [
+              "Pursuit rationale",
+              "Buying context",
+              "Entry strategy"
+            ],
+            "columns": [
+              "Opportunity",
+              "Target role",
+              "Why they care"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 6,
+            "step": 1,
+            "title": "a target profile",
+            "fields": [
+              "Deal-specific influence model",
+              "Do-not-contact constraints"
+            ],
+            "columns": [
+              "Committee role",
+              "Likely title",
+              "Reason needed"
+            ],
+            "purpose": "Reference the original Buying committee role map so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 6,
+            "step": 4,
+            "title": "verified, compliant contacts",
+            "fields": [
+              "Compliance review",
+              "Legal basis / permission notes",
+              "Suppression check"
+            ],
+            "columns": [
+              "Person",
+              "Channel",
+              "Address",
+              "Verification",
+              "Permission",
+              "Suppressed?"
+            ],
+            "purpose": "Reference the original Contact permission review so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 6,
+            "step": 5,
+            "title": "a stakeholder map",
+            "fields": [
+              "Primary entry strategy",
+              "Coverage gaps"
+            ],
+            "columns": [
+              "Person",
+              "Committee role",
+              "Authority / 5",
+              "Champion / 5",
+              "Reachability / 5",
+              "Sequence"
+            ],
+            "purpose": "Reference the original Stakeholder influence canvas so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 6,
+            "step": 6,
+            "title": "a verified stakeholder map",
+            "fields": [
+              "Reviewer conclusion"
+            ],
+            "columns": [
+              "Person",
+              "Current employer checked",
+              "Role fit",
+              "Channel review",
+              "Follow-up"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current professional identity sources; jurisdiction/channel contact policy; permission evidence and a current suppression list.",
+        "tools": [
+          "docs",
+          "crm"
+        ],
+        "future": "Add target-bundle versioning with channel-level authorization and a shared suppression reference that cannot be lost during export/import."
+      },
       "input": "a verified stakeholder map"
     }
   ],

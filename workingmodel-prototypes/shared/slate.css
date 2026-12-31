@@ -124,6 +124,35 @@ td { font-size: 11px; color: #47566a; border-color: #ebeff4; }
 #toast { background: #253449; border: 1px solid #3f526a; border-radius: 6px; font-size: 12px; }
 
 /* Artifact-first detail view. Class names retained to preserve navigation and tests. */
+.dependency-list { display:grid; gap:12px; }
+.dependency-card { border:1px solid #dde6ee; border-radius:6px; padding:16px; min-width:0; }
+.dependency-card>header { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; }
+.dependency-card h3 { font-size:13px; margin:3px 0 8px; }
+.dependency-card p { font-size:11px; }
+.dependency-card details { margin-top:10px; }
+.dependency-card small { color:#8190a3; }
+.required-field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:14px 0; }
+.required-field-grid strong { font-size:11px; }
+.required-field-grid p { white-space:pre-wrap; overflow-wrap:anywhere; margin:4px 0 0; }
+.missing-input { color:#94723e!important; font-size:11px; }
+.manual-supplies { margin-top:18px; }
+.manual-supplies p { font-size:11px; margin-top:10px; }
+.execution-actions { padding:0 0 0 23px; }
+.execution-actions li { margin-bottom:13px; padding-left:5px; }
+.execution-actions label { display:flex; gap:10px; align-items:flex-start; font-size:12px; }
+.execution-actions input { width:16px; height:16px; min-height:0; flex-shrink:0; margin-top:3px; accent-color:#456b87; }
+.external-tool-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; padding-top:14px; }
+.external-tool { border:1px solid #e0e7ee; border-radius:5px; padding:15px; min-width:0; }
+.external-tool p { font-size:11px; }
+.manual-result { margin-top:16px; }
+.manual-result>p { margin-top:12px; }
+.manual-references { display:grid; gap:12px; margin-top:16px; }
+.manual-references article { padding:13px; background:#f7f9fc; border:1px solid #e3e9f0; border-radius:5px; }
+.manual-references p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:11px; }
+.completion-rule { margin-top:18px; padding:15px; border-left:3px solid #98b5c9; background:#f1f6fa; }
+.completion-rule p { margin:0; font-size:11px; }
+.mapping-source { padding:18px; background:#f1f6fb; border-bottom:1px solid #d7e4ed; }
+@media(max-width:720px) { .required-field-grid,.external-tool-grid { grid-template-columns:1fr; } .dependency-card>header { flex-wrap:wrap; } }
 .field-help {
   display: inline-flex; align-items: center; justify-content: center;
   width: 16px; height: 16px; min-width: 16px; margin: 0 0 0 6px;

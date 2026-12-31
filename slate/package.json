@@ -1,0 +1,23 @@
+{
+  "name": "slate-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.10.0" },
+  "scripts": {
+    "dev": "node --env-file=.env server/index.js --dev",
+    "build": "vite build",
+    "start": "node --env-file=.env server/index.js",
+    "test": "node --test tests/server.test.js tests/env.test.js",
+    "test:browser": "node tests/browser.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "vite": "6.4.6",
+    "playwright": "1.58.2"
+  }
+}

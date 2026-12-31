@@ -6,7 +6,7 @@ Validated on 2026-12-27 in the supplied Windows environment.
 
 Command: `node --test 'E:\businesscopilit\workingmodel-prototypes\tests\core.test.cjs'`
 
-**66 tests passed; 0 failed** across `E:\businesscopilit\workingmodel-prototypes\tests\core.test.cjs`, `E:\businesscopilit\workingmodel-prototypes\tests\artifact-model.test.cjs` and `E:\businesscopilit\workingmodel-prototypes\tests\help.test.cjs`. Coverage includes:
+**72 tests passed; 0 failed** across `E:\businesscopilit\workingmodel-prototypes\tests\core.test.cjs`, `E:\businesscopilit\workingmodel-prototypes\tests\artifact-model.test.cjs`, `E:\businesscopilit\workingmodel-prototypes\tests\help.test.cjs` and `E:\businesscopilit\workingmodel-prototypes\tests\execution.test.cjs`. Coverage includes:
 
 - All 15 source documents retained (normalizing Windows line endings for comparison).
 - 105 distinct step workspace contracts with complete input/output/owner guidance.
@@ -26,6 +26,9 @@ Command: `node --test 'E:\businesscopilit\workingmodel-prototypes\tests\core.tes
 - Explicit help definitions for all 105 outputs, 280 field occurrences and 442 record-column occurrences. Build-time checks reject missing definitions; the shared help index matches every workflow definition.
 - Diagram validation, node deletion with edge cleanup, duplicate/self-edge rejection, SVG escaping and full artifact propagation.
 - Actual upstream record mapping, conflict-preserving merges, legacy backup compatibility and review-check invalidation.
+- 105 distinct execution contracts with 441 playbook actions, per-step tools and explicit earlier-step/lifecycle dependencies.
+- Dependency states distinguish missing/draft/stale/approved/accepted/example/reference-only inputs, including incomplete field/column values and Stage 4 hypotheses for Stages 9–10.
+- Manual result references are validated, saved in artifacts/backups and invalidate downstream approvals; legacy states without manual records still load.
 
 ## Live browser tests
 
@@ -55,6 +58,8 @@ Command: `python 'E:\businesscopilit\workingmodel-prototypes\tests\browser_smoke
 - Slate branding is checked on the directory and all 15 workflows. The browser verifies that the body, sidebar and artifact overview have no paper background textures and that artifact text uses sans-serif typography.
 - Every overview field and record column (including empty schemas) and every populated tool field/record control is checked for a question-mark help control across all 105 steps.
 - Live help tests cover pointer hover, moving into the tooltip, Escape dismissal, keyboard focus and descriptions, Enter, tap, outside click, route change, HTML escaping, unchanged field/history state and viewport bounds at 390px.
+- Every creation tool is checked for its unique execution ID, expected input-source count, action count and external-tool list across all 105 steps.
+- Live execution checks cover non-adjacent input copying/mapping, manual reference drafts surviving reload, per-step isolation, final-form references, unsafe URL rejection, external link isolation and mobile layout.
 
 Screenshots are written to the ignored local folder `E:\businesscopilit\workingmodel-prototypes\tests\artifacts` (portal, desktop workspace and mobile workspace).
 

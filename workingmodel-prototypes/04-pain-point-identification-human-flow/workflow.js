@@ -73,6 +73,43 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Load the context”, prepared by Account owner + Expert. It captures a shared understanding of where to look. Place company context, capabilities and operational hooks on a canvas; connect clues to areas worth investigating. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Problem context map. Each record captures Operational hook, Relevant capability, Why investigate. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S04-P01",
+        "actions": [
+          "Read the latest company dossier and capability catalog, then list relevant processes on a board.",
+          "For each process place the observed company clue beside the capability and any known industry pattern.",
+          "Draw only relationships the team can explain; mark inferred relationships and missing facts.",
+          "Choose problem-rich areas for brainstorming and save the shared context map with source references."
+        ],
+        "completion": "Company evidence, general industry patterns and offering capabilities remain distinct; a market pattern is not proof of this account pain.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 3,
+            "step": 7,
+            "title": "the company dossier for Stage 4",
+            "fields": [
+              "Executive summary",
+              "Operational hooks to probe",
+              "Known unknowns"
+            ],
+            "columns": [
+              "Dossier section",
+              "Readiness",
+              "Handoff note"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Current capability sheet and relevant industry experience; original company sources; customer confirmation is not yet available.",
+        "tools": [
+          "docs",
+          "board",
+          "crm"
+        ],
+        "future": "Add reusable capability records and source-linked nodes in the context canvas, with fact/inference labels."
+      },
       "input": "What starts the work: the company dossier from Company Research (Stage 3).\n\nWhat humans gather first:\n- The dossier (business, ops, tech, structure) and flagged hooks.\n- A list of what we can actually solve (our capabilities).\n- Known industry pain patterns (\"logistics firms usually struggle with X\").\n- Any direct hints (a complaint in a review, a telling job ad)."
     },
     {
@@ -144,6 +181,60 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Brainstorm likely pains”, prepared by Expert + Account owner. It captures a list of candidate pains. Create category-based hypothesis cards with a clue and an alternative explanation. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Pain hypothesis wall. Each record captures Hypothesis, Category, Clue, Alternative explanation. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S04-P02",
+        "actions": [
+          "Create hypothesis cards across manual process, cost, revenue, compliance, technology, experience and scaling categories.",
+          "Write each as If [observed clue], then [possible mechanism/problem], affecting [role/process].",
+          "Add an alternative explanation and a question that could falsify the hypothesis.",
+          "Discuss plausibility, retain a broad raw list, then mark candidates for evidence gathering without labeling any confirmed."
+        ],
+        "completion": "Each candidate can be tested and traces to a clue; product-first invented pains are removed or explicitly marked unsupported.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 3,
+            "step": 7,
+            "title": "the company dossier for Stage 4",
+            "fields": [
+              "Executive summary",
+              "Operational hooks to probe",
+              "Known unknowns"
+            ],
+            "columns": [
+              "Dossier section",
+              "Readiness",
+              "Handoff note"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 4,
+            "step": 1,
+            "title": "a shared understanding of where to look",
+            "fields": [
+              "Company context",
+              "Our capabilities",
+              "Industry patterns"
+            ],
+            "columns": [
+              "Operational hook",
+              "Relevant capability",
+              "Why investigate"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current capability sheet and relevant industry experience; original company sources; customer confirmation is not yet available.",
+        "tools": [
+          "board",
+          "docs"
+        ],
+        "future": "Add hypothesis IDs, categories, falsification questions, alternative explanations and lineage to the context map."
+      },
       "input": "a shared understanding of where to look"
     },
     {
@@ -214,6 +305,80 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Find evidence for each pain”, prepared by Analyst. It captures pains with evidence attached. Keep supporting and contradicting signals side by side for every hypothesis. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Pain evidence balance. Each record captures Pain, Supporting signal, Contradicting signal, Source, Strength. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S04-P03",
+        "actions": [
+          "For each hypothesis search the relevant company careers/news pages and public discussions using its process and company name.",
+          "Record supporting AND contradicting observations with date, quote and source; assess whether the source has direct knowledge.",
+          "Map each signal to the exact hypothesis ID. Mark no-evidence hypotheses excluded or parked with a reason.",
+          "Summarize strength and the unanswered customer question for each surviving pain."
+        ],
+        "completion": "At least one credible traceable signal supports every retained pain; a review snippet or job ad alone remains a hypothesis, not confirmation.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 3,
+            "step": 7,
+            "title": "the company dossier for Stage 4",
+            "fields": [
+              "Executive summary",
+              "Operational hooks to probe",
+              "Known unknowns"
+            ],
+            "columns": [
+              "Dossier section",
+              "Readiness",
+              "Handoff note"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 4,
+            "step": 1,
+            "title": "a shared understanding of where to look",
+            "fields": [
+              "Company context",
+              "Our capabilities",
+              "Industry patterns"
+            ],
+            "columns": [
+              "Operational hook",
+              "Relevant capability",
+              "Why investigate"
+            ],
+            "purpose": "Reference the original Problem context map so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 4,
+            "step": 2,
+            "title": "a list of candidate pains",
+            "fields": [
+              "Reasoning boundaries"
+            ],
+            "columns": [
+              "Hypothesis",
+              "Category",
+              "Clue",
+              "Alternative explanation"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current capability sheet and relevant industry experience; original company sources; customer confirmation is not yet available.",
+        "tools": [
+          "website",
+          "linkedin",
+          "reviews",
+          "search",
+          "sheets"
+        ],
+        "future": "Add pain-to-evidence relationships and a source sidebar. Make absence of evidence explicit and keep parked hypotheses searchable."
+      },
       "input": "a list of candidate pains"
     },
     {
@@ -298,6 +463,80 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Estimate the mechanism & size”, prepared by Expert. It captures pains with mechanism + rough impact. Adjust people, time, hourly cost and working weeks. The formula exposes the assumptions behind annual effort cost. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Pain impact worksheet. Each record captures Pain, Root mechanism, Estimate confidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S04-P04",
+        "actions": [
+          "Sketch the causal chain from system/process condition to repeated effort or business consequence.",
+          "Enter affected people, hours/person/week, loaded hourly cost and working weeks as separate spreadsheet inputs with their source or assumption.",
+          "Calculate annual effort cost = people × hours × hourly cost × working weeks. Build low/base/high estimates where the inputs are uncertain.",
+          "Separate potential recoverable capacity from cash savings and do not also count the same hours as a second revenue benefit.",
+          "Record mechanism, range and confidence; ask an SME to sanity-check the order of magnitude."
+        ],
+        "completion": "Units and period are explicit; team hours are not multiplied by people twice. Unconfirmed estimates cannot be presented as customer-measured savings.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 3,
+            "step": 7,
+            "title": "the company dossier for Stage 4",
+            "fields": [
+              "Executive summary",
+              "Operational hooks to probe",
+              "Known unknowns"
+            ],
+            "columns": [
+              "Dossier section",
+              "Readiness",
+              "Handoff note"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 4,
+            "step": 1,
+            "title": "a shared understanding of where to look",
+            "fields": [
+              "Company context",
+              "Our capabilities",
+              "Industry patterns"
+            ],
+            "columns": [
+              "Operational hook",
+              "Relevant capability",
+              "Why investigate"
+            ],
+            "purpose": "Reference the original Problem context map so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 4,
+            "step": 3,
+            "title": "pains with evidence attached",
+            "fields": [
+              "Minimum evidence bar",
+              "Rejected hypotheses"
+            ],
+            "columns": [
+              "Pain",
+              "Supporting signal",
+              "Contradicting signal",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current capability sheet and relevant industry experience; original company sources; customer confirmation is not yet available.",
+        "tools": [
+          "sheets",
+          "docs"
+        ],
+        "future": "Add unit-aware inputs, assumption/source links, sensitivity ranges and double-counting warnings to the existing calculator."
+      },
       "input": "pains with evidence attached"
     },
     {
@@ -370,6 +609,81 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Prioritize”, prepared by Expert + Account owner. It captures a ranked pain list. Compare evidence, impact, fit, urgency and confidence; retain each score rather than only a total. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Pain prioritization matrix. Each record captures Pain, Evidence / 5, Impact / 5, Solution fit / 5, Urgency / 5, Confidence / 5. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S04-P05",
+        "actions": [
+          "Build one pain row linked to evidence and impact estimate, with evidence, impact, fit, urgency and confidence ratings.",
+          "Agree rubric/direction before scoring, then write a reason for each score.",
+          "Compare big/speculative versus small/well-supported pains and check that uncertain impact does not dominate the rank.",
+          "Record the ordered list and which pains merit customer discovery first."
+        ],
+        "completion": "Ranking uses current evidence and realistic impact; unsupported urgency or capability claims return to prior steps.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 3,
+            "step": 7,
+            "title": "the company dossier for Stage 4",
+            "fields": [
+              "Executive summary",
+              "Operational hooks to probe",
+              "Known unknowns"
+            ],
+            "columns": [
+              "Dossier section",
+              "Readiness",
+              "Handoff note"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 4,
+            "step": 3,
+            "title": "pains with evidence attached",
+            "fields": [
+              "Minimum evidence bar",
+              "Rejected hypotheses"
+            ],
+            "columns": [
+              "Pain",
+              "Supporting signal",
+              "Contradicting signal",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Reference the original Pain evidence balance so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 4,
+            "step": 4,
+            "title": "pains with mechanism + rough impact",
+            "fields": [
+              "People affected",
+              "Hours per person per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Mechanism & assumptions"
+            ],
+            "columns": [
+              "Pain",
+              "Root mechanism",
+              "Estimate confidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current capability sheet and relevant industry experience; original company sources; customer confirmation is not yet available.",
+        "tools": [
+          "sheets",
+          "crm"
+        ],
+        "future": "Add score explanations, weight configuration, evidence drill-down and account-scoped pain ranking."
+      },
       "input": "pains with mechanism + rough impact"
     },
     {
@@ -438,6 +752,118 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Challenge the list”, prepared by Reviewer. It captures a validated, flagged pain list. Challenge inflated impact and speculation. Retain or reject each pain explicitly and keep the hypothesis label. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Hypothesis challenge queue. Each record captures Pain, Speculation risk, Impact adjustment, Retain / reject, Hypothesis label. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S04-P06",
+        "actions": [
+          "Read top pains with the original sources and mechanism estimates rather than only the ranked summary.",
+          "Challenge whether clues could be explained by growth, replacement hiring or normal operations instead of pain.",
+          "Revise inflated estimates and record retain/reject decisions with explicit Hypothesis labels.",
+          "Assign missing evidence or confirmation questions and route rework to the source or sizing step."
+        ],
+        "completion": "No retained pre-discovery pain is labeled customer-confirmed; every rejection and adjustment remains traceable.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 3,
+            "step": 7,
+            "title": "the company dossier for Stage 4",
+            "fields": [
+              "Executive summary",
+              "Operational hooks to probe",
+              "Known unknowns"
+            ],
+            "columns": [
+              "Dossier section",
+              "Readiness",
+              "Handoff note"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 4,
+            "step": 2,
+            "title": "a list of candidate pains",
+            "fields": [
+              "Reasoning boundaries"
+            ],
+            "columns": [
+              "Hypothesis",
+              "Category",
+              "Clue",
+              "Alternative explanation"
+            ],
+            "purpose": "Reference the original Pain hypothesis wall so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 4,
+            "step": 3,
+            "title": "pains with evidence attached",
+            "fields": [
+              "Minimum evidence bar",
+              "Rejected hypotheses"
+            ],
+            "columns": [
+              "Pain",
+              "Supporting signal",
+              "Contradicting signal",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Reference the original Pain evidence balance so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 4,
+            "step": 4,
+            "title": "pains with mechanism + rough impact",
+            "fields": [
+              "People affected",
+              "Hours per person per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Mechanism & assumptions"
+            ],
+            "columns": [
+              "Pain",
+              "Root mechanism",
+              "Estimate confidence"
+            ],
+            "purpose": "Reference the original Pain impact worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 4,
+            "step": 5,
+            "title": "a ranked pain list",
+            "fields": [
+              "Trade-off rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Evidence / 5",
+              "Impact / 5",
+              "Solution fit / 5",
+              "Urgency / 5",
+              "Confidence / 5"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current capability sheet and relevant industry experience; original company sources; customer confirmation is not yet available.",
+        "tools": [
+          "docs",
+          "sheets",
+          "meeting"
+        ],
+        "future": "Add reviewer findings tied to a pain and estimate version; prevent confirmation labels at this early stage without customer evidence."
+      },
       "input": "a ranked pain list"
     },
     {
@@ -509,6 +935,137 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Record & package”, prepared by Account owner. It captures the pain register for Stage 5. Write the register summary and validation questions alongside each evidence-linked pain. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Pain register & handoff brief. Each record captures Pain ID, Pain, Evidence, Estimated impact, Confidence, Status. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S04-P07",
+        "actions": [
+          "Assemble the pain register with pain IDs, wording, mechanism, source references, impact range and confidence.",
+          "Attach reviewer conclusions and the questions that must later be answered by the customer.",
+          "Freeze the reviewed version and pass it to Stage 5 with the company ID and relevant capability links.",
+          "Retain rejected hypotheses so future discovery can show why the original idea changed."
+        ],
+        "completion": "The handoff is an evidence-backed hypothesis register, not a list of asserted customer problems.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 3,
+            "step": 7,
+            "title": "the company dossier for Stage 4",
+            "fields": [
+              "Executive summary",
+              "Operational hooks to probe",
+              "Known unknowns"
+            ],
+            "columns": [
+              "Dossier section",
+              "Readiness",
+              "Handoff note"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 4,
+            "step": 2,
+            "title": "a list of candidate pains",
+            "fields": [
+              "Reasoning boundaries"
+            ],
+            "columns": [
+              "Hypothesis",
+              "Category",
+              "Clue",
+              "Alternative explanation"
+            ],
+            "purpose": "Reference the original Pain hypothesis wall so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 4,
+            "step": 3,
+            "title": "pains with evidence attached",
+            "fields": [
+              "Minimum evidence bar",
+              "Rejected hypotheses"
+            ],
+            "columns": [
+              "Pain",
+              "Supporting signal",
+              "Contradicting signal",
+              "Source",
+              "Strength"
+            ],
+            "purpose": "Reference the original Pain evidence balance so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 4,
+            "step": 4,
+            "title": "pains with mechanism + rough impact",
+            "fields": [
+              "People affected",
+              "Hours per person per week",
+              "Loaded hourly cost (EUR)",
+              "Working weeks per year",
+              "Mechanism & assumptions"
+            ],
+            "columns": [
+              "Pain",
+              "Root mechanism",
+              "Estimate confidence"
+            ],
+            "purpose": "Reference the original Pain impact worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 4,
+            "step": 5,
+            "title": "a ranked pain list",
+            "fields": [
+              "Trade-off rationale"
+            ],
+            "columns": [
+              "Pain",
+              "Evidence / 5",
+              "Impact / 5",
+              "Solution fit / 5",
+              "Urgency / 5",
+              "Confidence / 5"
+            ],
+            "purpose": "Reference the original Pain prioritization matrix so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 4,
+            "step": 6,
+            "title": "a validated, flagged pain list",
+            "fields": [
+              "Reviewer challenge",
+              "Required customer confirmation"
+            ],
+            "columns": [
+              "Pain",
+              "Speculation risk",
+              "Impact adjustment",
+              "Retain / reject",
+              "Hypothesis label"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Current capability sheet and relevant industry experience; original company sources; customer confirmation is not yet available.",
+        "tools": [
+          "docs",
+          "sheets",
+          "crm"
+        ],
+        "future": "Add a versioned pain register consumed again by Stage 10, preserving original hypotheses rather than replacing them with later wording."
+      },
       "input": "a validated, flagged pain list"
     }
   ],

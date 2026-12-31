@@ -69,6 +69,45 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Frame each pain as an opportunity”, prepared by Sales lead + Pre-sales. It captures opportunity frames. Turn each pain into a linked value proposition and a commercial shape. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Opportunity framing cards. Each record captures Opportunity, Linked pain, Customer value, Commercial shape. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S05-P01",
+        "actions": [
+          "Read each retained pain and create an opportunity card linked to its pain ID.",
+          "Write problem → customer value → sellable offering → rough commercial shape, with the buyer role that might care.",
+          "Check whether the problem is plausibly payable and addressable rather than merely interesting.",
+          "Park weak commercial frames with reasons; hand viable frames to evidence/feasibility without claiming confirmed budget."
+        ],
+        "completion": "Each opportunity has a pain link, plausible benefit and deliverable offering; a hypothesis is not described as a budgeted initiative.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Approved price basis; delivery capacity and rates; relevant historical win evidence or an explicitly labeled assumption.",
+        "tools": [
+          "docs",
+          "crm",
+          "board"
+        ],
+        "future": "Add opportunity entities linked to pain IDs and capability scope, keeping investigation and qualification statuses separate."
+      },
       "input": "What starts the work: the pain register from Pain-Point Identification (Stage 4).\n\nWhat humans gather first:\n- The pains, their evidence, and rough impact.\n- How we price and make money.\n- What we can realistically deliver and at what cost.\n- Historical win rates (\"we close about a quarter of these\")."
     },
     {
@@ -133,6 +172,64 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Pull together impact & evidence”, prepared by Pre-sales + Analyst. It captures opportunities with impact + evidence. Keep value claims, benchmarks, assumptions and confidence together. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Impact and benchmark cards. Each record captures Claim, Evidence / benchmark, Assumption, Confidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S05-P02",
+        "actions": [
+          "Bring forward the impact calculation and its assumptions instead of copying only its headline number.",
+          "Look for comparable published case studies and inspect their population, baseline, timeframe and measurement method.",
+          "Record benchmark source and applicability limits; do not apply another customer percentage as a guarantee.",
+          "Consolidate benefits by mechanism and remove overlap so the same time/cost is not counted twice."
+        ],
+        "completion": "Benefits are source-backed or explicitly assumed, and benchmark differences are documented. Missing comparables remain a limitation.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 5,
+            "step": 1,
+            "title": "opportunity frames",
+            "fields": [
+              "Problem to value",
+              "What we would sell"
+            ],
+            "columns": [
+              "Opportunity",
+              "Linked pain",
+              "Customer value",
+              "Commercial shape"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved price basis; delivery capacity and rates; relevant historical win evidence or an explicitly labeled assumption.",
+        "tools": [
+          "docs",
+          "sheets",
+          "search",
+          "website"
+        ],
+        "future": "Add benefit line items, non-overlap tags, benchmark provenance and per-opportunity evidence bundles."
+      },
       "input": "opportunity frames"
     },
     {
@@ -201,6 +298,82 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Check feasibility”, prepared by Pre-sales. It captures feasibility read per opportunity. Inspect each capability, estimate, risk and mitigation before declaring an opportunity feasible. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Delivery feasibility checklist. Each record captures Capability, Fit, Effort, Risk, Mitigation. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S05-P03",
+        "actions": [
+          "Read the proposed problem/offer and list required integrations, inputs, skills and customer responsibilities.",
+          "Consult a delivery lead and comparable past projects; outline a credible technical approach.",
+          "Estimate effort bands and list blocking access, security, data or performance risks with mitigations.",
+          "Create a focused spike task for unknowns that could make delivery infeasible, or recommend skipping the opportunity."
+        ],
+        "completion": "A named delivery expert accepts the feasibility read with explicit dependencies; major unknowns are not hidden in a green score.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 5,
+            "step": 1,
+            "title": "opportunity frames",
+            "fields": [
+              "Problem to value",
+              "What we would sell"
+            ],
+            "columns": [
+              "Opportunity",
+              "Linked pain",
+              "Customer value",
+              "Commercial shape"
+            ],
+            "purpose": "Reference the original Opportunity framing cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 5,
+            "step": 2,
+            "title": "opportunities with impact + evidence",
+            "fields": [
+              "Impact synthesis",
+              "Benchmark limitations"
+            ],
+            "columns": [
+              "Claim",
+              "Evidence / benchmark",
+              "Assumption",
+              "Confidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved price basis; delivery capacity and rates; relevant historical win evidence or an explicitly labeled assumption.",
+        "tools": [
+          "docs",
+          "draw",
+          "issues",
+          "meeting"
+        ],
+        "future": "Add delivery-review roles, dependency owners and spike/evidence links. Do not let a free-text feasible status replace technical review."
+      },
       "input": "opportunities with impact + evidence"
     },
     {
@@ -296,6 +469,101 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Model the money”, prepared by Finance/Sales. It captures commercial model per opportunity. Model deal value, win probability, delivery and pursuit cost. Save alternative scenarios for comparison. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Expected value & margin model. Each record captures Cost component, Amount (EUR), Basis. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S05-P04",
+        "actions": [
+          "Open an approved pricing model and past comparable deals; estimate deal revenue, delivery cost, pursuit cost and time-to-value.",
+          "Estimate win probability from relevant historical deals or explicitly document why no reliable historical rate exists.",
+          "Calculate expected revenue = deal value × probability; calculate gross margin and contribution separately.",
+          "For a simple pursuit comparison calculate (deal value − delivery cost) × probability − pursuit cost; label this an illustrative model rather than full discounted cash flow.",
+          "Save low/base/high scenarios, assumptions, currency and estimate date, and ask finance to check the interpretation."
+        ],
+        "completion": "No optimistic probability masquerades as a fact; cost-to-serve and pursuit cost are not omitted and expected revenue is not profit.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 5,
+            "step": 1,
+            "title": "opportunity frames",
+            "fields": [
+              "Problem to value",
+              "What we would sell"
+            ],
+            "columns": [
+              "Opportunity",
+              "Linked pain",
+              "Customer value",
+              "Commercial shape"
+            ],
+            "purpose": "Reference the original Opportunity framing cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 5,
+            "step": 2,
+            "title": "opportunities with impact + evidence",
+            "fields": [
+              "Impact synthesis",
+              "Benchmark limitations"
+            ],
+            "columns": [
+              "Claim",
+              "Evidence / benchmark",
+              "Assumption",
+              "Confidence"
+            ],
+            "purpose": "Reference the original Impact and benchmark cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 5,
+            "step": 3,
+            "title": "feasibility read per opportunity",
+            "fields": [
+              "Technical approach",
+              "Delivery dependencies"
+            ],
+            "columns": [
+              "Capability",
+              "Fit",
+              "Effort",
+              "Risk",
+              "Mitigation"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved price basis; delivery capacity and rates; relevant historical win evidence or an explicitly labeled assumption.",
+        "tools": [
+          "sheets",
+          "crm",
+          "cost"
+        ],
+        "future": "Add formula/version tracking, historical-comparable links, assumption ranges and finance sign-off around the existing calculator."
+      },
       "input": "feasibility read per opportunity"
     },
     {
@@ -369,6 +637,121 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Score & decide pursue/skip”, prepared by Sales lead. It captures a ranked list with go/no-go. Compare evidence, impact, feasibility and commercial merit before a pursue/skip decision. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Pursuit investment scorecard. Each record captures Opportunity, Evidence / 5, Impact / 5, Feasibility / 5, Commercial / 5, Decision. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S05-P05",
+        "actions": [
+          "Set a pursuit bar using available sales/delivery capacity, evidence strength and minimum commercial return.",
+          "Score evidence, impact, feasibility, economics, strategic fit and risk using documented reasons.",
+          "Compare pursuit effort and downside with expected value; set Pursue, Skip or Hold with specific conditions.",
+          "Keep the full portfolio visible so several individually attractive deals do not collectively exceed capacity."
+        ],
+        "completion": "Hard feasibility or permission blockers cannot be outweighed by a numerical total; the resource decision is explicit.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 5,
+            "step": 1,
+            "title": "opportunity frames",
+            "fields": [
+              "Problem to value",
+              "What we would sell"
+            ],
+            "columns": [
+              "Opportunity",
+              "Linked pain",
+              "Customer value",
+              "Commercial shape"
+            ],
+            "purpose": "Reference the original Opportunity framing cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 5,
+            "step": 2,
+            "title": "opportunities with impact + evidence",
+            "fields": [
+              "Impact synthesis",
+              "Benchmark limitations"
+            ],
+            "columns": [
+              "Claim",
+              "Evidence / benchmark",
+              "Assumption",
+              "Confidence"
+            ],
+            "purpose": "Reference the original Impact and benchmark cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 5,
+            "step": 3,
+            "title": "feasibility read per opportunity",
+            "fields": [
+              "Technical approach",
+              "Delivery dependencies"
+            ],
+            "columns": [
+              "Capability",
+              "Fit",
+              "Effort",
+              "Risk",
+              "Mitigation"
+            ],
+            "purpose": "Reference the original Delivery feasibility checklist so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 5,
+            "step": 4,
+            "title": "commercial model per opportunity",
+            "fields": [
+              "Deal value (EUR)",
+              "Win probability (%)",
+              "Delivery cost (EUR)",
+              "Pursuit cost (EUR)",
+              "Time to value (weeks)",
+              "Financial assumptions"
+            ],
+            "columns": [
+              "Cost component",
+              "Amount (EUR)",
+              "Basis"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved price basis; delivery capacity and rates; relevant historical win evidence or an explicitly labeled assumption.",
+        "tools": [
+          "sheets",
+          "crm",
+          "meeting"
+        ],
+        "future": "Add portfolio capacity, strategic-fit/risk dimensions and pursue/skip/hold conditions per opportunity."
+      },
       "input": "commercial model per opportunity"
     },
     {
@@ -434,6 +817,123 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Challenge the optimism”, prepared by Reviewer. It captures a validated ranking. Put original assumptions beside conservative estimates and record the action needed to resolve uncertainty. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Optimistic vs. conservative case. Each record captures Assumption, Original, Conservative case, Required action. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S05-P06",
+        "actions": [
+          "Reopen model assumptions and ask which probability, benefit or timeline drives the recommendation.",
+          "Replace optimistic inputs with a conservative plausible case and inspect whether the rank/decision changes.",
+          "Check for double-counted benefits, unrealistic delivery reuse and pursuit costs incurred even when the deal is lost.",
+          "Record adjusted assumptions and rationale; send the opportunity back to feasibility/modeling if the downside is unresolved."
+        ],
+        "completion": "The revised ranking survives a documented conservative test or is held/skipped; prior assumptions remain available.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 5,
+            "step": 2,
+            "title": "opportunities with impact + evidence",
+            "fields": [
+              "Impact synthesis",
+              "Benchmark limitations"
+            ],
+            "columns": [
+              "Claim",
+              "Evidence / benchmark",
+              "Assumption",
+              "Confidence"
+            ],
+            "purpose": "Reference the original Impact and benchmark cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 5,
+            "step": 3,
+            "title": "feasibility read per opportunity",
+            "fields": [
+              "Technical approach",
+              "Delivery dependencies"
+            ],
+            "columns": [
+              "Capability",
+              "Fit",
+              "Effort",
+              "Risk",
+              "Mitigation"
+            ],
+            "purpose": "Reference the original Delivery feasibility checklist so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 5,
+            "step": 4,
+            "title": "commercial model per opportunity",
+            "fields": [
+              "Deal value (EUR)",
+              "Win probability (%)",
+              "Delivery cost (EUR)",
+              "Pursuit cost (EUR)",
+              "Time to value (weeks)",
+              "Financial assumptions"
+            ],
+            "columns": [
+              "Cost component",
+              "Amount (EUR)",
+              "Basis"
+            ],
+            "purpose": "Reference the original Expected value & margin model so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 5,
+            "step": 5,
+            "title": "a ranked list with go/no-go",
+            "fields": [
+              "Pursuit threshold",
+              "Resource trade-off"
+            ],
+            "columns": [
+              "Opportunity",
+              "Evidence / 5",
+              "Impact / 5",
+              "Feasibility / 5",
+              "Commercial / 5",
+              "Decision"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved price basis; delivery capacity and rates; relevant historical win evidence or an explicitly labeled assumption.",
+        "tools": [
+          "sheets",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add reviewer-controlled scenario comparisons and adjustment history linked to the same opportunity model."
+      },
       "input": "a ranked list with go/no-go"
     },
     {
@@ -504,6 +1004,140 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Commit & package”, prepared by Sales lead. It captures the opportunity brief for Stage 6. Explain why to pursue, who cares and how to enter the account. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Opportunity buying-context brief. Each record captures Opportunity, Target role, Why they care. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S05-P07",
+        "actions": [
+          "Confirm the reviewed pursuit decision and collect the exact pain, value, feasibility and commercial references used.",
+          "Write a buying-context brief naming relevant committee functions without inventing specific people.",
+          "State the entry strategy, allowed effort and unresolved questions for Contact Discovery.",
+          "Publish only pursued opportunities into Stage 6; archive or nurture skipped/held ones with reasons."
+        ],
+        "completion": "Stage 6 knows the problem, plausible buyer functions and limits of the pursuit; no speculative budget is described as qualified.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 4,
+            "step": 7,
+            "title": "the pain register for Stage 5",
+            "fields": [
+              "Register summary",
+              "Validation questions"
+            ],
+            "columns": [
+              "Pain ID",
+              "Pain",
+              "Evidence",
+              "Estimated impact",
+              "Confidence",
+              "Status"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 5,
+            "step": 1,
+            "title": "opportunity frames",
+            "fields": [
+              "Problem to value",
+              "What we would sell"
+            ],
+            "columns": [
+              "Opportunity",
+              "Linked pain",
+              "Customer value",
+              "Commercial shape"
+            ],
+            "purpose": "Reference the original Opportunity framing cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 5,
+            "step": 3,
+            "title": "feasibility read per opportunity",
+            "fields": [
+              "Technical approach",
+              "Delivery dependencies"
+            ],
+            "columns": [
+              "Capability",
+              "Fit",
+              "Effort",
+              "Risk",
+              "Mitigation"
+            ],
+            "purpose": "Reference the original Delivery feasibility checklist so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 5,
+            "step": 4,
+            "title": "commercial model per opportunity",
+            "fields": [
+              "Deal value (EUR)",
+              "Win probability (%)",
+              "Delivery cost (EUR)",
+              "Pursuit cost (EUR)",
+              "Time to value (weeks)",
+              "Financial assumptions"
+            ],
+            "columns": [
+              "Cost component",
+              "Amount (EUR)",
+              "Basis"
+            ],
+            "purpose": "Reference the original Expected value & margin model so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 5,
+            "step": 5,
+            "title": "a ranked list with go/no-go",
+            "fields": [
+              "Pursuit threshold",
+              "Resource trade-off"
+            ],
+            "columns": [
+              "Opportunity",
+              "Evidence / 5",
+              "Impact / 5",
+              "Feasibility / 5",
+              "Commercial / 5",
+              "Decision"
+            ],
+            "purpose": "Reference the original Pursuit investment scorecard so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 5,
+            "step": 6,
+            "title": "a validated ranking",
+            "fields": [
+              "Reviewer challenge",
+              "Adjusted recommendation"
+            ],
+            "columns": [
+              "Assumption",
+              "Original",
+              "Conservative case",
+              "Required action"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved price basis; delivery capacity and rates; relevant historical win evidence or an explicitly labeled assumption.",
+        "tools": [
+          "docs",
+          "crm"
+        ],
+        "future": "Add approved opportunity handoffs, committee-role templates and explicit effort/stop conditions for contact sourcing."
+      },
       "input": "a validated ranking"
     }
   ],

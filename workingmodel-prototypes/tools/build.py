@@ -7,6 +7,7 @@ import textwrap
 from catalog import CATALOG, BRANCHES
 from editors import EDITORS, editor_for
 from help_content import enrich
+from execution_contracts import attach_execution
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT.parent / 'workingmodel'
@@ -141,8 +142,10 @@ def build():
     assert len(sources) == len(CATALOG) == len(EDITORS) == 15
     assert all(len(steps)==7 for steps in EDITORS)
     flows = [parse(path, i) for i,path in enumerate(sources)]
+    tool_registry = attach_execution(flows)
     manifest = [dict(number=f['number'], slug=f['slug'], title=f['title'], goal=f['goal'], steps=len(f['steps'])) for f in flows]
     (ROOT/'shared').mkdir(exist_ok=True)
+    (ROOT/'shared'/'manual-tools.js').write_text('window.SLATE_TOOLS = '+json.dumps(tool_registry,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')
     (ROOT/'shared'/'manifest.js').write_text('window.WORKFLOW_MANIFEST = '+json.dumps(manifest, ensure_ascii=False, indent=2)+';\n', encoding='utf-8')
     help_data = {str(f['number']): {str(s['number']): dict(title=s['editor']['title'], output=s['outputHelp'], records=s['recordsHelp'],
                  fields={v['label']:v['help'] for v in s['fields']}, columns=dict(zip(s['columns'],s['columnHelp'])))
@@ -153,7 +156,7 @@ def build():
         for step in flow['steps']:
             step['input'] = flow['steps'][step['number']-2]['output'] if step['number'] > 1 else plain(flow['sections']['2'])
         (folder/'workflow.js').write_text('window.WORKFLOW = '+json.dumps(flow, ensure_ascii=False, indent=2)+';\n', encoding='utf-8')
-        (folder/'index.html').write_text(page(flow['title'], ['../shared/manifest.js', 'workflow.js', '../shared/help-data.js', '../shared/help.js', '../shared/artifact-model.js', '../shared/core.js', '../shared/artifact-editors.js', '../shared/app.js'], '<div id="app"></div><div id="toast" role="status" aria-live="polite"></div>'), encoding='utf-8')
+        (folder/'index.html').write_text(page(flow['title'], ['../shared/manifest.js', 'workflow.js', '../shared/help-data.js', '../shared/help.js', '../shared/artifact-model.js', '../shared/execution-core.js', '../shared/core.js', '../shared/manual-tools.js', '../shared/execution-ui.js', '../shared/artifact-editors.js', '../shared/app.js'], '<div id="app"></div><div id="toast" role="status" aria-live="polite"></div>'), encoding='utf-8')
         (folder/'source.md').write_text(flow['source'], encoding='utf-8')
         chart = mermaid(flow)
         (folder/'flowchart.mmd').write_text(chart, encoding='utf-8')
@@ -203,7 +206,7 @@ Load a fictional example into each step or enter your own dummy data. Save draft
 
 The final handoff is explicitly published to the next lifecycle application. All progress stays in this browser on this origin. Export JSON for a backup. Run the parent test suite for coverage and business-rule validation.
 ''', encoding='utf-8')
-    (ROOT/'index.html').write_text(page('Customer lifecycle', ['shared/manifest.js', 'shared/artifact-model.js', 'shared/core.js', 'shared/portal.js'], '<div id="app"></div>', 'shared/styles.css'), encoding='utf-8')
+    (ROOT/'index.html').write_text(page('Customer lifecycle', ['shared/manifest.js', 'shared/artifact-model.js', 'shared/execution-core.js', 'shared/core.js', 'shared/portal.js'], '<div id="app"></div>', 'shared/styles.css'), encoding='utf-8')
     coverage='\n'.join(f'| {f["number"]} | {s["number"]} | {s["editor"]["kind"]} | {s["editor"]["title"]} | {s["output"]} |' for f in flows for s in f['steps'])
     (ROOT/'ARTIFACT-UI-COVERAGE.md').write_text('# All 105 artifact authoring workspaces\n\n| Stage | Step | UI tool | Workspace | Produced artifact |\n|---|---|---|---|---|\n'+coverage+'\n',encoding='utf-8')
     print(f'Built {len(flows)} applications, {sum(len(f["steps"]) for f in flows)} step contracts, and 15 SVG/Mermaid flowcharts.')

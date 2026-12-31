@@ -79,6 +79,47 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Turn the segment into a search plan”, prepared by Sales lead + Researcher. It captures a list of searches to run. Plan queries and expected coverage for each source. Reorder searches to focus effort. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Source-by-source search plan. Each record captures Source, Filters / query, Expected coverage. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S02-P01",
+        "actions": [
+          "Read the approved segment definitions and convert each hard criterion into a search filter or verification question.",
+          "Create one search-plan row per source with query/filter, segment ID, geography, target count and expected limitations.",
+          "Try a small manual search in each source to see whether its filters cover the intended market; refine title/industry synonyms and exclusions.",
+          "Assign searches and a stopping rule. Prioritize sources with useful coverage rather than assuming one global directory is complete."
+        ],
+        "completion": "Every must-have has either an available search filter or a later verification action. Missing filters must not be silently dropped.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 1,
+            "step": 7,
+            "title": "the Market Discovery decision + a target brief for Stage 2",
+            "fields": [
+              "Overall rationale",
+              "Stage 2 target brief",
+              "Assumptions & risks"
+            ],
+            "columns": [
+              "Segment",
+              "Tier A/B/C",
+              "Selection rationale",
+              "Company identification method"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Approved search sources or directory access; company-identification criteria and desired counts; current official company pages.",
+        "tools": [
+          "sheets",
+          "search",
+          "linkedin",
+          "crunchbase",
+          "directory",
+          "registry"
+        ],
+        "future": "Add configurable source launchers, saved queries and source-specific filter fields. Keep search plans independent of any single data vendor."
+      },
       "input": "What starts the work: the approved target segments from Market Discovery (Stage 1), or a manual ask (\"get me 200 mid-size EU logistics firms\").\n\nWhat humans gather first:\n- The segment definitions (industry, size, geography).\n- Must-have traits (\"must use SAP\") and nice-to-haves (\"recently funded\").\n- A target number (\"about 200 per segment\").\n- Any companies they already know are good fits (to find look-alikes)."
     },
     {
@@ -158,6 +199,66 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Hunt for candidate companies”, prepared by Researcher, across many sources. It captures a raw, messy list of candidates (often with duplicates). Record company, website, source and segment. Add multiple candidates without losing where they came from. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Company candidate capture. Each record captures Company, Website, Source, Segment. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S02-P02",
+        "actions": [
+          "Open a planned source search and inspect candidate results one at a time. Follow the official company website to confirm basic relevance.",
+          "Copy legal/trading name, domain, segment ID and exact discovery source into the raw sheet; retain source edition and retrieval date.",
+          "Follow public look-alike trails such as association members or published customer case studies. Apply the same criteria to those candidates.",
+          "Record obvious rejections with reasons, stop according to the search plan and preserve duplicates for the cleanup person.",
+          "Export only permitted source data and save the raw list as a dated version before cleaning."
+        ],
+        "completion": "Each candidate has an origin; raw count is not presented as unique verified companies. Restricted exports must be replaced with permitted manual references.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 1,
+            "step": 7,
+            "title": "the Market Discovery decision + a target brief for Stage 2",
+            "fields": [
+              "Overall rationale",
+              "Stage 2 target brief",
+              "Assumptions & risks"
+            ],
+            "columns": [
+              "Segment",
+              "Tier A/B/C",
+              "Selection rationale",
+              "Company identification method"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 2,
+            "step": 1,
+            "title": "a list of searches to run",
+            "fields": [
+              "Target company count",
+              "Must-have & exclusions",
+              "Coverage strategy"
+            ],
+            "columns": [
+              "Source",
+              "Filters / query",
+              "Expected coverage"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved search sources or directory access; company-identification criteria and desired counts; current official company pages.",
+        "tools": [
+          "search",
+          "linkedin",
+          "crunchbase",
+          "directory",
+          "website",
+          "sheets"
+        ],
+        "future": "Add source-linked candidate capture and raw-batch import with duplicate preview. The browser UI must not claim a saved candidate is researched or verified automatically."
+      },
       "input": "a list of searches to run"
     },
     {
@@ -231,6 +332,81 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Clean up & dedupe”, prepared by Data/ops person. It captures a clean, unique company list. Compare identities side by side. Merge selected records into a canonical company while retaining aliases and reasons. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Company merge workbench. Each record captures Canonical company, Official domain, Aliases merged, Decision reason. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S02-P03",
+        "actions": [
+          "Keep the raw sheet read-only and create a cleanup copy. Normalize URL scheme, trailing slash and common name suffixes into separate helper columns.",
+          "Group likely duplicates by domain and legal ID. Compare official pages/registry records before merging; parent companies, branches and subsidiaries may differ.",
+          "Choose a canonical account, attach aliases and all original source row IDs, and record the merge reason.",
+          "Mark closed or off-target records excluded with reasons. Export canonical records plus a reversible merge/exclusion ledger."
+        ],
+        "completion": "No fuzzy-name-only merge; legal entities and websites have been inspected. Uncertain pairs stay separate for review.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 1,
+            "step": 7,
+            "title": "the Market Discovery decision + a target brief for Stage 2",
+            "fields": [
+              "Overall rationale",
+              "Stage 2 target brief",
+              "Assumptions & risks"
+            ],
+            "columns": [
+              "Segment",
+              "Tier A/B/C",
+              "Selection rationale",
+              "Company identification method"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 2,
+            "step": 1,
+            "title": "a list of searches to run",
+            "fields": [
+              "Target company count",
+              "Must-have & exclusions",
+              "Coverage strategy"
+            ],
+            "columns": [
+              "Source",
+              "Filters / query",
+              "Expected coverage"
+            ],
+            "purpose": "Reference the original Source-by-source search plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 2,
+            "step": 2,
+            "title": "a raw, messy list of candidates (often with duplicates)",
+            "fields": [
+              "Search stopping rule",
+              "Coverage notes"
+            ],
+            "columns": [
+              "Company",
+              "Website",
+              "Source",
+              "Segment"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved search sources or directory access; company-identification criteria and desired counts; current official company pages.",
+        "tools": [
+          "sheets",
+          "registry",
+          "website",
+          "crm"
+        ],
+        "future": "Add canonical account IDs, duplicate suggestions, survivor selection and reversible merges retaining sources. Current conflict-preserving text merge is only a demonstration."
+      },
       "input": "a raw, messy list of candidates (often with duplicates)"
     },
     {
@@ -303,6 +479,83 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Fill in the facts”, prepared by Data person + Researcher. It captures an enriched company list. Fill one profile per company with size, location and must-have evidence; use Unknown when facts are unavailable. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Company fact cards. Each record captures Company, Employees, HQ, Industry, Must-have evidence, Source / date. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S02-P04",
+        "actions": [
+          "Open the canonical account domain and registry/filings. Capture geography, employee/revenue estimate, products and recent events in defined columns.",
+          "For a must-have such as SAP usage, seek explicit documentation or a relevant current job ad; website technology detection is not proof of internal ERP usage.",
+          "Record source/date/confidence per fact, using a range when sources disagree; mark unverified must-haves as unknown.",
+          "Separate legal-entity facts from group-wide figures and flag stale data for rechecking before ranking."
+        ],
+        "completion": "A populated cell is not a verified fact. Unverifiable must-haves must be excluded or held, not interpreted as meeting eligibility.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 1,
+            "step": 7,
+            "title": "the Market Discovery decision + a target brief for Stage 2",
+            "fields": [
+              "Overall rationale",
+              "Stage 2 target brief",
+              "Assumptions & risks"
+            ],
+            "columns": [
+              "Segment",
+              "Tier A/B/C",
+              "Selection rationale",
+              "Company identification method"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 2,
+            "step": 1,
+            "title": "a list of searches to run",
+            "fields": [
+              "Target company count",
+              "Must-have & exclusions",
+              "Coverage strategy"
+            ],
+            "columns": [
+              "Source",
+              "Filters / query",
+              "Expected coverage"
+            ],
+            "purpose": "Reference the original Source-by-source search plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 2,
+            "step": 3,
+            "title": "a clean, unique company list",
+            "fields": [
+              "Merge strategy",
+              "Excluded records & reasons"
+            ],
+            "columns": [
+              "Canonical company",
+              "Official domain",
+              "Aliases merged",
+              "Decision reason"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved search sources or directory access; company-identification criteria and desired counts; current official company pages.",
+        "tools": [
+          "website",
+          "registry",
+          "filings",
+          "linkedin",
+          "builtwith",
+          "sheets"
+        ],
+        "future": "Add field-level evidence, freshness dates and required-trait verification. Keep external profile values separate from human-confirmed account facts."
+      },
       "input": "a clean, unique company list"
     },
     {
@@ -372,6 +625,81 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Filter & prioritize”, prepared by Sales lead. It captures a ranked, filtered list. Review filters and buying signals while rating fit. Comparison scores do not substitute for hard eligibility checks. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Company fit scorecards. Each record captures Company, Filter result, Fit / 5, Buying signal, Confidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S02-P05",
+        "actions": [
+          "Apply hard filters first in a copy of the enriched list, preserving rejection reasons and source account IDs.",
+          "Score survivors using the agreed fit, buying signal, reachability and confidence rubric; do not let a high score override a hard exclusion.",
+          "Sort within each segment, review concentration in a single source/country and select enough credible accounts for the target count.",
+          "Save the ranked list with filter results and scoring rationale, not just a top-N view."
+        ],
+        "completion": "Unknown mandatory attributes cannot pass; list size is reduced rather than padded with ineligible accounts. Reviewer can reproduce filtering.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 1,
+            "step": 7,
+            "title": "the Market Discovery decision + a target brief for Stage 2",
+            "fields": [
+              "Overall rationale",
+              "Stage 2 target brief",
+              "Assumptions & risks"
+            ],
+            "columns": [
+              "Segment",
+              "Tier A/B/C",
+              "Selection rationale",
+              "Company identification method"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 2,
+            "step": 1,
+            "title": "a list of searches to run",
+            "fields": [
+              "Target company count",
+              "Must-have & exclusions",
+              "Coverage strategy"
+            ],
+            "columns": [
+              "Source",
+              "Filters / query",
+              "Expected coverage"
+            ],
+            "purpose": "Reference the original Source-by-source search plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 2,
+            "step": 4,
+            "title": "an enriched company list",
+            "fields": [
+              "Verification policy",
+              "Freshness window"
+            ],
+            "columns": [
+              "Company",
+              "Employees",
+              "HQ",
+              "Industry",
+              "Must-have evidence",
+              "Source / date"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved search sources or directory access; company-identification criteria and desired counts; current official company pages.",
+        "tools": [
+          "sheets",
+          "crm"
+        ],
+        "future": "Add configurable hard filters, eligibility evidence and per-segment ranking/counts. Store excluded items and the reasons alongside retained records."
+      },
       "input": "an enriched company list"
     },
     {
@@ -440,6 +768,120 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Sanity-check the list”, prepared by Reviewer. It captures a verified list. Check company reality, segment fit and freshness against incoming records; preserve corrections. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Company spot-check desk. Each record captures Company, Operating?, Segment fit?, Freshness, Correction needed. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S02-P06",
+        "actions": [
+          "Review every highest-priority account and a documented sample of lower tiers; state the sampling rule.",
+          "Reopen official pages and check active operations, location, size and required traits against the captured sources.",
+          "Create a correction finding for a stale fact, wrong entity or doubtful match and send that account back to the relevant search/enrichment step.",
+          "Record reviewer, check date, checked sources and result; recalculate the list after corrections."
+        ],
+        "completion": "Verified means the documented checks passed at a stated time, not a universal guarantee. Unresolved identity or mandatory-trait issues block release.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 1,
+            "step": 7,
+            "title": "the Market Discovery decision + a target brief for Stage 2",
+            "fields": [
+              "Overall rationale",
+              "Stage 2 target brief",
+              "Assumptions & risks"
+            ],
+            "columns": [
+              "Segment",
+              "Tier A/B/C",
+              "Selection rationale",
+              "Company identification method"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 2,
+            "step": 1,
+            "title": "a list of searches to run",
+            "fields": [
+              "Target company count",
+              "Must-have & exclusions",
+              "Coverage strategy"
+            ],
+            "columns": [
+              "Source",
+              "Filters / query",
+              "Expected coverage"
+            ],
+            "purpose": "Reference the original Source-by-source search plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 2,
+            "step": 3,
+            "title": "a clean, unique company list",
+            "fields": [
+              "Merge strategy",
+              "Excluded records & reasons"
+            ],
+            "columns": [
+              "Canonical company",
+              "Official domain",
+              "Aliases merged",
+              "Decision reason"
+            ],
+            "purpose": "Reference the original Company merge workbench so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 2,
+            "step": 4,
+            "title": "an enriched company list",
+            "fields": [
+              "Verification policy",
+              "Freshness window"
+            ],
+            "columns": [
+              "Company",
+              "Employees",
+              "HQ",
+              "Industry",
+              "Must-have evidence",
+              "Source / date"
+            ],
+            "purpose": "Reference the original Company fact cards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 2,
+            "step": 5,
+            "title": "a ranked, filtered list",
+            "fields": [
+              "Hard-filter logic",
+              "Breadth vs. quality"
+            ],
+            "columns": [
+              "Company",
+              "Filter result",
+              "Fit / 5",
+              "Buying signal",
+              "Confidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved search sources or directory access; company-identification criteria and desired counts; current official company pages.",
+        "tools": [
+          "website",
+          "registry",
+          "sheets",
+          "crm"
+        ],
+        "future": "Add a verification checklist per account with source evidence and explicit recheck dates; use audit history, not a single global verified flag."
+      },
       "input": "a ranked, filtered list"
     },
     {
@@ -506,6 +948,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Approve & package”, prepared by Sales lead. It captures the approved target company list for Stage 3. Write research instructions and include the chosen companies with tiers and reasons. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Approved target account pack. Each record captures Company, Tier, Known facts, Why chosen. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S02-P07",
+        "actions": [
+          "Confirm all chosen accounts passed review, then cap per-segment counts and assign Tier A/B/C with reasons.",
+          "Package canonical account IDs, official domains, known facts, source references and research focus.",
+          "Save an approved account-list version and import/link it into the CRM without creating a second account for the same canonical identity.",
+          "Hand the Stage 3 researcher the list and depth/priority instructions, retaining watchlist and excluded-account records."
+        ],
+        "completion": "The approved count is reproducible and free of unresolved duplicates; Stage 3 receives identities, not only display names.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 1,
+            "step": 7,
+            "title": "the Market Discovery decision + a target brief for Stage 2",
+            "fields": [
+              "Overall rationale",
+              "Stage 2 target brief",
+              "Assumptions & risks"
+            ],
+            "columns": [
+              "Segment",
+              "Tier A/B/C",
+              "Selection rationale",
+              "Company identification method"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 2,
+            "step": 1,
+            "title": "a list of searches to run",
+            "fields": [
+              "Target company count",
+              "Must-have & exclusions",
+              "Coverage strategy"
+            ],
+            "columns": [
+              "Source",
+              "Filters / query",
+              "Expected coverage"
+            ],
+            "purpose": "Reference the original Source-by-source search plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 2,
+            "step": 5,
+            "title": "a ranked, filtered list",
+            "fields": [
+              "Hard-filter logic",
+              "Breadth vs. quality"
+            ],
+            "columns": [
+              "Company",
+              "Filter result",
+              "Fit / 5",
+              "Buying signal",
+              "Confidence"
+            ],
+            "purpose": "Reference the original Company fit scorecards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 2,
+            "step": 6,
+            "title": "a verified list",
+            "fields": [
+              "Sampling approach",
+              "Reviewer conclusion"
+            ],
+            "columns": [
+              "Company",
+              "Operating?",
+              "Segment fit?",
+              "Freshness",
+              "Correction needed"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved search sources or directory access; company-identification criteria and desired counts; current official company pages.",
+        "tools": [
+          "sheets",
+          "docs",
+          "crm"
+        ],
+        "future": "Add account-scoped Stage 3 workspaces created from selected canonical records. A production CRM adapter must reconcile external IDs and ownership."
+      },
       "input": "a verified list"
     }
   ],

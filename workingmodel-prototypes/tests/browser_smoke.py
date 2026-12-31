@@ -134,6 +134,10 @@ def main():
                 browser.click('[data-action="example"]')
                 assert browser.evaluate('document.querySelectorAll("[data-field]").length') >= 1
                 assert browser.evaluate('document.querySelector(".artifact-tool").dataset.editorKind===WORKFLOW.steps['+str(i-1)+'].editor.kind')
+                assert browser.evaluate('document.querySelector(".execution-workbench").dataset.executionId===WORKFLOW.steps['+str(i-1)+'].execution.id')
+                assert browser.evaluate('document.querySelectorAll("[data-input-id]").length===WORKFLOW.steps['+str(i-1)+'].execution.inputs.length')
+                assert browser.evaluate('document.querySelectorAll("[data-manual-check]").length===WORKFLOW.steps['+str(i-1)+'].execution.actions.length')
+                assert browser.evaluate('document.querySelectorAll(".external-tool").length===WORKFLOW.steps['+str(i-1)+'].execution.tools.length')
                 assert browser.evaluate('document.querySelectorAll(".artifact-tool [data-field]").length===[...document.querySelectorAll(".artifact-tool [data-field]")].filter(el=>el.closest("label").querySelector(".field-help")).length')
                 assert browser.evaluate('[...document.querySelectorAll(".artifact-tool [data-row][data-col]")].every(el=>el.closest("label").querySelector(".field-help"))')
                 if i > 1:
@@ -221,6 +225,8 @@ def main():
         check_editors(browser,base,folders,shots)
         from help_browser_checks import run as check_help
         check_help(browser,base,folders)
+        from execution_browser_checks import run as check_execution
+        check_execution(browser,base,folders)
         assert not browser.exceptions, browser.exceptions
         print('PASS all views, add/remove rows, upstream invalidation, HTML escaping, 390px mobile layout; no browser runtime exceptions')
         print(f'PASS {approved} step approvals across 15 applications. Screenshots: {shots}')

@@ -107,6 +107,44 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Frame against the method”, prepared by AE. It captures a qualification frame (with blanks). Choose a framework and complete each dimension with evidence and confidence; switch views without deleting prior answers. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in MEDDICC / BANT evidence canvas. Each record captures Dimension, Known answer, Evidence, Confidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S11-P01",
+        "actions": [
+          "Choose MEDDICC or BANT with the manager and write the dimension definitions so ratings are consistent.",
+          "Map the validated pains and known buying facts into the framework, linking sources for every populated answer.",
+          "Leave budget, authority or timing blank/unknown when not supported; distinguish direct buyer statements from champion guesses.",
+          "Record evidence confidence and create a list of unknown dimensions for the next gap review."
+        ],
+        "completion": "The framework reflects knowledge, not completeness theater. A populated field without evidence remains an assumption.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 10,
+            "step": 7,
+            "title": "the validation report for Stage 11",
+            "fields": [
+              "Validation summary",
+              "Rejected & pending cases"
+            ],
+            "columns": [
+              "Pain",
+              "Final status",
+              "Quantified impact",
+              "Reason",
+              "Next-stage caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Chosen MEDDICC/BANT rubric; real customer budget/authority/decision evidence; internal pursuit bar and delivery capacity.",
+        "tools": [
+          "crm",
+          "docs",
+          "sheets"
+        ],
+        "future": "Add dimension-level source/confidence/state and framework switching without deleting earlier evidence or treating a filled template as qualified."
+      },
       "input": "What starts the work: the confirmed, quantified pains from Pain-Point Validation (Stage 10).\n\nWhat humans gather first:\n- The confirmed pains and their impact.\n- A qualification framework (MEDDICC/BANT).\n- Known budget/authority/timeline signals.\n- How the customer buys (procurement, security review, approvals)."
     },
     {
@@ -182,6 +220,63 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Spot the gaps”, prepared by AE + Manager. It captures a list of gaps + how to close them. Schedule gap-closing actions with blocking status, owners and dates. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Qualification gap action plan. Each record captures Gap, Blocking?, Question / action, Owner, Due date. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S11-P02",
+        "actions": [
+          "Review the frame with the manager, identifying gaps that could stop purchasing or delivery.",
+          "For each gap write the question, the stakeholder who can answer, the owner and the deadline.",
+          "Mark blocking versus non-blocking and identify dependencies between questions, such as buyer introduction before budget confirmation.",
+          "Schedule closure actions and hold further investment when a material gap cannot be resolved."
+        ],
+        "completion": "Every blocking gap has an accountable next action or an explicit no-go/hold decision; sunk effort is not a reason to ignore it.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 10,
+            "step": 7,
+            "title": "the validation report for Stage 11",
+            "fields": [
+              "Validation summary",
+              "Rejected & pending cases"
+            ],
+            "columns": [
+              "Pain",
+              "Final status",
+              "Quantified impact",
+              "Reason",
+              "Next-stage caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 11,
+            "step": 1,
+            "title": "a qualification frame (with blanks)",
+            "fields": [
+              "Qualification framework",
+              "Confirmed pain & metrics"
+            ],
+            "columns": [
+              "Dimension",
+              "Known answer",
+              "Evidence",
+              "Confidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Chosen MEDDICC/BANT rubric; real customer budget/authority/decision evidence; internal pursuit bar and delivery capacity.",
+        "tools": [
+          "crm",
+          "docs",
+          "issues",
+          "meeting"
+        ],
+        "future": "Add gap tasks with blocker severity, target stakeholder, due date and evidence-of-closure requirements."
+      },
       "input": "a qualification frame (with blanks)"
     },
     {
@@ -250,6 +345,83 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Fill the gaps”, prepared by AE. It captures a completed frame. Attribute every budget, authority and process answer and preserve remaining gaps. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Qualification answer library. Each record captures Dimension, Answer, Source, Fact / assumption, Remaining gap. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S11-P03",
+        "actions": [
+          "Use prior call notes and CRM history first, checking whether the information is still current.",
+          "Ask the appropriate customer stakeholder about budget ownership, approval sequence, criteria and timing through a permitted conversation.",
+          "Record the actual answer, speaker, date and reference. Mark claims like probably has budget as assumptions.",
+          "Update the frame and close a gap only when the agreed evidence threshold is met; keep disputed answers open."
+        ],
+        "completion": "The answer comes from someone able to know or decide; research cannot invent internal budget or approval facts.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 10,
+            "step": 7,
+            "title": "the validation report for Stage 11",
+            "fields": [
+              "Validation summary",
+              "Rejected & pending cases"
+            ],
+            "columns": [
+              "Pain",
+              "Final status",
+              "Quantified impact",
+              "Reason",
+              "Next-stage caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 11,
+            "step": 1,
+            "title": "a qualification frame (with blanks)",
+            "fields": [
+              "Qualification framework",
+              "Confirmed pain & metrics"
+            ],
+            "columns": [
+              "Dimension",
+              "Known answer",
+              "Evidence",
+              "Confidence"
+            ],
+            "purpose": "Reference the original MEDDICC / BANT evidence canvas so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 11,
+            "step": 2,
+            "title": "a list of gaps + how to close them",
+            "fields": [
+              "Deal-breaker gaps",
+              "Closure priority"
+            ],
+            "columns": [
+              "Gap",
+              "Blocking?",
+              "Question / action",
+              "Owner",
+              "Due date"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Chosen MEDDICC/BANT rubric; real customer budget/authority/decision evidence; internal pursuit bar and delivery capacity.",
+        "tools": [
+          "meeting",
+          "mail",
+          "crm",
+          "search",
+          "docs"
+        ],
+        "future": "Add question-to-answer lineage and customer-source references; a CRM connector should show when/where answers originated."
+      },
       "input": "a list of gaps + how to close them"
     },
     {
@@ -337,6 +509,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Shape the deal”, prepared by AE + SE. It captures a deal shape. Write scope, price band, timeline and risks with clear in/out boundaries. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Deal scope & success charter. Each record captures Workstream, In scope?, Success criterion. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S11-P04",
+        "actions": [
+          "Use validated requirements to outline a bounded solution and its in/out scope.",
+          "Consult an SE on feasible shape and timeline, and pricing/finance on a justified provisional price band.",
+          "Write measurable success criteria, dependencies and risks; flag what awaits detailed design.",
+          "Save the shape as a provisional qualification artifact, not a contractual commitment."
+        ],
+        "completion": "Scope, price range and timeline are internally consistent; success criteria are measurable and major risks are explicit.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 10,
+            "step": 7,
+            "title": "the validation report for Stage 11",
+            "fields": [
+              "Validation summary",
+              "Rejected & pending cases"
+            ],
+            "columns": [
+              "Pain",
+              "Final status",
+              "Quantified impact",
+              "Reason",
+              "Next-stage caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 11,
+            "step": 1,
+            "title": "a qualification frame (with blanks)",
+            "fields": [
+              "Qualification framework",
+              "Confirmed pain & metrics"
+            ],
+            "columns": [
+              "Dimension",
+              "Known answer",
+              "Evidence",
+              "Confidence"
+            ],
+            "purpose": "Reference the original MEDDICC / BANT evidence canvas so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 11,
+            "step": 2,
+            "title": "a list of gaps + how to close them",
+            "fields": [
+              "Deal-breaker gaps",
+              "Closure priority"
+            ],
+            "columns": [
+              "Gap",
+              "Blocking?",
+              "Question / action",
+              "Owner",
+              "Due date"
+            ],
+            "purpose": "Reference the original Qualification gap action plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 11,
+            "step": 3,
+            "title": "a completed frame",
+            "fields": [
+              "Solid-answer threshold"
+            ],
+            "columns": [
+              "Dimension",
+              "Answer",
+              "Source",
+              "Fact / assumption",
+              "Remaining gap"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Chosen MEDDICC/BANT rubric; real customer budget/authority/decision evidence; internal pursuit bar and delivery capacity.",
+        "tools": [
+          "docs",
+          "sheets",
+          "cost",
+          "draw"
+        ],
+        "future": "Add deal-shape objects with scope items, acceptance metrics, price range and preliminary delivery review."
+      },
       "input": "a completed frame"
     },
     {
@@ -421,6 +687,119 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Score & decide pursue”, prepared by AE + Manager. It captures a qualified deal with go/no-go. Score pain, budget/authority, champion and competitive fit with evidence and explicit risk. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Qualification decision scorecards. Each record captures Dimension, Score / 5, Evidence, Risk. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S11-P05",
+        "actions": [
+          "Rate pain severity, budget/authority evidence, decision clarity, champion influence, competitive fit and effort.",
+          "Apply hard blockers before comparing overall score. Do not assume a friendly contact is the economic buyer.",
+          "Compare the proposed investment against the pursuit bar and choose pursue/no-go/hold with conditions.",
+          "Record the manager’s decision and the evidence version used; do not move CRM stage simply because the template is complete."
+        ],
+        "completion": "The decision has buying evidence and respects blockers/capacity. Unconfirmed budget or inaccessible authority remains a risk.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 10,
+            "step": 7,
+            "title": "the validation report for Stage 11",
+            "fields": [
+              "Validation summary",
+              "Rejected & pending cases"
+            ],
+            "columns": [
+              "Pain",
+              "Final status",
+              "Quantified impact",
+              "Reason",
+              "Next-stage caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 11,
+            "step": 1,
+            "title": "a qualification frame (with blanks)",
+            "fields": [
+              "Qualification framework",
+              "Confirmed pain & metrics"
+            ],
+            "columns": [
+              "Dimension",
+              "Known answer",
+              "Evidence",
+              "Confidence"
+            ],
+            "purpose": "Reference the original MEDDICC / BANT evidence canvas so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 11,
+            "step": 2,
+            "title": "a list of gaps + how to close them",
+            "fields": [
+              "Deal-breaker gaps",
+              "Closure priority"
+            ],
+            "columns": [
+              "Gap",
+              "Blocking?",
+              "Question / action",
+              "Owner",
+              "Due date"
+            ],
+            "purpose": "Reference the original Qualification gap action plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 11,
+            "step": 3,
+            "title": "a completed frame",
+            "fields": [
+              "Solid-answer threshold"
+            ],
+            "columns": [
+              "Dimension",
+              "Answer",
+              "Source",
+              "Fact / assumption",
+              "Remaining gap"
+            ],
+            "purpose": "Reference the original Qualification answer library so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 11,
+            "step": 4,
+            "title": "a deal shape",
+            "fields": [
+              "Scope",
+              "Price low (EUR)",
+              "Price high (EUR)",
+              "Timeline (weeks)",
+              "Delivery risks"
+            ],
+            "columns": [
+              "Workstream",
+              "In scope?",
+              "Success criterion"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Chosen MEDDICC/BANT rubric; real customer budget/authority/decision evidence; internal pursuit bar and delivery capacity.",
+        "tools": [
+          "sheets",
+          "crm",
+          "meeting"
+        ],
+        "future": "Add qualification gates beyond averages, with dimension completeness, buyer-access evidence and approved next investment."
+      },
       "input": "a deal shape"
     },
     {
@@ -486,6 +865,137 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Pressure-test”, prepared by Reviewer / Manager. It captures a validated deal + risk list. Challenge buyer access, champion influence and no-decision risk; capture accountable mitigations. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Deal pressure-test desk. Each record captures Weak spot, Challenge, Risk owner, Mitigation. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S11-P06",
+        "actions": [
+          "Pressure-test buyer access, the champion’s real influence and the customer’s ability to decide.",
+          "Compare the incumbent and doing nothing to the proposed solution; ask what event would force a decision.",
+          "Challenge optimistic budget/timing claims using the quoted sources and customer process.",
+          "Assign mitigations and reopen gaps; hold the deal where a critical gap remains unresolved."
+        ],
+        "completion": "No-decision and competitive risk are explicitly considered. A high aggregate score cannot waive a blocker.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 10,
+            "step": 7,
+            "title": "the validation report for Stage 11",
+            "fields": [
+              "Validation summary",
+              "Rejected & pending cases"
+            ],
+            "columns": [
+              "Pain",
+              "Final status",
+              "Quantified impact",
+              "Reason",
+              "Next-stage caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 11,
+            "step": 1,
+            "title": "a qualification frame (with blanks)",
+            "fields": [
+              "Qualification framework",
+              "Confirmed pain & metrics"
+            ],
+            "columns": [
+              "Dimension",
+              "Known answer",
+              "Evidence",
+              "Confidence"
+            ],
+            "purpose": "Reference the original MEDDICC / BANT evidence canvas so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 11,
+            "step": 2,
+            "title": "a list of gaps + how to close them",
+            "fields": [
+              "Deal-breaker gaps",
+              "Closure priority"
+            ],
+            "columns": [
+              "Gap",
+              "Blocking?",
+              "Question / action",
+              "Owner",
+              "Due date"
+            ],
+            "purpose": "Reference the original Qualification gap action plan so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 11,
+            "step": 3,
+            "title": "a completed frame",
+            "fields": [
+              "Solid-answer threshold"
+            ],
+            "columns": [
+              "Dimension",
+              "Answer",
+              "Source",
+              "Fact / assumption",
+              "Remaining gap"
+            ],
+            "purpose": "Reference the original Qualification answer library so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 11,
+            "step": 4,
+            "title": "a deal shape",
+            "fields": [
+              "Scope",
+              "Price low (EUR)",
+              "Price high (EUR)",
+              "Timeline (weeks)",
+              "Delivery risks"
+            ],
+            "columns": [
+              "Workstream",
+              "In scope?",
+              "Success criterion"
+            ],
+            "purpose": "Reference the original Deal scope & success charter so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 11,
+            "step": 5,
+            "title": "a qualified deal with go/no-go",
+            "fields": [
+              "Pursuit bar",
+              "Decision rationale"
+            ],
+            "columns": [
+              "Dimension",
+              "Score / 5",
+              "Evidence",
+              "Risk"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Chosen MEDDICC/BANT rubric; real customer budget/authority/decision evidence; internal pursuit bar and delivery capacity.",
+        "tools": [
+          "crm",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add manager findings linked to dimensions with closure evidence and a requalification trigger when buying conditions change."
+      },
       "input": "a qualified deal with go/no-go"
     },
     {
@@ -556,6 +1066,136 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Plan next steps & hand off”, prepared by AE. It captures the qualification summary for Stage 12. Publish scope, success criteria, commitments and the plan for solution engineering. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Qualification handoff document. Each record captures Commitment, Owner, Evidence / caveat. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S11-P07",
+        "actions": [
+          "Summarize the current qualification frame, validated pain, buyer context and go/no-go decision.",
+          "Include scope, success criteria, provisional budget/timeline and unresolved conditions for design.",
+          "Define the next actions and roles needed from customer/SE; record manager sign-off.",
+          "Pass only a current pursued deal to Stage 12, keeping no-go/hold cases in the pipeline history."
+        ],
+        "completion": "The SE receives clear requirements and buying constraints, not an unexplained green score.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 10,
+            "step": 7,
+            "title": "the validation report for Stage 11",
+            "fields": [
+              "Validation summary",
+              "Rejected & pending cases"
+            ],
+            "columns": [
+              "Pain",
+              "Final status",
+              "Quantified impact",
+              "Reason",
+              "Next-stage caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 11,
+            "step": 1,
+            "title": "a qualification frame (with blanks)",
+            "fields": [
+              "Qualification framework",
+              "Confirmed pain & metrics"
+            ],
+            "columns": [
+              "Dimension",
+              "Known answer",
+              "Evidence",
+              "Confidence"
+            ],
+            "purpose": "Reference the original MEDDICC / BANT evidence canvas so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 11,
+            "step": 3,
+            "title": "a completed frame",
+            "fields": [
+              "Solid-answer threshold"
+            ],
+            "columns": [
+              "Dimension",
+              "Answer",
+              "Source",
+              "Fact / assumption",
+              "Remaining gap"
+            ],
+            "purpose": "Reference the original Qualification answer library so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 11,
+            "step": 4,
+            "title": "a deal shape",
+            "fields": [
+              "Scope",
+              "Price low (EUR)",
+              "Price high (EUR)",
+              "Timeline (weeks)",
+              "Delivery risks"
+            ],
+            "columns": [
+              "Workstream",
+              "In scope?",
+              "Success criterion"
+            ],
+            "purpose": "Reference the original Deal scope & success charter so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 11,
+            "step": 5,
+            "title": "a qualified deal with go/no-go",
+            "fields": [
+              "Pursuit bar",
+              "Decision rationale"
+            ],
+            "columns": [
+              "Dimension",
+              "Score / 5",
+              "Evidence",
+              "Risk"
+            ],
+            "purpose": "Reference the original Qualification decision scorecards so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 11,
+            "step": 6,
+            "title": "a validated deal + risk list",
+            "fields": [
+              "Economic buyer test",
+              "No-decision & competition test"
+            ],
+            "columns": [
+              "Weak spot",
+              "Challenge",
+              "Risk owner",
+              "Mitigation"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Chosen MEDDICC/BANT rubric; real customer budget/authority/decision evidence; internal pursuit bar and delivery capacity.",
+        "tools": [
+          "docs",
+          "crm",
+          "storage"
+        ],
+        "future": "Add versioned engineering briefs linked to pain, buyer and decision evidence plus recipient acceptance."
+      },
       "input": "a validated deal + risk list"
     }
   ],

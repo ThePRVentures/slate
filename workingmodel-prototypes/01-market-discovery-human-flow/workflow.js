@@ -93,6 +93,40 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Kickoff & briefing”, prepared by Commercial lead. It captures a one-page brief. Write the offering, ideal customer and boundaries as a shareable one-page brief. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Market discovery brief. Each record captures Constraint, Reason. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S01-P01",
+        "actions": [
+          "Open a new brief in Docs. Copy the leadership objective, offering description and existing customer examples into separate sections; link the originating request.",
+          "In a kickoff conversation ask what is sold, who benefits, what a typical purchase costs and which regions/industries are excluded. Record unresolved answers as unknown.",
+          "Write one measurable search objective, select volume/high-value/beachhead priority, and list hard constraints separately from preferences.",
+          "Read the brief back to the lead; resolve contradictions between deal size, market breadth and team capacity. Save the agreed version and record who approved the direction."
+        ],
+        "completion": "The analyst can explain the offering, target objective and exclusions without asking for hidden context. Return to the lead if the offering or constraints remain contradictory.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 0,
+            "step": 0,
+            "title": "Leadership brief / business intent",
+            "fields": [
+              "Offering",
+              "Objective",
+              "Constraints",
+              "Ideal customers"
+            ],
+            "columns": [],
+            "purpose": "Sets the commercial direction and boundaries for this workflow."
+          }
+        ],
+        "supplies": "Leadership objective; offering/capability description; existing customer examples; geography, deal-size and industry exclusions.",
+        "tools": [
+          "docs",
+          "sheets",
+          "meeting"
+        ],
+        "future": "Add brief templates, explicit hard/soft constraints, participant comments and a versioned kickoff decision. Keep the lead responsible for selecting the search breadth."
+      },
       "input": "What starts the work:\n- A new product/service to sell, OR a growth target (\"we need 20 new customers\"), OR a strategy offsite decision.\n\nWhat the humans gather before starting:\n- A plain description of what the company sells and its value.\n- Any existing/ideal customers (\"we do well with mid-size logistics firms\").\n- Constraints they already know (geography, deal size, industries to avoid).\n- Strategic goals (grow fast vs. protect margin)."
     },
     {
@@ -175,6 +209,59 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Brainstorm candidate markets”, prepared by Analyst + Strategist, together. It captures a long raw list (20-40 ideas). Add an idea card for each market; group by industry, function, use case or look-alike without filtering too early. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Candidate market whiteboard. Each record captures Candidate market, Angle, Why relevant. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S01-P02",
+        "actions": [
+          "Read the approved brief and draw four columns on Miro or a physical board: industry, function, problem/use-case and look-alike.",
+          "Write one candidate market per card. Give each a temporary ID, framing angle, relevance statement and any observation that prompted it.",
+          "Run a timed round per angle, deliberately aiming for roughly 20–40 ideas when useful; do not discard ideas merely because they are unfamiliar.",
+          "Mark duplicates as related rather than deleting their origins. Transcribe the raw cards to a sheet with IDs and leave judgment about final segments to the next step."
+        ],
+        "completion": "Each idea has a relevance explanation; the board contains more than a single favored industry and has not silently become a shortlist. Counts are guidance, not a completion rule.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 0,
+            "step": 0,
+            "title": "Leadership brief / business intent",
+            "fields": [
+              "Offering",
+              "Objective",
+              "Constraints",
+              "Ideal customers"
+            ],
+            "columns": [],
+            "purpose": "Sets the commercial direction and boundaries for this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 1,
+            "step": 1,
+            "title": "a one-page brief",
+            "fields": [
+              "Offering & value",
+              "Ideal customer & known wins",
+              "Geography & exclusions",
+              "Strategic priority",
+              "Target deal value (EUR)"
+            ],
+            "columns": [
+              "Constraint",
+              "Reason"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Leadership objective; offering/capability description; existing customer examples; geography, deal-size and industry exclusions.",
+        "tools": [
+          "board",
+          "docs",
+          "sheets"
+        ],
+        "future": "Extend the idea board with multi-select clustering, idea IDs, contributor attribution and a preserved raw-idea snapshot. Optional external board links need versioned snapshots, not mandatory embedding."
+      },
       "input": "a one-page brief"
     },
     {
@@ -255,6 +342,76 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Cluster & tidy into real segments”, prepared by Analyst. It captures a clean list of ~8-15 defined segments. Bring in previous ideas, then group them into distinct, findable segments. Keep merged ideas in each segment card. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Segment clustering board. Each record captures Segment, Merged ideas, Industry, Size / geography, Find method. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S01-P03",
+        "actions": [
+          "Copy raw ideas into a working tab; keep an untouched raw tab. Sort by buyer, problem, geography and size rather than name alone.",
+          "Select overlapping rows, assign a segment ID and record which idea IDs were merged. Reject only with a recorded reason.",
+          "Write an inclusion definition and a near-miss exclusion for each segment so a researcher can distinguish companies that belong from those that do not.",
+          "Add a feasible find method: named directory, industry code, query or association. Review whether the resulting roughly 8–15 segments are distinct and operationally searchable."
+        ],
+        "completion": "Every surviving segment has a definition, merged-idea lineage and a practical find method. Split broad groups or return to ideation when membership cannot be determined.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 0,
+            "step": 0,
+            "title": "Leadership brief / business intent",
+            "fields": [
+              "Offering",
+              "Objective",
+              "Constraints",
+              "Ideal customers"
+            ],
+            "columns": [],
+            "purpose": "Sets the commercial direction and boundaries for this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 1,
+            "step": 1,
+            "title": "a one-page brief",
+            "fields": [
+              "Offering & value",
+              "Ideal customer & known wins",
+              "Geography & exclusions",
+              "Strategic priority",
+              "Target deal value (EUR)"
+            ],
+            "columns": [
+              "Constraint",
+              "Reason"
+            ],
+            "purpose": "Reference the original Market discovery brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 1,
+            "step": 2,
+            "title": "a long raw list (20-40 ideas)",
+            "fields": [
+              "Framing angles",
+              "Exploration boundary"
+            ],
+            "columns": [
+              "Candidate market",
+              "Angle",
+              "Why relevant"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Leadership objective; offering/capability description; existing customer examples; geography, deal-size and industry exclusions.",
+        "tools": [
+          "sheets",
+          "board",
+          "docs"
+        ],
+        "future": "Add segment entities linked to original idea IDs, reversible merges, duplicate review and explicit inclusion/exclusion criteria. The existing category selector alone is not a full clustering workflow."
+      },
       "input": "a long raw list (20-40 ideas)"
     },
     {
@@ -338,6 +495,85 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Research each segment”, prepared by Analyst + Data analyst, in parallel. It captures a short evidence sheet per segment. Capture a claim, source, date and reliability for each segment. Separate estimates from facts. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Per-segment evidence library. Each record captures Segment, Claim, Source / URL, Date, Fact or estimate, Reliability. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S01-P04",
+        "actions": [
+          "Create a separate evidence tab for each approved segment, with sections for size, demand, trend and competition. Assign a researcher and a time budget.",
+          "Run concrete searches such as EU logistics company count 50 500 employees and invoice reconciliation logistics job. Open original pages rather than copying snippets.",
+          "In official datasets select the geography, year, industry code and size bucket; record units and explain any proxy used when the published population differs from the segment.",
+          "Read several independent demand signals from careers pages, news or public discussions. Record quote, URL, publication/access dates, affected workflow and whether the signal supports or contradicts the pain.",
+          "List competitors and substitutes, including doing the work manually; read official product/pricing pages and document relevant limits rather than assuming an empty market.",
+          "Save the evidence sheet with a confidence assessment and unanswered questions. Link source artifacts only where license and sharing rules permit."
+        ],
+        "completion": "No size or demand claim lacks a traceable source or an estimate label; weak or single-source conclusions return for research. Conflicting observations remain visible.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 0,
+            "step": 0,
+            "title": "Leadership brief / business intent",
+            "fields": [
+              "Offering",
+              "Objective",
+              "Constraints",
+              "Ideal customers"
+            ],
+            "columns": [],
+            "purpose": "Sets the commercial direction and boundaries for this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 1,
+            "step": 1,
+            "title": "a one-page brief",
+            "fields": [
+              "Offering & value",
+              "Ideal customer & known wins",
+              "Geography & exclusions",
+              "Strategic priority",
+              "Target deal value (EUR)"
+            ],
+            "columns": [
+              "Constraint",
+              "Reason"
+            ],
+            "purpose": "Reference the original Market discovery brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 1,
+            "step": 3,
+            "title": "a clean list of ~8-15 defined segments",
+            "fields": [
+              "Grouping rules",
+              "Distinct segment definition",
+              "How to find companies"
+            ],
+            "columns": [
+              "Segment",
+              "Merged ideas",
+              "Industry",
+              "Size / geography",
+              "Find method"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Leadership objective; offering/capability description; existing customer examples; geography, deal-size and industry exclusions.",
+        "tools": [
+          "search",
+          "stats",
+          "reports",
+          "directory",
+          "linkedin",
+          "website",
+          "sheets"
+        ],
+        "future": "Add per-segment research sections, source metadata, reliable attachments, query history and evidence-to-claim links. Launch sites externally and capture results manually before considering search/data APIs."
+      },
       "input": "a clean list of ~8-15 defined segments"
     },
     {
@@ -449,6 +685,101 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Compare & score the segments”, prepared by Strategist + Lead. It captures a ranked table. Rate each criterion, explain the score and adjust weights; each segment must total 100. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Weighted segment comparison. Each record captures Segment, Criterion, Score (1–5), Weight, Reason. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S01-P05",
+        "actions": [
+          "Create one scoring row per segment and criterion, linked to the segment evidence sheet. Agree a 1–5 rubric before assigning scores.",
+          "Set weights totaling 100 for each segment using the same comparison scheme; score low competition and low risk positively so all criteria point in the same direction.",
+          "Enter each score with a source-backed explanation. Leave missing evidence flagged rather than giving an attractive default score.",
+          "Calculate SUMPRODUCT(score_range, weight_range)/SUM(weight_range), rank results and test whether a plausible weight change reverses the order.",
+          "Discuss ties and trade-offs with the lead, preserve the workbook/version and pass both detailed scores and ranking to the reviewer."
+        ],
+        "completion": "Weights, direction and formulas are visible and consistent; scores are not invented by the spreadsheet. Return unsupported criteria to research before treating the ranking as defensible.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 0,
+            "step": 0,
+            "title": "Leadership brief / business intent",
+            "fields": [
+              "Offering",
+              "Objective",
+              "Constraints",
+              "Ideal customers"
+            ],
+            "columns": [],
+            "purpose": "Sets the commercial direction and boundaries for this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 1,
+            "step": 1,
+            "title": "a one-page brief",
+            "fields": [
+              "Offering & value",
+              "Ideal customer & known wins",
+              "Geography & exclusions",
+              "Strategic priority",
+              "Target deal value (EUR)"
+            ],
+            "columns": [
+              "Constraint",
+              "Reason"
+            ],
+            "purpose": "Reference the original Market discovery brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 1,
+            "step": 3,
+            "title": "a clean list of ~8-15 defined segments",
+            "fields": [
+              "Grouping rules",
+              "Distinct segment definition",
+              "How to find companies"
+            ],
+            "columns": [
+              "Segment",
+              "Merged ideas",
+              "Industry",
+              "Size / geography",
+              "Find method"
+            ],
+            "purpose": "Reference the original Segment clustering board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 1,
+            "step": 4,
+            "title": "a short evidence sheet per segment",
+            "fields": [
+              "Estimated company count",
+              "Sizing assumptions",
+              "Demand, trends & competition"
+            ],
+            "columns": [
+              "Segment",
+              "Claim",
+              "Source / URL",
+              "Date",
+              "Fact or estimate",
+              "Reliability"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Leadership objective; offering/capability description; existing customer examples; geography, deal-size and industry exclusions.",
+        "tools": [
+          "sheets",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add editable rubrics, side-by-side segment comparison, evidence references per score and sensitivity scenarios. Preserve score revisions; never auto-fill scores from missing research."
+      },
       "input": "a short evidence sheet per segment"
     },
     {
@@ -517,6 +848,99 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Challenge the conclusions”, prepared by Reviewer / skeptic. It captures a critiqued, adjusted ranking. Inspect the ranking beside each finding. Record severity, requested action and resolution before passing it on. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Market review findings. Each record captures Segment / claim, Issue, Severity, Requested action, Resolution. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S01-P06",
+        "actions": [
+          "Open the score workbook and cited evidence side by side. Select the largest claims and highest-priority segments first.",
+          "Check whether market-size assumptions match the segment, whether buyers are reachable and whether competition has been overlooked.",
+          "Add a finding with affected segment/criterion, concern, severity, requested evidence, owner and resolution state; quote the specific claim being challenged.",
+          "Discuss findings with analyst and lead. Send named segments to Step 4 for evidence or Step 5 for rescoring; record the old and revised ranking rather than overwriting it."
+        ],
+        "completion": "High-severity unresolved findings block commitment. A review checkbox is not evidence that a concern was resolved.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 0,
+            "step": 0,
+            "title": "Leadership brief / business intent",
+            "fields": [
+              "Offering",
+              "Objective",
+              "Constraints",
+              "Ideal customers"
+            ],
+            "columns": [],
+            "purpose": "Sets the commercial direction and boundaries for this workflow."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 1,
+            "step": 3,
+            "title": "a clean list of ~8-15 defined segments",
+            "fields": [
+              "Grouping rules",
+              "Distinct segment definition",
+              "How to find companies"
+            ],
+            "columns": [
+              "Segment",
+              "Merged ideas",
+              "Industry",
+              "Size / geography",
+              "Find method"
+            ],
+            "purpose": "Reference the original Segment clustering board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 1,
+            "step": 4,
+            "title": "a short evidence sheet per segment",
+            "fields": [
+              "Estimated company count",
+              "Sizing assumptions",
+              "Demand, trends & competition"
+            ],
+            "columns": [
+              "Segment",
+              "Claim",
+              "Source / URL",
+              "Date",
+              "Fact or estimate",
+              "Reliability"
+            ],
+            "purpose": "Reference the original Per-segment evidence library so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 1,
+            "step": 5,
+            "title": "a ranked table",
+            "fields": [
+              "Trade-off rationale"
+            ],
+            "columns": [
+              "Segment",
+              "Criterion",
+              "Score (1–5)",
+              "Weight",
+              "Reason"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Leadership objective; offering/capability description; existing customer examples; geography, deal-size and industry exclusions.",
+        "tools": [
+          "docs",
+          "sheets",
+          "meeting"
+        ],
+        "future": "Add findings linked to segment/evidence/score IDs, assigned actions, resolution evidence and reranking history. Manual external review meetings return minutes and decisions."
+      },
       "input": "a ranked table"
     },
     {
@@ -600,6 +1024,137 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Decide & commit”, prepared by Commercial lead. It captures the Market Discovery decision + a target brief for Stage 2. Move segments into Tier A, B or C. Preserve a reason and a company-identification method for every decision. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Tier decision board & target brief. Each record captures Segment, Tier A/B/C, Selection rationale, Company identification method. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S01-P07",
+        "actions": [
+          "Read the current reviewed ranking and unresolved-findings list; do not use a superseded workbook.",
+          "Assign Tier A/B/C to each segment with a reason and note any conditions for revisiting the decision.",
+          "Write a target brief containing approved definitions, geographic/size filters, exclusions, search methods and key assumptions.",
+          "Save the decision version and send the Stage 2 owner its link plus the selected segment IDs. Confirm receipt and retain non-selected segments with their reasons."
+        ],
+        "completion": "Each chosen segment is findable, eligible and reviewed; unsupported Tier A decisions return to research/review. No real company discovery begins from a vague label alone.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 0,
+            "step": 0,
+            "title": "Leadership brief / business intent",
+            "fields": [
+              "Offering",
+              "Objective",
+              "Constraints",
+              "Ideal customers"
+            ],
+            "columns": [],
+            "purpose": "Sets the commercial direction and boundaries for this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 1,
+            "step": 1,
+            "title": "a one-page brief",
+            "fields": [
+              "Offering & value",
+              "Ideal customer & known wins",
+              "Geography & exclusions",
+              "Strategic priority",
+              "Target deal value (EUR)"
+            ],
+            "columns": [
+              "Constraint",
+              "Reason"
+            ],
+            "purpose": "Reference the original Market discovery brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 1,
+            "step": 3,
+            "title": "a clean list of ~8-15 defined segments",
+            "fields": [
+              "Grouping rules",
+              "Distinct segment definition",
+              "How to find companies"
+            ],
+            "columns": [
+              "Segment",
+              "Merged ideas",
+              "Industry",
+              "Size / geography",
+              "Find method"
+            ],
+            "purpose": "Reference the original Segment clustering board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 1,
+            "step": 4,
+            "title": "a short evidence sheet per segment",
+            "fields": [
+              "Estimated company count",
+              "Sizing assumptions",
+              "Demand, trends & competition"
+            ],
+            "columns": [
+              "Segment",
+              "Claim",
+              "Source / URL",
+              "Date",
+              "Fact or estimate",
+              "Reliability"
+            ],
+            "purpose": "Reference the original Per-segment evidence library so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 1,
+            "step": 5,
+            "title": "a ranked table",
+            "fields": [
+              "Trade-off rationale"
+            ],
+            "columns": [
+              "Segment",
+              "Criterion",
+              "Score (1–5)",
+              "Weight",
+              "Reason"
+            ],
+            "purpose": "Reference the original Weighted segment comparison so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 1,
+            "step": 6,
+            "title": "a critiqued, adjusted ranking",
+            "fields": [
+              "Review conclusion",
+              "Research requests"
+            ],
+            "columns": [
+              "Segment / claim",
+              "Issue",
+              "Severity",
+              "Requested action",
+              "Resolution"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Leadership objective; offering/capability description; existing customer examples; geography, deal-size and industry exclusions.",
+        "tools": [
+          "docs",
+          "sheets",
+          "crm"
+        ],
+        "future": "Add a reusable target-segment record set and explicit Stage 2 acceptance. Preserve decisions and rejected/watchlist items, not merely the final narrative."
+      },
       "input": "a critiqued, adjusted ranking"
     }
   ],

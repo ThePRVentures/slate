@@ -111,6 +111,18 @@
   function bind(context) {
     const {flow,state,index,collect,save,rerender,toast}=context;
     const config=flow.steps[index],step=state.steps[index];
+    let selectedInput=window.WorkflowCore.getInput(state,index);
+    function importWorkspace(){
+      const sources=[{id:'immediate',artifact:window.WorkflowCore.getInput(state,index),status:'current predecessor'} ,
+        ...window.ExecutionUI.inputs(flow,state,index)].filter(x=>x.artifact?.rows?.length);
+      if(!sources.length){document.querySelector('#artifact-dialog').innerHTML=importPanel(config,null);return;}
+      function draw(id){
+        const chosen=sources.find(x=>x.id===id)||sources[0];selectedInput=chosen.artifact;
+        document.querySelector('#artifact-dialog').innerHTML=`<div class="mapping-source"><label class="field"><span class="field-label">Choose an upstream artifact to map</span><select id="mapping-source">${sources.map(x=>`<option value="${esc(x.id)}" ${x.id===chosen.id?'selected':''}>${esc(x.artifact.title)} · ${esc(x.status)}</option>`).join('')}</select></label><p class="help">Historical, example or reference-only sources can inform a draft, but do not count as current approval. Confirm account/context yourself.</p></div>`+importPanel(config,selectedInput);
+        document.querySelector('#mapping-source').addEventListener('change',e=>draw(e.target.value));
+      }
+      draw('immediate');
+    }
     function refresh(patch){save(patch);rerender();}
     function textDownload(name,text,type='text/plain') {
       const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');
@@ -145,12 +157,12 @@
         } else if(which==='add-lane-card'||which==='lane') {
           const lane=which==='lane'?prompt('Name this group / category:'):el.dataset.lane;if(lane===null||!String(lane).trim()&&which==='lane')return;
           const row=config.columns.map(()=>'');row[config.editor.groupColumn]=lane;refresh({rows:[...step.rows,row]});
-        } else if(which==='import')document.querySelector('#artifact-dialog').innerHTML=importPanel(config,window.WorkflowCore.getInput(state,index));
+        } else if(which==='import')importWorkspace();
         else if(which==='apply-import') {
           const mapping=[...document.querySelectorAll('[data-map-col]')].map(el=>Number(el.value)),indices=[...document.querySelectorAll('[data-source-row]:checked')].map(el=>Number(el.dataset.sourceRow));
           if(!indices.length)throw Error('Select at least one incoming record.');
           if(mapping.every(c=>c<0))throw Error('Map at least one source column.');
-          refresh({rows:[...step.rows,...M.mapRows(config.columns,window.WorkflowCore.getInput(state,index),mapping,indices)]});toast('Mapped records appended. Complete the unmapped cells before approval.');
+          refresh({rows:[...step.rows,...M.mapRows(config.columns,selectedInput,mapping,indices)]});toast('Mapped records appended. Complete the unmapped cells before approval.');
         } else if(which==='close-dialog')document.querySelector('#artifact-dialog').innerHTML='';
         else if(which==='preview')document.querySelector('#artifact-dialog').innerHTML=`<section class="mapping-dialog"><h3>Live draft artifact</h3>${button('close-dialog','Close')}<pre class="draft-preview">${esc(M.markdown(config,step))}</pre></section>`;
         else if(which==='download')textDownload(flow.slug+'-step-'+(index+1)+'.md',M.markdown(config,step),'text/markdown');

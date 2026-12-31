@@ -1,0 +1,41 @@
+# Slate validation
+
+Validated in the supplied Windows environment using Node.js 20.10.0 and installed Microsoft Edge.
+
+## Results
+
+- `npm test`: **9 tests passed**, 0 failed (backend integration and environment-file startup checks).
+- `npm run build`: React/Vite production build passed.
+- `node tests/dev-smoke.js`: same-origin development server serves the React entry, transformed JSX and session API successfully.
+- `npm run test:browser`: live React browser scenario passed, with no captured JavaScript runtime exceptions.
+- `npm audit --audit-level=moderate`: **0 reported vulnerabilities** at validation time (including development dependencies).
+
+## Backend coverage
+
+- Native `.env` startup, file-only administrator login, environment override precedence, restart without password reset, and no password in startup output or the `/.env` response.
+- Required initial-admin credentials, hashed storage, one-admin database constraint, idempotent bootstrap.
+- Login success/failure, rotated opaque cookies, CSRF, cross-site rejection, server-side logout and expiry.
+- Persisted attempt limits, malformed requests, secure-cookie configuration and security headers.
+- Disabled-by-default registration, runtime enable/disable, direct-route enforcement and rejection of client-supplied admin roles.
+- Admin-created accounts, temporary-password gate, password change/reset, enabled/disabled status and session invalidation.
+- Administrator self-disable/reset protection and member denial for administration endpoints.
+- Identical admin/member project access: create/view/search/filter/edit/archive/restore/delete.
+- Project input validation, date/status checks, optimistic edit versions, deletion confirmation and retained audit entries.
+- Database restart retains accounts, projects and registration setting without requiring bootstrap variables again.
+
+## Live frontend coverage
+
+- Login page hides Create account while registration is disabled.
+- Administrator enables registration and creates a member through the real UI.
+- A separate browser session self-registers as a member, sees the admin's project and edits it.
+- Public registration is disabled again and the link disappears after logout.
+- Invited member changes its temporary password before entering the project workspace.
+- Administrator disables/re-enables the member and resets its password; disabled sessions return to login and reset requires a new password.
+- Project create, detail reload persistence, edit, archive, restore and name-confirmed delete.
+- Entered HTML remains text, not executable markup.
+- Project page fits a 390px mobile viewport without document-level horizontal overflow.
+- Ignored screenshots: `E:\businesscopilit\slate\tests\artifacts\login.png`, `projects.png`, `mobile-project.png`.
+
+## Limitations
+
+These are application and browser checks, not a penetration test or production-operating certification. No real email, account-verification, MFA, SSO, external integrations or workflow modules are included. Deployment prerequisites and recovery limitations are documented in `E:\businesscopilit\slate\README.md`.

@@ -79,6 +79,43 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Assemble the brief”, prepared by SE + AE. It captures a solution brief. Write functional/non-functional requirements, available components and acceptance criteria. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Solution design brief. Each record captures Requirement, Source, Acceptance criterion. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S12-P01",
+        "actions": [
+          "Collect the qualified deal, customer requirements and current-state constraints in one design brief.",
+          "List functional and non-functional requirements separately, with measurable acceptance thresholds and source IDs.",
+          "Inventory approved products/modules/integrations and record the customer technology environment.",
+          "Confirm budget, delivery constraints and unresolved access/security questions with AE and technical owner."
+        ],
+        "completion": "The design team can trace requirements to the qualified deal and distinguish confirmed constraints from assumptions.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 11,
+            "step": 7,
+            "title": "the qualification summary for Stage 12",
+            "fields": [
+              "Qualification summary",
+              "Success criteria",
+              "Advance plan"
+            ],
+            "columns": [
+              "Commitment",
+              "Owner",
+              "Evidence / caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Approved capability catalog; customer technology/non-functional constraints; delivery rates and authorized test environment.",
+        "tools": [
+          "docs",
+          "crm",
+          "storage"
+        ],
+        "future": "Add requirement/capability catalogs, environment facts and explicit constraint-to-acceptance links."
+      },
       "input": "What starts the work: the qualified deal - scope, requirements, success criteria - from Opportunity Qualification (Stage 11).\n\nWhat humans gather first:\n- The requirements, constraints, and success criteria.\n- Our building blocks (products, modules, integrations).\n- The customer's tech environment and non-functionals (security, performance, compliance).\n- Budget and delivery constraints."
     },
     {
@@ -153,6 +190,62 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Generate options”, prepared by SE / architect. It captures candidate options. Compare configuration, custom and phased approaches with strengths and trade-offs on separate cards. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Solution option board. Each record captures Option, Approach, Strength, Trade-off. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S12-P02",
+        "actions": [
+          "Sketch several viable approaches: configure existing capability, custom build, partner/integrate or phase delivery.",
+          "For each option list what is reused, what changes for the customer and what must be built.",
+          "Eliminate options violating hard requirements with a documented reason; retain alternatives long enough to avoid anchoring.",
+          "Assign an option ID and initial trade-offs, then send surviving options to architecture."
+        ],
+        "completion": "More than one plausible approach is considered unless a documented constraint truly leaves one; rejected alternatives are recorded.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 11,
+            "step": 7,
+            "title": "the qualification summary for Stage 12",
+            "fields": [
+              "Qualification summary",
+              "Success criteria",
+              "Advance plan"
+            ],
+            "columns": [
+              "Commitment",
+              "Owner",
+              "Evidence / caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 12,
+            "step": 1,
+            "title": "a solution brief",
+            "fields": [
+              "Functional requirements",
+              "Non-functional constraints",
+              "Available building blocks",
+              "Budget & success criteria"
+            ],
+            "columns": [
+              "Requirement",
+              "Source",
+              "Acceptance criterion"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved capability catalog; customer technology/non-functional constraints; delivery rates and authorized test environment.",
+        "tools": [
+          "board",
+          "draw",
+          "docs"
+        ],
+        "future": "Add option entities with requirement coverage and configurable decision gates, not only free-floating idea cards."
+      },
       "input": "a solution brief"
     },
     {
@@ -234,6 +327,81 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Design the architecture”, prepared by Architect. It captures architectures per option. Add components and labeled connections, reposition nodes and inspect dependencies. Build a design artifact, not just a description. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Architecture & integration designer. Each record captures Option, Component, Input, Output / integration, Dependency. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S12-P03",
+        "actions": [
+          "Create a separate diagram per option with components, users, data stores and external systems.",
+          "Draw directed data flows, payloads, protocols, trust boundaries and authentication responsibilities.",
+          "Document error paths, human review, retention, performance assumptions and dependency ownership.",
+          "Walk each requirement through the diagram, noting where it is fulfilled or remains uncertain.",
+          "Save the editable diagram and an SVG/PDF review view; attach interface references rather than copying credentials into the design."
+        ],
+        "completion": "The architecture covers non-functionals and exceptions, not only the happy path. Unknown interfaces are explicit investigation tasks.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 11,
+            "step": 7,
+            "title": "the qualification summary for Stage 12",
+            "fields": [
+              "Qualification summary",
+              "Success criteria",
+              "Advance plan"
+            ],
+            "columns": [
+              "Commitment",
+              "Owner",
+              "Evidence / caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 12,
+            "step": 1,
+            "title": "a solution brief",
+            "fields": [
+              "Functional requirements",
+              "Non-functional constraints",
+              "Available building blocks",
+              "Budget & success criteria"
+            ],
+            "columns": [
+              "Requirement",
+              "Source",
+              "Acceptance criterion"
+            ],
+            "purpose": "Reference the original Solution design brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 12,
+            "step": 2,
+            "title": "candidate options",
+            "fields": [
+              "Viability boundaries"
+            ],
+            "columns": [
+              "Option",
+              "Approach",
+              "Strength",
+              "Trade-off"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved capability catalog; customer technology/non-functional constraints; delivery rates and authorized test environment.",
+        "tools": [
+          "draw",
+          "docs",
+          "api",
+          "storage"
+        ],
+        "future": "Extend Slate canvas with typed nodes, option/requirement links, connection metadata and attachments. Use draw.io as an external editor/import until embed/security/licensing are reviewed."
+      },
       "input": "candidate options"
     },
     {
@@ -331,6 +499,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Estimate effort, cost & risk”, prepared by Delivery lead. It captures estimated options. Adjust days, daily rate, contingency and schedule; save and compare estimation scenarios. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Delivery effort & cost estimator. Each record captures Option, Effort days, Cost (EUR), Main risk, Mitigation. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S12-P04",
+        "actions": [
+          "Break each option into work packages with engineering effort, customer tasks and schedule dependencies.",
+          "Use comparable delivery history and actual vendor rates; record currency, date, usage assumptions and exclusions.",
+          "Calculate person-days × rate plus explicit contingency and non-labor costs. Separate elapsed timeline from summed effort.",
+          "Create conservative/base cases for uncertain integrations and list risks with mitigation owners.",
+          "Review whether the estimate fits qualified budget and the customer’s needed time-to-value."
+        ],
+        "completion": "Estimates are traceable and include integration, test, training and support work; contingency is not an excuse to omit known tasks.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 11,
+            "step": 7,
+            "title": "the qualification summary for Stage 12",
+            "fields": [
+              "Qualification summary",
+              "Success criteria",
+              "Advance plan"
+            ],
+            "columns": [
+              "Commitment",
+              "Owner",
+              "Evidence / caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 12,
+            "step": 1,
+            "title": "a solution brief",
+            "fields": [
+              "Functional requirements",
+              "Non-functional constraints",
+              "Available building blocks",
+              "Budget & success criteria"
+            ],
+            "columns": [
+              "Requirement",
+              "Source",
+              "Acceptance criterion"
+            ],
+            "purpose": "Reference the original Solution design brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 12,
+            "step": 2,
+            "title": "candidate options",
+            "fields": [
+              "Viability boundaries"
+            ],
+            "columns": [
+              "Option",
+              "Approach",
+              "Strength",
+              "Trade-off"
+            ],
+            "purpose": "Reference the original Solution option board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 12,
+            "step": 3,
+            "title": "architectures per option",
+            "fields": [
+              "Trust boundaries",
+              "Security & performance design"
+            ],
+            "columns": [
+              "Option",
+              "Component",
+              "Input",
+              "Output / integration",
+              "Dependency"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved capability catalog; customer technology/non-functional constraints; delivery rates and authorized test environment.",
+        "tools": [
+          "sheets",
+          "cost",
+          "issues",
+          "meeting"
+        ],
+        "future": "Add work breakdown, resource calendars, cost-line items, linked calculator snapshots and estimate versioning around current scenario tools."
+      },
       "input": "architectures per option"
     },
     {
@@ -418,6 +680,120 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Score & recommend”, prepared by SE + AE. It captures a recommendation. Score requirement fit, non-functionals, cost, time-to-value and risk for each option. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Architecture trade-off matrix. Each record captures Option, Coverage / 5, Non-functional fit / 5, Cost / 5, Time-to-value / 5, Low risk / 5. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S12-P05",
+        "actions": [
+          "Compare options against requirement coverage, non-functional fit, cost, time-to-value, risk and differentiation.",
+          "Agree weights and score direction; rate each criterion with evidence from architecture/estimate, not preference.",
+          "Recommend a primary option and a runner-up, stating the conditions that would switch the choice.",
+          "Present the trade-off in customer terms and save both detailed scores and recommendation rationale."
+        ],
+        "completion": "A high total does not excuse failure of a hard non-functional requirement. The recommendation fits what the customer values.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 11,
+            "step": 7,
+            "title": "the qualification summary for Stage 12",
+            "fields": [
+              "Qualification summary",
+              "Success criteria",
+              "Advance plan"
+            ],
+            "columns": [
+              "Commitment",
+              "Owner",
+              "Evidence / caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 12,
+            "step": 1,
+            "title": "a solution brief",
+            "fields": [
+              "Functional requirements",
+              "Non-functional constraints",
+              "Available building blocks",
+              "Budget & success criteria"
+            ],
+            "columns": [
+              "Requirement",
+              "Source",
+              "Acceptance criterion"
+            ],
+            "purpose": "Reference the original Solution design brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 12,
+            "step": 2,
+            "title": "candidate options",
+            "fields": [
+              "Viability boundaries"
+            ],
+            "columns": [
+              "Option",
+              "Approach",
+              "Strength",
+              "Trade-off"
+            ],
+            "purpose": "Reference the original Solution option board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 12,
+            "step": 3,
+            "title": "architectures per option",
+            "fields": [
+              "Trust boundaries",
+              "Security & performance design"
+            ],
+            "columns": [
+              "Option",
+              "Component",
+              "Input",
+              "Output / integration",
+              "Dependency"
+            ],
+            "purpose": "Reference the original Architecture & integration designer so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 12,
+            "step": 4,
+            "title": "estimated options",
+            "fields": [
+              "Engineering days",
+              "Daily cost (EUR)",
+              "Contingency (%)",
+              "Timeline (weeks)",
+              "Estimate assumptions"
+            ],
+            "columns": [
+              "Option",
+              "Effort days",
+              "Cost (EUR)",
+              "Main risk",
+              "Mitigation"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved capability catalog; customer technology/non-functional constraints; delivery rates and authorized test environment.",
+        "tools": [
+          "sheets",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add requirement-level coverage and mandatory NFR gates, comparable estimates and reversible recommendation decisions."
+      },
       "input": "estimated options"
     },
     {
@@ -485,6 +861,144 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Technical review”, prepared by Senior architect. It captures a validated solution + technical risks. Review technical risks with severity, spike results and owners; unresolved risks remain visible. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Architecture review & spike checks. Each record captures Risk, Severity, Spike / test, Result, Owner. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S12-P06",
+        "actions": [
+          "Senior architect walks the recommended design through security, data quality, failure recovery and scale scenarios.",
+          "Inspect effort assumptions and customer dependencies; create risks with severity and acceptance/mitigation owner.",
+          "Where necessary, run a small sandbox spike against synthetic or approved test data using the actual integration interface.",
+          "Record request/configuration, code commit, environment and expected/actual outcome so another engineer can reproduce the test.",
+          "Revise architecture/estimates or hold the option if the spike exposes a blocking constraint."
+        ],
+        "completion": "No proof is asserted from a mock screen. Production data/credentials are not put in uncontrolled tools; unresolved security blockers remain blocking.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 11,
+            "step": 7,
+            "title": "the qualification summary for Stage 12",
+            "fields": [
+              "Qualification summary",
+              "Success criteria",
+              "Advance plan"
+            ],
+            "columns": [
+              "Commitment",
+              "Owner",
+              "Evidence / caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 12,
+            "step": 1,
+            "title": "a solution brief",
+            "fields": [
+              "Functional requirements",
+              "Non-functional constraints",
+              "Available building blocks",
+              "Budget & success criteria"
+            ],
+            "columns": [
+              "Requirement",
+              "Source",
+              "Acceptance criterion"
+            ],
+            "purpose": "Reference the original Solution design brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 12,
+            "step": 2,
+            "title": "candidate options",
+            "fields": [
+              "Viability boundaries"
+            ],
+            "columns": [
+              "Option",
+              "Approach",
+              "Strength",
+              "Trade-off"
+            ],
+            "purpose": "Reference the original Solution option board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 12,
+            "step": 3,
+            "title": "architectures per option",
+            "fields": [
+              "Trust boundaries",
+              "Security & performance design"
+            ],
+            "columns": [
+              "Option",
+              "Component",
+              "Input",
+              "Output / integration",
+              "Dependency"
+            ],
+            "purpose": "Reference the original Architecture & integration designer so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 12,
+            "step": 4,
+            "title": "estimated options",
+            "fields": [
+              "Engineering days",
+              "Daily cost (EUR)",
+              "Contingency (%)",
+              "Timeline (weeks)",
+              "Estimate assumptions"
+            ],
+            "columns": [
+              "Option",
+              "Effort days",
+              "Cost (EUR)",
+              "Main risk",
+              "Mitigation"
+            ],
+            "purpose": "Reference the original Delivery effort & cost estimator so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 12,
+            "step": 5,
+            "title": "a recommendation",
+            "fields": [
+              "Recommended approach",
+              "Runner-up & rationale"
+            ],
+            "columns": [
+              "Option",
+              "Coverage / 5",
+              "Non-functional fit / 5",
+              "Cost / 5",
+              "Time-to-value / 5",
+              "Low risk / 5"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved capability catalog; customer technology/non-functional constraints; delivery rates and authorized test environment.",
+        "tools": [
+          "draw",
+          "docs",
+          "code",
+          "api",
+          "git",
+          "issues"
+        ],
+        "future": "Add risk-to-spike links and sanitized test artifacts. Keep execution in an approved development environment, not arbitrary browser scripts."
+      },
       "input": "a recommendation"
     },
     {
@@ -554,6 +1068,161 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Package the design & hand off”, prepared by SE. It captures the solution design doc for Stage 13. Package the design, demo proof scope and remaining assumptions together with the architecture artifacts. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Solution design document. Each record captures Design artifact, Decision, Demo proof needed. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S12-P07",
+        "actions": [
+          "Assemble options, selected design, coverage matrix, diagrams, estimate and technical-review outcomes into one design document.",
+          "Define the narrow demonstration scope and the proof required for the major risks/success criteria.",
+          "Record open assumptions and customer inputs needed before production work.",
+          "Freeze the validated design version and give Stage 13 artifact links and acceptance tests, not just architecture prose."
+        ],
+        "completion": "The demo team can tell exactly what to prove, with known risks visible and alternative options retained.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 11,
+            "step": 7,
+            "title": "the qualification summary for Stage 12",
+            "fields": [
+              "Qualification summary",
+              "Success criteria",
+              "Advance plan"
+            ],
+            "columns": [
+              "Commitment",
+              "Owner",
+              "Evidence / caveat"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 12,
+            "step": 1,
+            "title": "a solution brief",
+            "fields": [
+              "Functional requirements",
+              "Non-functional constraints",
+              "Available building blocks",
+              "Budget & success criteria"
+            ],
+            "columns": [
+              "Requirement",
+              "Source",
+              "Acceptance criterion"
+            ],
+            "purpose": "Reference the original Solution design brief so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 12,
+            "step": 2,
+            "title": "candidate options",
+            "fields": [
+              "Viability boundaries"
+            ],
+            "columns": [
+              "Option",
+              "Approach",
+              "Strength",
+              "Trade-off"
+            ],
+            "purpose": "Reference the original Solution option board so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 12,
+            "step": 3,
+            "title": "architectures per option",
+            "fields": [
+              "Trust boundaries",
+              "Security & performance design"
+            ],
+            "columns": [
+              "Option",
+              "Component",
+              "Input",
+              "Output / integration",
+              "Dependency"
+            ],
+            "purpose": "Reference the original Architecture & integration designer so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 12,
+            "step": 4,
+            "title": "estimated options",
+            "fields": [
+              "Engineering days",
+              "Daily cost (EUR)",
+              "Contingency (%)",
+              "Timeline (weeks)",
+              "Estimate assumptions"
+            ],
+            "columns": [
+              "Option",
+              "Effort days",
+              "Cost (EUR)",
+              "Main risk",
+              "Mitigation"
+            ],
+            "purpose": "Reference the original Delivery effort & cost estimator so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 12,
+            "step": 5,
+            "title": "a recommendation",
+            "fields": [
+              "Recommended approach",
+              "Runner-up & rationale"
+            ],
+            "columns": [
+              "Option",
+              "Coverage / 5",
+              "Non-functional fit / 5",
+              "Cost / 5",
+              "Time-to-value / 5",
+              "Low risk / 5"
+            ],
+            "purpose": "Reference the original Architecture trade-off matrix so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 12,
+            "step": 6,
+            "title": "a validated solution + technical risks",
+            "fields": [
+              "Feasibility verdict",
+              "Security & hidden dependencies"
+            ],
+            "columns": [
+              "Risk",
+              "Severity",
+              "Spike / test",
+              "Result",
+              "Owner"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved capability catalog; customer technology/non-functional constraints; delivery rates and authorized test environment.",
+        "tools": [
+          "docs",
+          "draw",
+          "sheets",
+          "storage",
+          "crm"
+        ],
+        "future": "Add design bundles with editable diagram sources, acceptance tests and evidence manifest carried into the demo workspace."
+      },
       "input": "a validated solution + technical risks"
     }
   ],

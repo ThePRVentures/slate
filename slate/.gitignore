@@ -1,0 +1,13 @@
+.venv/
+instance/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+tests/artifacts/
+node_modules/
+dist/
+data/
+*.log

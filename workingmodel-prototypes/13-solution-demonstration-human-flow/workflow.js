@@ -89,6 +89,44 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Plan the demo”, prepared by SE + AE. It captures a demo plan. Plan proof scenarios by audience, acceptance criteria and safe environment. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Audience & proof runbook. Each record captures Audience, Proof that matters, Scenario. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S13-P01",
+        "actions": [
+          "Review the design recommendation and select the one or two proofs most relevant to the intended audience.",
+          "Write a before/after story, demo type, scope, success metrics and evaluation dataset.",
+          "Choose a safe environment and required test accounts; document prohibited data and access rules.",
+          "Plan presenters, timing and how each criterion will be observed, then confirm the plan with the AE/SE."
+        ],
+        "completion": "A click-through is labeled design demonstration; a performance claim requires a functioning PoC and a defined test method.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 12,
+            "step": 7,
+            "title": "the solution design doc for Stage 13",
+            "fields": [
+              "Design summary",
+              "Demo scope",
+              "Risks & assumptions"
+            ],
+            "columns": [
+              "Design artifact",
+              "Decision",
+              "Demo proof needed"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Safe synthetic or approved anonymized data; actual prototype/build environment; test criteria, customer availability and recording permission.",
+        "tools": [
+          "docs",
+          "slides",
+          "calendar",
+          "crm"
+        ],
+        "future": "Add proof-objective records linked to requirements, audience and test method; do not equate prototype navigation with technical proof."
+      },
       "input": "What starts the work: the recommended solution + demo scope from Solution Engineering (Stage 12).\n\nWhat humans gather first:\n- What to prove and to whom (CFO cares about ROI, IT cares about security).\n- Demo type: click-through, proof-of-concept on real data, or a pilot.\n- Sample data/assets and a safe environment (no production PII).\n- Clear success criteria (\"processes 1,000 invoices at 95% accuracy\")."
     },
     {
@@ -166,6 +204,66 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Build the prototype & materials”, prepared by SE + Dev. It captures demo artifacts. Create screens, edit their content, connect actions and run a local clickable walkthrough. Keep the build checklist attached. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Click-through prototype builder. Each record captures Artifact, Owner, Build state, Safety check. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S13-P02",
+        "actions": [
+          "For click-through proof, build screens and action links in Figma or Slate; mark simulated behavior visibly.",
+          "For technical proof, configure/build the scoped capability in the actual sandbox, wire authorized test integrations and version the code/configuration.",
+          "Load synthetic or approved anonymized data, including exception cases; retain the sample-generation/version information.",
+          "Prepare the deck and talk track matching real implemented behavior, not unbuilt promises.",
+          "Package runnable instructions, prototype URL, source version, data fixture and build checklist for QA."
+        ],
+        "completion": "The artifact explicitly says which functions are real versus mocked. A locally generated page is not an accepted implementation.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 12,
+            "step": 7,
+            "title": "the solution design doc for Stage 13",
+            "fields": [
+              "Design summary",
+              "Demo scope",
+              "Risks & assumptions"
+            ],
+            "columns": [
+              "Design artifact",
+              "Decision",
+              "Demo proof needed"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 13,
+            "step": 1,
+            "title": "a demo plan",
+            "fields": [
+              "Demo type",
+              "Audience & before / after story",
+              "Success criteria",
+              "Safe environment"
+            ],
+            "columns": [
+              "Audience",
+              "Proof that matters",
+              "Scenario"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Safe synthetic or approved anonymized data; actual prototype/build environment; test criteria, customer availability and recording permission.",
+        "tools": [
+          "figma",
+          "code",
+          "api",
+          "git",
+          "slides",
+          "issues"
+        ],
+        "future": "Add build-artifact links, environment/access checklist, source/version references and proof-type labels. Preserve existing click-through as one option, not the entire demo."
+      },
       "input": "a demo plan"
     },
     {
@@ -241,6 +339,83 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Dry run & QA”, prepared by SE + Reviewer. It captures a validated demo. Review expected vs. observed results and record pass/fail/partial. Fix failures before the live demonstration. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Demo rehearsal test runner. Each record captures Criterion, Expected, Observed, Pass / fail / partial, Defect. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S13-P03",
+        "actions": [
+          "Create tests from each success criterion with expected outcome, dataset size and method for measuring results.",
+          "Run the full flow and adverse cases in the sandbox; capture actual outcomes and reproducible logs.",
+          "File defects, fix them, and rerun failed tests against the new version instead of reusing an old pass.",
+          "Rehearse the presentation end to end and prepare a labeled fallback for infrastructure failure.",
+          "Reviewer approves a specific tested build/data version or holds the demo."
+        ],
+        "completion": "All mandatory tests pass on the version being shown; partial/fail results are not relabeled as success. Any fallback remains honest about limitations.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 12,
+            "step": 7,
+            "title": "the solution design doc for Stage 13",
+            "fields": [
+              "Design summary",
+              "Demo scope",
+              "Risks & assumptions"
+            ],
+            "columns": [
+              "Design artifact",
+              "Decision",
+              "Demo proof needed"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 13,
+            "step": 1,
+            "title": "a demo plan",
+            "fields": [
+              "Demo type",
+              "Audience & before / after story",
+              "Success criteria",
+              "Safe environment"
+            ],
+            "columns": [
+              "Audience",
+              "Proof that matters",
+              "Scenario"
+            ],
+            "purpose": "Reference the original Audience & proof runbook so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 13,
+            "step": 2,
+            "title": "demo artifacts",
+            "fields": [
+              "Build scope",
+              "Talk track"
+            ],
+            "columns": [
+              "Artifact",
+              "Owner",
+              "Build state",
+              "Safety check"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Safe synthetic or approved anonymized data; actual prototype/build environment; test criteria, customer availability and recording permission.",
+        "tools": [
+          "issues",
+          "api",
+          "code",
+          "git",
+          "docs"
+        ],
+        "future": "Add executable-test references, build-bound test results and defect/retest linkage. External test engines may be integrated later with sanitized logs."
+      },
       "input": "demo artifacts"
     },
     {
@@ -313,6 +488,99 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Deliver the demo”, prepared by AE + SE, with the customer. It captures session notes (reactions + questions). Capture reactions, questions and follow-up without inventing customer enthusiasm or proof. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Demo presentation notes. Each record captures Attendee, Reaction / question, Proof shown, Follow-up. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S13-P04",
+        "actions": [
+          "Confirm attendees and objectives; obtain recording permission or use notes-only.",
+          "Present the agreed before/after story and run the tested prototype on the agreed safe data.",
+          "When asked about unproven behavior, state the limit and record a follow-up instead of claiming it works.",
+          "Capture reactions, exact questions and commitments with speaker/context, and finish by reviewing the next action."
+        ],
+        "completion": "The presented build matches QA and scope. Engagement is observed but not treated as proof of performance or purchase intent.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 12,
+            "step": 7,
+            "title": "the solution design doc for Stage 13",
+            "fields": [
+              "Design summary",
+              "Demo scope",
+              "Risks & assumptions"
+            ],
+            "columns": [
+              "Design artifact",
+              "Decision",
+              "Demo proof needed"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 13,
+            "step": 1,
+            "title": "a demo plan",
+            "fields": [
+              "Demo type",
+              "Audience & before / after story",
+              "Success criteria",
+              "Safe environment"
+            ],
+            "columns": [
+              "Audience",
+              "Proof that matters",
+              "Scenario"
+            ],
+            "purpose": "Reference the original Audience & proof runbook so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 13,
+            "step": 2,
+            "title": "demo artifacts",
+            "fields": [
+              "Build scope",
+              "Talk track"
+            ],
+            "columns": [
+              "Artifact",
+              "Owner",
+              "Build state",
+              "Safety check"
+            ],
+            "purpose": "Reference the original Click-through prototype builder so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 13,
+            "step": 3,
+            "title": "a validated demo",
+            "fields": [
+              "Rehearsal notes",
+              "Fallback plan"
+            ],
+            "columns": [
+              "Criterion",
+              "Expected",
+              "Observed",
+              "Pass / fail / partial",
+              "Defect"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Safe synthetic or approved anonymized data; actual prototype/build environment; test criteria, customer availability and recording permission.",
+        "tools": [
+          "meeting",
+          "slides",
+          "docs"
+        ],
+        "future": "Add presenter runbook beside notes, criterion checkpoints, timestamps and consent-aware recording references."
+      },
       "input": "a validated demo"
     },
     {
@@ -380,6 +648,100 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Capture & analyze feedback”, prepared by SE + AE. It captures a feedback analysis. Match feedback to requirements and criteria, then document pass/fail/partial and the resulting action. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Feedback-to-requirement cases. Each record captures Feedback, Requirement, Criterion, Pass / fail / partial, Action. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S13-P05",
+        "actions": [
+          "Read the session notes against requirements and the test criteria, preserving original customer wording.",
+          "Create one feedback row per concern, liked behavior, missing feature or objection and map it to a requirement ID.",
+          "Assign pass/fail/partial only against actual evidence and define the next corrective action.",
+          "Distinguish demo defect, requirement change and misunderstanding so they take different resolution paths."
+        ],
+        "completion": "Customer praise is not substituted for acceptance evidence; each blocking concern has a mapped owner/action.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 12,
+            "step": 7,
+            "title": "the solution design doc for Stage 13",
+            "fields": [
+              "Design summary",
+              "Demo scope",
+              "Risks & assumptions"
+            ],
+            "columns": [
+              "Design artifact",
+              "Decision",
+              "Demo proof needed"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 13,
+            "step": 1,
+            "title": "a demo plan",
+            "fields": [
+              "Demo type",
+              "Audience & before / after story",
+              "Success criteria",
+              "Safe environment"
+            ],
+            "columns": [
+              "Audience",
+              "Proof that matters",
+              "Scenario"
+            ],
+            "purpose": "Reference the original Audience & proof runbook so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 13,
+            "step": 3,
+            "title": "a validated demo",
+            "fields": [
+              "Rehearsal notes",
+              "Fallback plan"
+            ],
+            "columns": [
+              "Criterion",
+              "Expected",
+              "Observed",
+              "Pass / fail / partial",
+              "Defect"
+            ],
+            "purpose": "Reference the original Demo rehearsal test runner so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 13,
+            "step": 4,
+            "title": "session notes (reactions + questions)",
+            "fields": [
+              "Audience reactions",
+              "Questions & answers",
+              "Promise boundaries"
+            ],
+            "columns": [
+              "Attendee",
+              "Reaction / question",
+              "Proof shown",
+              "Follow-up"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Safe synthetic or approved anonymized data; actual prototype/build environment; test criteria, customer availability and recording permission.",
+        "tools": [
+          "docs",
+          "sheets",
+          "crm"
+        ],
+        "future": "Add feedback-to-requirement/test links and correction workflow, retaining separate spoken feedback and technical result."
+      },
       "input": "session notes (reactions + questions)"
     },
     {
@@ -446,6 +808,137 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Judge real fit”, prepared by Reviewer + AE. It captures a demo outcome + open objections. Review evidence and remaining objections before asserting that the solution fits. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Fit and proof challenge queue. Each record captures Success criterion, Evidence, Proven?, Remaining objection. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S13-P06",
+        "actions": [
+          "Review success criteria, test outputs and customer feedback together, not just the presentation notes.",
+          "Identify where proof was simulated, incomplete or contradicted, and assess whether it matters to the proposed deal.",
+          "List remaining blocking objections and decide Advance, Re-demo, Redesign or Hold.",
+          "Document why the next action is justified and keep the original result history."
+        ],
+        "completion": "Only adequately proven fit advances; scope limitations follow into the proposal and unresolved blockers cannot be hidden by enthusiasm.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 12,
+            "step": 7,
+            "title": "the solution design doc for Stage 13",
+            "fields": [
+              "Design summary",
+              "Demo scope",
+              "Risks & assumptions"
+            ],
+            "columns": [
+              "Design artifact",
+              "Decision",
+              "Demo proof needed"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 13,
+            "step": 1,
+            "title": "a demo plan",
+            "fields": [
+              "Demo type",
+              "Audience & before / after story",
+              "Success criteria",
+              "Safe environment"
+            ],
+            "columns": [
+              "Audience",
+              "Proof that matters",
+              "Scenario"
+            ],
+            "purpose": "Reference the original Audience & proof runbook so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 13,
+            "step": 2,
+            "title": "demo artifacts",
+            "fields": [
+              "Build scope",
+              "Talk track"
+            ],
+            "columns": [
+              "Artifact",
+              "Owner",
+              "Build state",
+              "Safety check"
+            ],
+            "purpose": "Reference the original Click-through prototype builder so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 13,
+            "step": 3,
+            "title": "a validated demo",
+            "fields": [
+              "Rehearsal notes",
+              "Fallback plan"
+            ],
+            "columns": [
+              "Criterion",
+              "Expected",
+              "Observed",
+              "Pass / fail / partial",
+              "Defect"
+            ],
+            "purpose": "Reference the original Demo rehearsal test runner so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 13,
+            "step": 4,
+            "title": "session notes (reactions + questions)",
+            "fields": [
+              "Audience reactions",
+              "Questions & answers",
+              "Promise boundaries"
+            ],
+            "columns": [
+              "Attendee",
+              "Reaction / question",
+              "Proof shown",
+              "Follow-up"
+            ],
+            "purpose": "Reference the original Demo presentation notes so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 13,
+            "step": 5,
+            "title": "a feedback analysis",
+            "fields": [
+              "Feedback synthesis"
+            ],
+            "columns": [
+              "Feedback",
+              "Requirement",
+              "Criterion",
+              "Pass / fail / partial",
+              "Action"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Safe synthetic or approved anonymized data; actual prototype/build environment; test criteria, customer availability and recording permission.",
+        "tools": [
+          "docs",
+          "sheets",
+          "crm",
+          "meeting"
+        ],
+        "future": "Add criterion-level fit gates and explicit return paths to build or Stage 12, with reviewer evidence and version binding."
+      },
       "input": "a feedback analysis"
     },
     {
@@ -519,6 +1012,136 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Report & hand off”, prepared by AE. It captures the demo outcome for Stage 14. Record proven value, remaining caveats and the next commercial step. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Demonstration outcome report. Each record captures Proof, Evidence reference, Open objection, Commercial implication. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S13-P07",
+        "actions": [
+          "Write the proven-value summary using the tested conditions and customer feedback references.",
+          "Package build/test versions, demonstrated capabilities, objections and agreed next actions.",
+          "If not ready, route to rebuild/re-demo or engineering with the failing requirement and evidence.",
+          "For advancing deals, deliver Stage 14 the exact scope/proof limitations that pricing and legal must respect."
+        ],
+        "completion": "No production guarantee is inferred from a synthetic demo; commercially important caveats are included in the handoff.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 12,
+            "step": 7,
+            "title": "the solution design doc for Stage 13",
+            "fields": [
+              "Design summary",
+              "Demo scope",
+              "Risks & assumptions"
+            ],
+            "columns": [
+              "Design artifact",
+              "Decision",
+              "Demo proof needed"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 13,
+            "step": 1,
+            "title": "a demo plan",
+            "fields": [
+              "Demo type",
+              "Audience & before / after story",
+              "Success criteria",
+              "Safe environment"
+            ],
+            "columns": [
+              "Audience",
+              "Proof that matters",
+              "Scenario"
+            ],
+            "purpose": "Reference the original Audience & proof runbook so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 13,
+            "step": 3,
+            "title": "a validated demo",
+            "fields": [
+              "Rehearsal notes",
+              "Fallback plan"
+            ],
+            "columns": [
+              "Criterion",
+              "Expected",
+              "Observed",
+              "Pass / fail / partial",
+              "Defect"
+            ],
+            "purpose": "Reference the original Demo rehearsal test runner so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 13,
+            "step": 4,
+            "title": "session notes (reactions + questions)",
+            "fields": [
+              "Audience reactions",
+              "Questions & answers",
+              "Promise boundaries"
+            ],
+            "columns": [
+              "Attendee",
+              "Reaction / question",
+              "Proof shown",
+              "Follow-up"
+            ],
+            "purpose": "Reference the original Demo presentation notes so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 13,
+            "step": 5,
+            "title": "a feedback analysis",
+            "fields": [
+              "Feedback synthesis"
+            ],
+            "columns": [
+              "Feedback",
+              "Requirement",
+              "Criterion",
+              "Pass / fail / partial",
+              "Action"
+            ],
+            "purpose": "Reference the original Feedback-to-requirement cases so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 13,
+            "step": 6,
+            "title": "a demo outcome + open objections",
+            "fields": [
+              "Proof quality verdict",
+              "Blocking objections"
+            ],
+            "columns": [
+              "Success criterion",
+              "Evidence",
+              "Proven?",
+              "Remaining objection"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Safe synthetic or approved anonymized data; actual prototype/build environment; test criteria, customer availability and recording permission.",
+        "tools": [
+          "docs",
+          "crm",
+          "storage"
+        ],
+        "future": "Add a demo outcome bundle and a stop gate for unresolved mandatory proof, with attachments and stage-return ownership."
+      },
       "input": "a demo outcome + open objections"
     }
   ],

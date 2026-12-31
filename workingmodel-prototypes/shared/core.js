@@ -1,15 +1,16 @@
 /* Pure workflow state and validation. Browser + Node; no third-party dependencies. */
 (function (root, factory) {
   const model = typeof module === 'object' && module.exports ? require('./artifact-model.js') : root.ArtifactModel;
-  const api = factory(model);
+  const execution = typeof module === 'object' && module.exports ? require('./execution-core.js') : root.ExecutionCore;
+  const api = factory(model,execution);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.WorkflowCore = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (M) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (M,X) {
   'use strict';
   const clone = value => JSON.parse(JSON.stringify(value));
   const now = () => new Date().toISOString();
   const key = slug => `workflow-lab:v1:${slug}`;
-  const blankStep = () => ({ fields: {}, rows: [], notes: '', rationale: '', decision: '', checked: false, status: 'not-started', revision: 0, artifact: null, tool: M.empty() });
+  const blankStep = () => ({ fields: {}, rows: [], notes: '', rationale: '', decision: '', checked: false, status: 'not-started', revision: 0, artifact: null, tool: M.empty(), manual: X.blank() });
   function createState(flow) {
     return { schema: 1, slug: flow.slug, current: 1, updatedAt: now(), incoming: null,
       steps: flow.steps.map(blankStep), history: [], published: null };
@@ -20,6 +21,7 @@
     function artifactValid(a, depth=0) {
       if (!a) return true;
       if (!M.valid(a.tool)) return false;
+      if (!X.valid(a.manual)) return false;
       if (depth > 32 || typeof a !== 'object' || typeof a.title !== 'string' || !a.fields ||
           typeof a.fields !== 'object' || Array.isArray(a.fields) || !Object.values(a.fields).every(v => typeof v === 'string') ||
           !Array.isArray(a.columns) || !a.columns.every(v => typeof v === 'string') || !Array.isArray(a.rows) ||
@@ -34,7 +36,7 @@
       s.rows.every(r => Array.isArray(r) && r.length === flow.steps[i].columns.length && r.every(v => typeof v === 'string')) &&
       ['not-started', 'draft', 'approved', 'stale', 'hold'].includes(s.status) &&
       ['notes', 'rationale', 'decision'].every(k => typeof s[k] === 'string') && typeof s.checked === 'boolean' &&
-      Number.isInteger(s.revision) && s.revision >= 0 && M.valid(s.tool) && artifactValid(s.artifact) &&
+      Number.isInteger(s.revision) && s.revision >= 0 && M.valid(s.tool) && X.valid(s.manual) && artifactValid(s.artifact) &&
       (s.status !== 'approved' || (s.artifact && forward(s.decision))));
   }
   function log(state, event, detail) {
@@ -50,7 +52,8 @@
   function saveStep(flow, state, index, patch) {
     const s = state.steps[index];
     if ('tool' in patch && !M.valid(patch.tool)) throw new Error('The design or scenario data is invalid.');
-    const changed = ['fields', 'rows', 'notes', 'rationale', 'decision', 'checked', 'tool'].some(k => k in patch && JSON.stringify(s[k]) !== JSON.stringify(patch[k]));
+    if ('manual' in patch && !X.valid(patch.manual)) throw new Error('The manual work record is invalid.');
+    const changed = ['fields', 'rows', 'notes', 'rationale', 'decision', 'checked', 'tool', 'manual'].some(k => k in patch && JSON.stringify(s[k]) !== JSON.stringify(patch[k]));
     if (!changed) return false;
     if (s.artifact && s.status === 'approved') log(state, 'Approval superseded', `Step ${index+1}: revision ${s.revision}; previous output retained until reapproval.`);
     const recordsChanged = 'rows' in patch && JSON.stringify(s.rows)!==JSON.stringify(patch.rows);
@@ -65,7 +68,7 @@
     const config = flow.steps[index];
     saveStep(flow, state, index, { fields: Object.fromEntries(config.fields.map(f => [f.label, String(f.example)])),
       rows: clone(config.examples), notes: 'Fictional demonstration record — replace before real use.', rationale: '', decision: '', checked: false,
-      tool: ['canvas','prototype'].includes(config.editor?.kind) ? M.fromRows(config,config.examples) : M.empty() });
+      tool: ['canvas','prototype'].includes(config.editor?.kind) ? M.fromRows(config,config.examples) : M.empty(), manual:X.blank() });
   }
   const forward = decision => ['Advance', 'Pursue'].includes(decision);
   function getInput(state, index) {
@@ -161,7 +164,7 @@
     const old = step.artifact;
     step.artifact = { stage: flow.number, slug: flow.slug, step: index+1, title: config.output, owner: config.owner,
       revision: step.revision, approvedAt: now(), simulated: true, fields: clone(step.fields), columns: config.columns,
-      rows: clone(step.rows), notes: step.notes, decision: step.decision, rationale: step.rationale, tool: clone(step.tool || M.empty()),
+      rows: clone(step.rows), notes: step.notes, decision: step.decision, rationale: step.rationale, tool: clone(step.tool || M.empty()), manual:clone(step.manual||X.blank()),
       metrics: metrics(flow, step, index), inputSnapshot: previous ? { ...clone(previous), inputSnapshot: undefined } : null, lineage };
     if (old) state.history.unshift({ at: now(), event: 'Previous artifact revision', detail: `Step ${index+1} revision ${old.revision}`, artifact: old });
     step.status = forward(step.decision) ? 'approved' : 'hold';

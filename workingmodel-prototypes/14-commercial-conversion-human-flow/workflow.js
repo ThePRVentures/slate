@@ -72,6 +72,44 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Assemble the deal file”, prepared by AE. It captures a deal file. Assemble agreed scope, demonstrated value, pricing basis and remaining objections. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Commercial deal file. Each record captures Open objection, Owner, Response plan. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S14-P01",
+        "actions": [
+          "Open the qualified deal and current demo outcome, checking account, scope and version consistency.",
+          "Collect the proven value, open objections, price basis, discount rules and customer buying process.",
+          "Retrieve the approved MSA/SOW/DPA templates and approval matrix from governed storage.",
+          "Create a deal-file index listing document versions and missing information before proposal work."
+        ],
+        "completion": "The deal file uses current approved design/demo evidence and authorized templates, not a copied contract of uncertain origin.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 13,
+            "step": 7,
+            "title": "the demo outcome for Stage 14",
+            "fields": [
+              "Proven value summary",
+              "Commercial caveats",
+              "Next step"
+            ],
+            "columns": [
+              "Proof",
+              "Evidence reference",
+              "Open objection",
+              "Commercial implication"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          }
+        ],
+        "supplies": "Approved contract templates and price/discount policy; approver matrix; authorized legal/finance reviewers and signing provider.",
+        "tools": [
+          "crm",
+          "docs",
+          "storage"
+        ],
+        "future": "Add document registry, template versions, approval matrix and missing-document checklist tied to the opportunity."
+      },
       "input": "What starts the work: proven value + remaining objections from Solution Demonstration (Stage 13).\n\nWhat humans gather first:\n- The agreed scope and the proven value.\n- Pricing and discount limits; contract templates (MSA/SOW).\n- The approval matrix (who signs off on what).\n- Non-negotiable legal terms; the customer's buying process."
     },
     {
@@ -148,6 +186,62 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Handle objections & build the business case”, prepared by AE. It captures a value case + objection responses. Compare benefit and first-year cost. Keep capacity recovery assumptions and objection responses visible. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in ROI business-case worksheet. Each record captures Objection, Response, Evidence / caveat. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S14-P02",
+        "actions": [
+          "List objections and the evidence-based response or follow-up required for each.",
+          "Reconcile baseline and achievable benefits with what was actually demonstrated; separate capacity, cash saving and revenue effects.",
+          "Calculate first-year ROI = (annual benefit − first-year total price)/first-year total price, guarding zero/missing cost and stating period/currency.",
+          "Build conservative/base assumptions and present the case for customer review without guaranteeing estimated benefit."
+        ],
+        "completion": "The business case does not double-count value or use a demo-only metric as measured production savings.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 13,
+            "step": 7,
+            "title": "the demo outcome for Stage 14",
+            "fields": [
+              "Proven value summary",
+              "Commercial caveats",
+              "Next step"
+            ],
+            "columns": [
+              "Proof",
+              "Evidence reference",
+              "Open objection",
+              "Commercial implication"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 14,
+            "step": 1,
+            "title": "a deal file",
+            "fields": [
+              "Agreed scope",
+              "Proven value & caveats",
+              "Pricing basis"
+            ],
+            "columns": [
+              "Open objection",
+              "Owner",
+              "Response plan"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved contract templates and price/discount policy; approver matrix; authorized legal/finance reviewers and signing provider.",
+        "tools": [
+          "sheets",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add benefit categories, cost horizon, baseline evidence and finance/customer review with scenario comparison."
+      },
       "input": "a deal file"
     },
     {
@@ -227,6 +321,82 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Write the proposal”, prepared by AE. It captures a proposal draft. Compose scope, deliverables and terms; preview the proposal with calculated discount pricing and package records. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Proposal document editor. Each record captures Package, Scope, Price (EUR), Acceptance. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S14-P03",
+        "actions": [
+          "Start from the approved proposal/SOW template and fill scope, deliverables, acceptance, price and support obligations.",
+          "Create packages only where they correspond to deliverable scope and clear exclusions.",
+          "Calculate discount from list price and compare it with policy; flag concessions needing approval before sharing.",
+          "Generate a versioned proposal/PDF and retain editable source plus the pricing worksheet."
+        ],
+        "completion": "Scope and price match the qualified design; no unapproved discount or vague unlimited deliverable is slipped into the offer.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 13,
+            "step": 7,
+            "title": "the demo outcome for Stage 14",
+            "fields": [
+              "Proven value summary",
+              "Commercial caveats",
+              "Next step"
+            ],
+            "columns": [
+              "Proof",
+              "Evidence reference",
+              "Open objection",
+              "Commercial implication"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 14,
+            "step": 1,
+            "title": "a deal file",
+            "fields": [
+              "Agreed scope",
+              "Proven value & caveats",
+              "Pricing basis"
+            ],
+            "columns": [
+              "Open objection",
+              "Owner",
+              "Response plan"
+            ],
+            "purpose": "Reference the original Commercial deal file so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 14,
+            "step": 2,
+            "title": "a value case + objection responses",
+            "fields": [
+              "Annual benefit estimate (EUR)",
+              "First-year price (EUR)",
+              "Value assumptions",
+              "Objection response"
+            ],
+            "columns": [
+              "Objection",
+              "Response",
+              "Evidence / caveat"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved contract templates and price/discount policy; approver matrix; authorized legal/finance reviewers and signing provider.",
+        "tools": [
+          "docs",
+          "sheets",
+          "redline",
+          "crm"
+        ],
+        "future": "Add structured proposal line items, actual template merge/export and pricing-policy checks. Native notes do not replace CPQ or contract authoring."
+      },
       "input": "a value case + objection responses"
     },
     {
@@ -314,6 +484,103 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Get internal approvals & legal review”, prepared by Deal desk + Legal + Finance. It captures an approved proposal. Record legal, finance and discount review decisions. Local completion is not binding authorization. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Internal approval checklist. Each record captures Approver, Area, Decision, Reason. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S14-P04",
+        "actions": [
+          "Route the exact proposal version to the approvers specified by the matrix: deal desk, finance and legal.",
+          "Finance checks margin and payment assumptions; legal checks required clauses, liability and data protection; deal desk checks discount authority.",
+          "Record each decision, requested change and authorized approver, with document version.",
+          "Resolve changes and repeat any affected approval before marking the offer ready to negotiate."
+        ],
+        "completion": "No single checkbox can approve for all roles; missing or rejected required approval blocks release. Legal determination remains with counsel.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 13,
+            "step": 7,
+            "title": "the demo outcome for Stage 14",
+            "fields": [
+              "Proven value summary",
+              "Commercial caveats",
+              "Next step"
+            ],
+            "columns": [
+              "Proof",
+              "Evidence reference",
+              "Open objection",
+              "Commercial implication"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 14,
+            "step": 1,
+            "title": "a deal file",
+            "fields": [
+              "Agreed scope",
+              "Proven value & caveats",
+              "Pricing basis"
+            ],
+            "columns": [
+              "Open objection",
+              "Owner",
+              "Response plan"
+            ],
+            "purpose": "Reference the original Commercial deal file so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 14,
+            "step": 2,
+            "title": "a value case + objection responses",
+            "fields": [
+              "Annual benefit estimate (EUR)",
+              "First-year price (EUR)",
+              "Value assumptions",
+              "Objection response"
+            ],
+            "columns": [
+              "Objection",
+              "Response",
+              "Evidence / caveat"
+            ],
+            "purpose": "Reference the original ROI business-case worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 14,
+            "step": 3,
+            "title": "a proposal draft",
+            "fields": [
+              "List price (EUR)",
+              "Discount (%)",
+              "Deliverables",
+              "Terms & exclusions"
+            ],
+            "columns": [
+              "Package",
+              "Scope",
+              "Price (EUR)",
+              "Acceptance"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved contract templates and price/discount policy; approver matrix; authorized legal/finance reviewers and signing provider.",
+        "tools": [
+          "redline",
+          "docs",
+          "sheets",
+          "crm",
+          "storage"
+        ],
+        "future": "Add server-enforced role permissions, version-specific approvals, delegated authority and immutable decision history before real commercial use."
+      },
       "input": "a proposal draft"
     },
     {
@@ -392,6 +659,102 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Negotiate”, prepared by AE with Customer. It captures a negotiated set of terms. Keep customer request, our position, concession and approval reference side by side. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Negotiation redline comparison. Each record captures Term, Customer request, Our position, Concession, Approval reference. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S14-P05",
+        "actions": [
+          "Exchange the reviewed version with the customer and compare proposed redlines against the approved baseline.",
+          "Log each clause/price/scope change as customer request, our position, concession and rationale.",
+          "Apply the walk-away boundary; route every concession back through Step 4 with the revised version.",
+          "Keep redline and clean proposed versions synchronized and mark issues agreed, open or rejected."
+        ],
+        "completion": "No concession bypasses reapproval; the negotiation log and actual contract versions agree.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 13,
+            "step": 7,
+            "title": "the demo outcome for Stage 14",
+            "fields": [
+              "Proven value summary",
+              "Commercial caveats",
+              "Next step"
+            ],
+            "columns": [
+              "Proof",
+              "Evidence reference",
+              "Open objection",
+              "Commercial implication"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 14,
+            "step": 1,
+            "title": "a deal file",
+            "fields": [
+              "Agreed scope",
+              "Proven value & caveats",
+              "Pricing basis"
+            ],
+            "columns": [
+              "Open objection",
+              "Owner",
+              "Response plan"
+            ],
+            "purpose": "Reference the original Commercial deal file so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 14,
+            "step": 3,
+            "title": "a proposal draft",
+            "fields": [
+              "List price (EUR)",
+              "Discount (%)",
+              "Deliverables",
+              "Terms & exclusions"
+            ],
+            "columns": [
+              "Package",
+              "Scope",
+              "Price (EUR)",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Proposal document editor so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 14,
+            "step": 4,
+            "title": "an approved proposal",
+            "fields": [
+              "Approval state",
+              "Required clauses",
+              "Margin review"
+            ],
+            "columns": [
+              "Approver",
+              "Area",
+              "Decision",
+              "Reason"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved contract templates and price/discount policy; approver matrix; authorized legal/finance reviewers and signing provider.",
+        "tools": [
+          "redline",
+          "mail",
+          "meeting",
+          "crm"
+        ],
+        "future": "Add clause-level redline/version comparison, concession-to-approval links and a reapproval gate that invalidates old approvals on material change."
+      },
       "input": "an approved proposal"
     },
     {
@@ -473,6 +836,141 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Validate final terms”, prepared by Legal + Finance + Manager. It captures validated terms + deal risks. Inspect scope, margin and required clauses before simulated closing. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Final terms validation desk. Each record captures Check, Reviewer, Result, Evidence. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S14-P06",
+        "actions": [
+          "Compare the final clean contract with the last approved/redlined version and concession ledger.",
+          "Recalculate margin using final obligations, price and payment terms; inspect scope creep and delivery risk.",
+          "Legal/finance/manager each confirm their required conditions or request correction.",
+          "Freeze the exact version authorized for signature and record deal risks to transfer to delivery."
+        ],
+        "completion": "The executable document is the one reviewed. Outstanding liability, scope or margin blockers stop signature routing.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 13,
+            "step": 7,
+            "title": "the demo outcome for Stage 14",
+            "fields": [
+              "Proven value summary",
+              "Commercial caveats",
+              "Next step"
+            ],
+            "columns": [
+              "Proof",
+              "Evidence reference",
+              "Open objection",
+              "Commercial implication"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 14,
+            "step": 1,
+            "title": "a deal file",
+            "fields": [
+              "Agreed scope",
+              "Proven value & caveats",
+              "Pricing basis"
+            ],
+            "columns": [
+              "Open objection",
+              "Owner",
+              "Response plan"
+            ],
+            "purpose": "Reference the original Commercial deal file so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-2",
+            "kind": "local",
+            "stage": 14,
+            "step": 2,
+            "title": "a value case + objection responses",
+            "fields": [
+              "Annual benefit estimate (EUR)",
+              "First-year price (EUR)",
+              "Value assumptions",
+              "Objection response"
+            ],
+            "columns": [
+              "Objection",
+              "Response",
+              "Evidence / caveat"
+            ],
+            "purpose": "Reference the original ROI business-case worksheet so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 14,
+            "step": 3,
+            "title": "a proposal draft",
+            "fields": [
+              "List price (EUR)",
+              "Discount (%)",
+              "Deliverables",
+              "Terms & exclusions"
+            ],
+            "columns": [
+              "Package",
+              "Scope",
+              "Price (EUR)",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Proposal document editor so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 14,
+            "step": 4,
+            "title": "an approved proposal",
+            "fields": [
+              "Approval state",
+              "Required clauses",
+              "Margin review"
+            ],
+            "columns": [
+              "Approver",
+              "Area",
+              "Decision",
+              "Reason"
+            ],
+            "purpose": "Reference the original Internal approval checklist so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 14,
+            "step": 5,
+            "title": "a negotiated set of terms",
+            "fields": [
+              "Walk-away boundary",
+              "Concession requires reapproval",
+              "Negotiated position"
+            ],
+            "columns": [
+              "Term",
+              "Customer request",
+              "Our position",
+              "Concession",
+              "Approval reference"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved contract templates and price/discount policy; approver matrix; authorized legal/finance reviewers and signing provider.",
+        "tools": [
+          "redline",
+          "sheets",
+          "docs",
+          "meeting"
+        ],
+        "future": "Add final-version checksum/reference, required-approver completeness and a locked signature-ready state."
+      },
       "input": "a negotiated set of terms"
     },
     {
@@ -555,6 +1053,142 @@ window.WORKFLOW = {
       ],
       "outputHelp": "The output from “Close & hand off”, prepared by AE. It captures the signed contract for Stage 15. Review contract commitments and explicitly record both simulated signatures; no real contract is executed. It becomes a handoff only after explicit human review and approval.",
       "recordsHelp": "The structured items included in Simulated signature pack. Each record captures Commitment, Delivery owner, Due / acceptance. These records are passed with the approved artifact to the next owner.",
+      "execution": {
+        "id": "S14-P07",
+        "actions": [
+          "Open the approved signature platform and upload the frozen final contract/version.",
+          "Confirm signatory identity/authority, recipient email and signing order; place all required signature/date fields.",
+          "Authorized sender releases the envelope, monitors each recipient state and handles corrections in the provider workflow.",
+          "Only after all required signers complete, download/store the executed copy and completion/audit evidence with envelope ID.",
+          "Mark CRM close status consistently and hand Stage 15 the executed obligations, acceptance criteria and risks."
+        ],
+        "completion": "A signed seller copy, email promise or Slate simulation does not prove both parties executed the contract. Reject mismatched versions or incomplete signatures.",
+        "inputs": [
+          {
+            "id": "entry",
+            "kind": "entry",
+            "stage": 13,
+            "step": 7,
+            "title": "the demo outcome for Stage 14",
+            "fields": [
+              "Proven value summary",
+              "Commercial caveats",
+              "Next step"
+            ],
+            "columns": [
+              "Proof",
+              "Evidence reference",
+              "Open objection",
+              "Commercial implication"
+            ],
+            "purpose": "Carries the accepted lifecycle context, selected records and caveats into this workflow."
+          },
+          {
+            "id": "step-1",
+            "kind": "local",
+            "stage": 14,
+            "step": 1,
+            "title": "a deal file",
+            "fields": [
+              "Agreed scope",
+              "Proven value & caveats",
+              "Pricing basis"
+            ],
+            "columns": [
+              "Open objection",
+              "Owner",
+              "Response plan"
+            ],
+            "purpose": "Reference the original Commercial deal file so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-3",
+            "kind": "local",
+            "stage": 14,
+            "step": 3,
+            "title": "a proposal draft",
+            "fields": [
+              "List price (EUR)",
+              "Discount (%)",
+              "Deliverables",
+              "Terms & exclusions"
+            ],
+            "columns": [
+              "Package",
+              "Scope",
+              "Price (EUR)",
+              "Acceptance"
+            ],
+            "purpose": "Reference the original Proposal document editor so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-4",
+            "kind": "local",
+            "stage": 14,
+            "step": 4,
+            "title": "an approved proposal",
+            "fields": [
+              "Approval state",
+              "Required clauses",
+              "Margin review"
+            ],
+            "columns": [
+              "Approver",
+              "Area",
+              "Decision",
+              "Reason"
+            ],
+            "purpose": "Reference the original Internal approval checklist so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-5",
+            "kind": "local",
+            "stage": 14,
+            "step": 5,
+            "title": "a negotiated set of terms",
+            "fields": [
+              "Walk-away boundary",
+              "Concession requires reapproval",
+              "Negotiated position"
+            ],
+            "columns": [
+              "Term",
+              "Customer request",
+              "Our position",
+              "Concession",
+              "Approval reference"
+            ],
+            "purpose": "Reference the original Negotiation redline comparison so its constraints, evidence and decisions are not lost in later summaries."
+          },
+          {
+            "id": "step-6",
+            "kind": "local",
+            "stage": 14,
+            "step": 6,
+            "title": "validated terms + deal risks",
+            "fields": [
+              "Final approval",
+              "Scope / margin / legal check",
+              "Unresolved risks"
+            ],
+            "columns": [
+              "Check",
+              "Reviewer",
+              "Result",
+              "Evidence"
+            ],
+            "purpose": "Immediate input: use this output to begin the current activity."
+          }
+        ],
+        "supplies": "Approved contract templates and price/discount policy; approver matrix; authorized legal/finance reviewers and signing provider.",
+        "tools": [
+          "esign",
+          "crm",
+          "storage",
+          "docs"
+        ],
+        "future": "Add secure executed-document storage and verified provider status/events with idempotent processing. Manual evidence capture remains available; local simulated signing must stay clearly separate."
+      },
       "input": "validated terms + deal risks"
     }
   ],

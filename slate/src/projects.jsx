@@ -2,15 +2,17 @@ import { ExpandableText, ScrollCollection } from './content-overflow';
 import React, { useState } from 'react';
 import { api } from './api';
 import { ProjectProgress } from './project-progress';
+import { LifecycleProgress } from './lifecycle-progress';
+import { ProjectActions } from './project-actions';
 import { ErrorNotice, Heading, Link, useResource, Loading, LoadError, useUnsaved } from './components';
 
-export function ProjectsPage() {
+export function ProjectsPage({ notify }) {
   const [q, setQ] = useState(''), [filter, setFilter] = useState(''), [revision, retry] = useState(0);
   const { data, error, loading } = useResource('/projects' + filter, revision);
   return <><Heading title="Projects" subtitle="A focused space to discover your next market."><Link className="button primary" to="#/projects/new">+ New project</Link></Heading>
     <div className="view-tabs"><span className="active-tab">All projects <span className="count">{data?.total ?? '—'}</span></span><span className="view-note">Shared with your workspace</span></div>
     <form className="filters" onSubmit={e => { e.preventDefault(); setFilter('?' + new URLSearchParams({ q })); }}><input name="q" type="search" aria-label="Search projects" placeholder="Search projects…" value={q} onChange={e => setQ(e.target.value)} /><button>Search</button>{filter && <button type="button" className="quiet" onClick={() => { setQ(''); setFilter(''); }}>Clear</button>}</form>
-    {loading ? <Loading /> : error ? <LoadError error={error} retry={() => retry(revision + 1)} /> : data.projects.length ? <><ScrollCollection label="Projects"><div className="table-wrap"><table className="project-table"><thead><tr><th>Project</th><th>Workspace</th><th>Created by</th><th>Last edited</th></tr></thead><tbody>{data.projects.map(p => <tr key={p.id}><td><Link className="project-name" to={'#/projects/' + p.id}><span className="doc-icon">▤</span>{p.name}</Link>{p.status === 'Archived' && <small>Archived</small>}{p.description && <ExpandableText className="row-summary" title="Project description">{p.description}</ExpandableText>}</td><td><Link to={`#/projects/${p.id}/discovery`}>Market Discovery ↗</Link></td><td>{p.creator}</td><td>{p.updated_at.slice(0, 10)}</td></tr>)}</tbody></table></div></ScrollCollection><p className="hint result-count">{data.projects.length} projects shown</p></> : <section className="empty-state"><div className="empty-icon">▧</div><h2>{filter ? 'No matching projects' : 'Start with a project'}</h2><p>{filter ? 'Try another search.' : 'Name your initiative, then work through Market Discovery.'}</p><Link className="button" to="#/projects/new">+ Create project</Link></section>}
+    {loading ? <Loading /> : error ? <LoadError error={error} retry={() => retry(revision + 1)} /> : data.projects.length ? <><ScrollCollection label="Projects"><div className="table-wrap"><table className="project-table"><thead><tr><th>Project</th><th>Progress</th><th>Created by</th><th>Last edited</th><th className="project-action-column"><span className="sr-only">Actions</span></th></tr></thead><tbody>{data.projects.map(p => <tr key={p.id}><td><Link className="project-name" to={'#/projects/' + p.id}><span className="doc-icon">▤</span>{p.name}</Link>{p.status === 'Archived' && <small>Archived</small>}</td><td><LifecycleProgress project={p} /></td><td>{p.creator}</td><td>{p.updated_at.slice(0, 10)}</td><td><ProjectActions project={p} reload={() => retry(n => n + 1)} notify={notify} /></td></tr>)}</tbody></table></div></ScrollCollection><p className="hint result-count">{data.projects.length} projects shown</p></> : <section className="empty-state"><div className="empty-icon">▧</div><h2>{filter ? 'No matching projects' : 'Start with a project'}</h2><p>{filter ? 'Try another search.' : 'Name your initiative, then work through Market Discovery.'}</p><Link className="button" to="#/projects/new">+ Create project</Link></section>}
   </>;
 }
 

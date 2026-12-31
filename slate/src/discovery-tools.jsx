@@ -1,17 +1,57 @@
 import { ExpandableText, ScrollCollection } from './content-overflow';
-import React, { createContext, useContext, useId, useState } from 'react';
+import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CRITERIA, LENSES, ranking, safeURL } from '../shared/discovery';
+import { BRIEF_HELP } from './brief-help';
+import { fieldHelp } from './discovery-field-help';
 
 export const ToolReadOnly = createContext(false);
 
-export function Field({ label, value = '', onChange, options, type = 'text', hint, multiline = false }) {
+export function Field({ label, value = '', onChange, options, type = 'text', hint, multiline = false, help }) {
   const readOnly = useContext(ToolReadOnly);
+  const fieldId = useId();
+  help = help || fieldHelp(label);
+  const labelRow = <div className="field-label-row">{readOnly ? <span>{label}</span> : <label htmlFor={fieldId}>{label}</label>}{help && <HelpTip title={label}>{help.map(text => <p key={text}>{text}</p>)}</HelpTip>}</div>;
   if (readOnly) {
     const choice = options?.find(x => String(x.value ?? x) === String(value));
     const display = choice ? choice.label ?? choice : value;
-    return <div className="read-field"><span>{label}</span><ExpandableText title={label}>{display === '' || display === null ? <span className="unfilled">Not recorded</span> : String(display)}</ExpandableText></div>;
+    return <div className="read-field">{labelRow}<ExpandableText title={label}>{display === '' || display === null ? <span className="unfilled">Not recorded</span> : String(display)}</ExpandableText></div>;
   }
-  return <label>{label}{options ? <select aria-label={label} value={value} onChange={e => onChange(e.target.value)}><option value="">Choose…</option>{options.map(x => <option key={x.value ?? x} value={x.value ?? x}>{x.label ?? x}</option>)}</select> : multiline ? <textarea aria-label={label} rows="3" maxLength={4000} value={value} onChange={e => onChange(e.target.value)} /> : <input aria-label={label} type={type} maxLength={4000} min={type === 'number' ? 0 : undefined} max={type === 'number' ? 100 : undefined} value={value} onChange={e => onChange(e.target.value)} />}{hint && <small>{hint}</small>}</label>;
+  return <div className="edit-field">{labelRow}{options ? <select id={fieldId} aria-label={label} value={value} onChange={e => onChange(e.target.value)}><option value="">Choose…</option>{options.map(x => <option key={x.value ?? x} value={x.value ?? x}>{x.label ?? x}</option>)}</select> : multiline ? <textarea id={fieldId} aria-label={label} rows="3" maxLength={4000} value={value} onChange={e => onChange(e.target.value)} /> : <input id={fieldId} aria-label={label} type={type} maxLength={4000} min={type === 'number' ? 0 : undefined} max={type === 'number' ? 100 : undefined} value={value} onChange={e => onChange(e.target.value)} />}{hint && <small>{hint}</small>}</div>;
+}
+function HelpTip({ title, children }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const anchor = useRef(null), panel = useRef(null), timer = useRef(null);
+  const show = () => { clearTimeout(timer.current); setOpen(true); };
+  const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 100); };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const position = () => {
+      if (!anchor.current || !panel.current) return;
+      const rect = anchor.current.getBoundingClientRect();
+      const box = panel.current;
+      const width = Math.min(360, window.innerWidth - 24);
+      box.style.width = `${width}px`;
+      const below = window.innerHeight - rect.bottom - 12;
+      const above = rect.top - 12;
+      const placeBelow = below >= Math.min(box.scrollHeight, 280) || below >= above;
+      box.style.maxHeight = `${Math.max(60, Math.min(320, placeBelow ? below : above))}px`;
+      box.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))}px`;
+      box.style.top = `${placeBelow ? rect.bottom + 4 : Math.max(12, rect.top - box.offsetHeight - 4)}px`;
+    };
+    const escape = e => { if (e.key === 'Escape') setOpen(false); };
+    position();
+    window.addEventListener('resize', position);
+    window.addEventListener('scroll', position, true);
+    document.addEventListener('keydown', escape);
+    return () => { window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true); document.removeEventListener('keydown', escape); };
+  }, [open]);
+  return <span ref={anchor} className="field-help" onMouseEnter={show} onMouseLeave={leave} onFocus={show} onBlur={leave}>
+    <button type="button" className="info-trigger" aria-label={'Information: ' + title} aria-expanded={open} aria-describedby={open ? id : undefined} onClick={() => setOpen(true)}><span className="info-icon" aria-hidden="true">i</span></button>
+    {open && createPortal(<div ref={panel} id={id} role="tooltip" className="help-tooltip field-tooltip" onMouseEnter={show} onMouseLeave={leave}><strong>{title}</strong>{children}</div>, document.body)}
+  </span>;
 }
 export function Info({ title, heading, level = 'h3', meta, actions, children }) {
   const Heading = level;
@@ -21,19 +61,20 @@ export function Info({ title, heading, level = 'h3', meta, actions, children }) 
 }
 function Picks({ label, items, value, onChange }) {
   const readOnly = useContext(ToolReadOnly);
-  if (readOnly) return <div className="read-field"><span>{label}</span><ExpandableText title={label}>{items.filter(x => value.includes(x.id)).map(x => x.name || x.claim || 'Untitled record').join('; ') || <span className="unfilled">None linked</span>}</ExpandableText></div>;
-  return <fieldset className="link-picker"><legend>{label}</legend><ScrollCollection label={label}>{items.length ? items.map(x => <label key={x.id}><input type="checkbox" checked={value.includes(x.id)} onChange={e => onChange(e.target.checked ? [...value, x.id] : value.filter(id => id !== x.id))} /><ExpandableText title={label + ' record'}>{x.name || x.claim || 'Untitled record'}</ExpandableText></label>) : <small>No records available yet.</small>}</ScrollCollection></fieldset>;
+  const help = fieldHelp(label);
+  const tip = help && <HelpTip title={label}>{help.map(text => <p key={text}>{text}</p>)}</HelpTip>;
+  if (readOnly) return <div className="read-field"><div className="field-label-row"><span>{label}</span>{tip}</div><ExpandableText title={label}>{items.filter(x => value.includes(x.id)).map(x => x.name || x.claim || 'Untitled record').join('; ') || <span className="unfilled">None linked</span>}</ExpandableText></div>;
+  return <fieldset className="link-picker" aria-label={label}><legend><span className="field-label-row"><span>{label}</span>{tip}</span></legend><ScrollCollection label={label}>{items.length ? items.map(x => <label key={x.id}><input type="checkbox" checked={value.includes(x.id)} onChange={e => onChange(e.target.checked ? [...value, x.id] : value.filter(id => id !== x.id))} /><ExpandableText title={label + ' record'}>{x.name || x.claim || 'Untitled record'}</ExpandableText></label>) : <small>No records available yet.</small>}</ScrollCollection></fieldset>;
 }
 function Collection({ title, rows, add, remove, children }) {
   return <section className="tool-collection"><div className="tool-heading"><h3>{title} <span className="count">{rows.length}</span></h3><button type="button" onClick={add}>+ Add {title === 'Ideas' ? 'idea' : title === 'Segments' ? 'segment' : title === 'Evidence' ? 'evidence' : 'challenge'}</button></div>{!rows.length && <div className="discovery-empty">Nothing recorded yet. Add your first entry; no sample findings are prefilled.</div>}<ScrollCollection label={title}>{rows.map((r, i) => <article className="tool-record" key={r.id}><div className="tool-heading"><ExpandableText title={title + " entry"}><strong>{String(i + 1).padStart(2, '0')} · {r.name || r.claim || 'New entry'}</strong></ExpandableText><button type="button" className="quiet" onClick={() => remove(r.id)}>Remove<span className="sr-only"> entry {i + 1}</span></button></div>{children(r, i)}</article>)}</ScrollCollection></section>;
 }
 export function BriefTool({ d, patch }) {
   const labels = { offering: 'What we actually deliver', buyer: 'Buyer / customer examples', goal: 'Commercial outcome', geography: 'Delivery geography', dealSize: 'Worthwhile deal size', exclusions: 'Hard exclusions', constraints: 'Delivery constraints', sources: 'Source references / customer cases', lead: 'Brief agreed with', reviewDate: 'Review date', caveats: 'Unresolved caveats' };
-  return <><Info heading="Brief canvas" title="Build a useful brief"><p>Use concrete capabilities and constraints. Distinguish a firm limit from a preference. “None known” is acceptable when genuinely checked.</p></Info><div className="tool-grid">{Object.entries(labels).map(([key, label]) => <Field key={key} label={label} value={d.brief[key]} multiline={!['lead', 'reviewDate', 'geography', 'dealSize'].includes(key)} type={key === 'reviewDate' ? 'date' : 'text'} onChange={value => patch({ brief: { ...d.brief, [key]: value } })} />)}</div></>;
+  return <><Info heading="Brief canvas" title="Build a useful brief"><p>Use concrete capabilities and constraints. Distinguish a firm limit from a preference. “None known” is acceptable when genuinely checked.</p></Info><div className="tool-grid">{Object.entries(labels).map(([key, label]) => <Field key={key} label={label} value={d.brief[key]} help={BRIEF_HELP[key]} multiline={!['lead', 'reviewDate', 'geography', 'dealSize'].includes(key)} type={key === 'reviewDate' ? 'date' : 'text'} onChange={value => patch({ brief: { ...d.brief, [key]: value } })} />)}</div></>;
 }
 export function IdeasTool({ d, rows }) {
-  const [query, setQuery] = useState('');
-  return <><Info heading="Opportunity board" title="Generate hypotheses, not conclusions"><p>Try “[buyer task] manual process industries” or “[offering] customer case study”. Open original sources and record why the idea fits. Research is manual; search links open in a new tab.</p></Info><div className="search-workbench"><Field label="Research search phrase" value={query} onChange={setQuery} /><a className="button" href={'https://www.google.com/search?q=' + encodeURIComponent(query || d.brief.offering + ' customer case study')} target="_blank" rel="noreferrer">Search web ↗</a></div><Collection title="Ideas" rows={d.ideas} add={() => rows.add('ideas', { name: '', angle: '', reason: '', source: '' })} remove={id => rows.remove('ideas', id)}>{r => <div className="tool-grid"><Field label="Candidate market" value={r.name} onChange={v => rows.edit('ideas', r.id, 'name', v)} /><Field label="Angle" options={['Industry', 'Function', 'Problem / use case', 'Look-alike']} value={r.angle} onChange={v => rows.edit('ideas', r.id, 'angle', v)} /><Field label="Why relevant" multiline value={r.reason} onChange={v => rows.edit('ideas', r.id, 'reason', v)} /><Field label="Source URL" type="url" value={r.source} onChange={v => rows.edit('ideas', r.id, 'source', v)} /></div>}</Collection></>;
+  return <><Info heading="Opportunity board" title="Generate hypotheses, not conclusions"><p>Try “[buyer task] manual process industries” or “[offering] customer case study”. Open original sources and record why the idea fits. Research is manual; record the original source URL on each idea.</p></Info><Collection title="Ideas" rows={d.ideas} add={() => rows.add('ideas', { name: '', angle: '', reason: '', source: '' })} remove={id => rows.remove('ideas', id)}>{r => <div className="tool-grid"><Field label="Candidate market" value={r.name} onChange={v => rows.edit('ideas', r.id, 'name', v)} /><Field label="Angle" options={['Industry', 'Function', 'Problem / use case', 'Look-alike']} value={r.angle} onChange={v => rows.edit('ideas', r.id, 'angle', v)} /><Field label="Why relevant" multiline value={r.reason} onChange={v => rows.edit('ideas', r.id, 'reason', v)} /><Field label="Source URL" type="url" value={r.source} onChange={v => rows.edit('ideas', r.id, 'source', v)} /></div>}</Collection></>;
 }
 export function SegmentsTool({ d, rows }) {
   const labels = { name: 'Segment name', buyer: 'Buying role / team', problem: 'Shared problem / workflow', industry: 'Industry', geography: 'Geography', size: 'Company size range', includes: 'Inclusion rule', excludes: 'Exclusion rule', findMethod: 'Directory / filters / find method' };

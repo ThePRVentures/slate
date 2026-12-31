@@ -70,7 +70,7 @@ function App() {
    else if (/^\/projects\/\d+(\/edit)?$/.test(route)) {
     const [, id, edit] = route.match(/^\/projects\/(\d+)(\/edit)?$/);
     page = <ProjectPage key={route} id={id} edit={!!edit} notify={notify} />;
-  } else if (route === '/projects' || route === '/') page = <ProjectsPage />;
+  } else if (route === '/projects' || route === '/') page = <ProjectsPage notify={notify} />;
   else page = <><h1>Page not found</h1><Link to="#/projects">Back to projects</Link></>;
   const sidebarToggle = <button className={'sidebar-toggle ' + (sidebarCollapsed ? 'sidebar-reopen' : 'quiet')} type="button" aria-controls="workspace-sidebar" aria-expanded={!sidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path d={sidebarCollapsed ? 'm13 9 3 3-3 3' : 'm16 9-3 3 3 3'} /></svg></button>;
   const openedProject = !session.user.mustChangePassword && route.match(/^\/projects\/(\d+)(?:\/|$)/)?.[1];

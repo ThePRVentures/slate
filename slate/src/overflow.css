@@ -1,4 +1,25 @@
 .expandable-text{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.project-table .project-action-column{width:48px}
+.project-menu-trigger{width:30px;height:30px;padding:4px}
+.project-row-menu{position:fixed;z-index:1200;width:190px;padding:5px;background:#fff;border:1px solid #bbb;border-radius:6px;box-shadow:0 6px 22px #0002}
+.project-row-menu>button{display:flex;justify-content:flex-start;width:100%;border:0;box-shadow:none;text-align:left;padding:8px 10px;font-size:12px}
+.project-row-menu .delete-action{color:#a0322c;border-top:1px solid #ddd;border-radius:0;margin-top:3px}
+.project-action-form{white-space:normal}
+.project-action-form p{overflow-wrap:anywhere}
+.lifecycle-progress{min-width:0;padding:3px 0;display:flex;align-items:center;gap:8px}
+.lifecycle-track{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:0;flex:1;min-width:0}
+.lifecycle-track>span{height:10px;border-radius:3px;background:#ddd;border:1px solid #ccc}
+.lifecycle-track>.done{background:#555;border-color:#555}
+.lifecycle-progress small{font-size:11px;color:#555;white-space:nowrap;flex-shrink:0}
+.edit-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field-label-row{position:relative;display:flex;align-items:center;gap:5px;min-width:0;min-height:24px;margin-bottom:3px}
+.field-label-row>span,.field-label-row>label{font-size:11px;color:#626262;font-weight:500}
+.field-label-row .field-help{flex:0 0 24px;height:24px}
+.field-help .info-trigger{width:24px;height:24px;min-height:24px}
+.field-help .info-icon{width:14px;height:14px;font-size:10px}
+.field-help .help-tooltip{width:min(360px,100%);white-space:normal;text-align:left}
+.help-tooltip.field-tooltip{position:fixed;z-index:1100;white-space:normal;text-align:left;color:#333;overscroll-behavior:contain;font-weight:400}
+.search-workbench .edit-field{flex:1}
 .text-preview{max-height:5.4em;overflow:hidden;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .text-preview>div{min-width:0}
 .content-more{font-size:11px!important;padding:3px 5px!important;color:#175c9e!important;min-height:26px;text-align:left;justify-content:flex-start;margin-top:3px}

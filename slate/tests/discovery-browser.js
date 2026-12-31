@@ -67,7 +67,7 @@ export async function discoveryBrowser(page, context, projectURL) {
       });
       return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
     };
-    return ['.read-field>span', '.unfilled', '.stage-branch summary small', '.substep-list [aria-current=step]', '.discovery-titlebar>button'].map(selector => {
+    return ['.read-field .field-label-row>span', '.unfilled', '.stage-branch summary small', '.substep-list [aria-current=step]', '.discovery-titlebar>button'].map(selector => {
       const el = document.querySelector(selector);
       let parent = el, background;
       while (parent) {
@@ -84,6 +84,14 @@ export async function discoveryBrowser(page, context, projectURL) {
   const toolIcon = await page.getByLabel('Information: Build a useful brief').boundingBox();
   assert.ok(toolIcon.x >= toolHeading.x + toolHeading.width && Math.abs(toolIcon.y + toolIcon.height / 2 - toolHeading.y - toolHeading.height / 2) < 3);
   const helpButton = page.getByLabel('Information: Build a useful brief');
+  assert.equal(await page.locator('.tool-grid .field-help').count(), 11);
+  for (const button of await page.locator('.tool-grid .field-help button').all()) {
+    await button.hover();
+    await page.getByRole('tooltip').waitFor();
+    assert.ok((await page.getByRole('tooltip').textContent()).includes('Example:'));
+    await page.getByRole('heading', { name: 'Market Discovery', exact: true }).hover();
+    await page.getByRole('tooltip').waitFor({ state: 'hidden' });
+  }
   const beforeHelp = await page.locator('.step-tool').boundingBox();
   await helpButton.hover();
   await page.getByRole('tooltip').waitFor();
@@ -114,6 +122,9 @@ export async function discoveryBrowser(page, context, projectURL) {
   };
   const fill = async (scope, label, value) => scope.getByLabel(label, { exact: true }).fill(value);
   const complete = async n => {
+    const fieldLabels = await page.locator('.step-tool .edit-field .field-label-row').all();
+    for (const row of fieldLabels) assert.equal(await row.locator('.field-help button').count(), 1, `Step ${n}: each input has help`);
+    for (const group of await page.locator('.step-tool .link-picker').all()) assert.equal(await group.locator('legend .field-help button').count(), 1, `Step ${n}: linked selections have help`);
     const response = page.waitForResponse(r => r.url().endsWith('/discovery') && r.request().method() === 'PUT');
     await page.getByRole('button', { name: `Complete step ${n}`, exact: true }).click();
     const r = await response; assert.equal(r.status(), 200, await r.text());
@@ -215,6 +226,17 @@ export async function discoveryBrowser(page, context, projectURL) {
     await row.getByLabel('Angle', { exact: true }).selectOption(idea.angle);
     await fill(row, 'Why relevant', idea.reason); await fill(row, 'Source URL', idea.source);
   }
+  assert.equal(await page.getByLabel('Research search phrase', { exact: true }).count(), 0);
+  assert.equal(await page.getByRole('link', { name: 'Search web', exact: false }).count(), 0);
+  const ideaTip = page.locator('.tool-record').last().getByRole('button', { name: 'Information: Source URL', exact: true });
+  await ideaTip.hover();
+  await page.getByRole('tooltip').waitFor();
+  assert.match(await page.getByRole('tooltip').textContent(), /HTTP/);
+  assert.equal(await page.getByRole('tooltip').evaluate(el => el.parentElement === document.body), true, 'Field help escapes scroll-panel clipping');
+  const tooltipBox = await page.getByRole('tooltip').boundingBox();
+  assert.ok(tooltipBox.x >= 0 && tooltipBox.y >= 0 && tooltipBox.y + tooltipBox.height <= 1000);
+  await page.getByRole('heading', { name: 'Market Discovery', exact: true }).hover();
+  await page.getByRole('tooltip').waitFor({ state: 'hidden' });
   await complete(2); await go(3);
   await page.getByRole('button', { name: '+ Add segment', exact: true }).click();
   const segmentLabels = { name: 'Segment name', buyer: 'Buying role / team', problem: 'Shared problem / workflow', industry: 'Industry', geography: 'Geography', size: 'Company size range', includes: 'Inclusion rule', excludes: 'Exclusion rule', findMethod: 'Directory / filters / find method' };

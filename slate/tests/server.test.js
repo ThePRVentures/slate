@@ -209,6 +209,7 @@ test('shared discovery saves, completes seven steps, blocks weak commitment, det
       assert.equal(saved.data.data.completed.length, step);
     }
     assert.equal((await admin.call(path)).data.data.completed.length, 7);
+    assert.equal((await admin.call('/api/projects')).data.projects.find(p => p.id === id).discoveryCompleted, 7);
     assert.equal((await member.call(path, 'PUT', { version: version - 1, data: d })).status, 409);
     d.challenges.push({ id: 'blocker', segmentId: 'seg1', claim: 'Count scope', problem: 'Does not match population', severity: 'High', required: 'Direct count', owner: 'Analyst', state: 'Open', resolution: '', evidenceIds: [] });
     const changed = await admin.call(path, 'PUT', { version, data: d });

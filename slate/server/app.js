@@ -262,7 +262,9 @@ export async function createSlate(options = {}) {
       if (route === '/api/projects' && method === 'GET') {
         const q = (url.searchParams.get('q') || '').slice(0, 120), status = url.searchParams.get('status') || '';
         if (status && !STATUSES.includes(status)) fail(400, 'Invalid status filter.');
-        const projects = db.prepare(`SELECT p.*,u.name AS creator FROM projects p JOIN users u ON p.created_by=u.id
+        const projects = db.prepare(`SELECT p.*,u.name AS creator,
+          COALESCE(json_array_length(json_extract(d.data,'$.completed')),0) AS discoveryCompleted
+          FROM projects p JOIN users u ON p.created_by=u.id LEFT JOIN discovery d ON d.project_id=p.id
           WHERE (p.name LIKE ? OR p.description LIKE ?) AND (?='' OR p.status=?) ORDER BY p.updated_at DESC,p.id DESC`)
           .all('%' + q + '%', '%' + q + '%', status, status);
         const total = db.prepare('SELECT COUNT(*) AS n FROM projects').get().n;

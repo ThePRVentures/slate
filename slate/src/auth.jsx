@@ -15,7 +15,7 @@ export function AuthPage({ register, session, onSession, refresh }) {
     finally { setBusy(false); }
   }
   if (register && !session.registrationEnabled) return <section className="auth-card"><Heading title="Account creation is closed" subtitle="Ask your workspace administrator to create an account." /><Link className="button" to="#/login">Back to login</Link></section>;
-  return <section className="auth-card"><Heading title={register ? 'Join your workspace' : 'Welcome back.'} subtitle={register ? 'Create an account to work on projects with your team.' : undefined} /><ErrorNotice message={error} />
+  return <section className="auth-card" aria-label={register ? 'Create account' : 'Sign in'}>{register && <Heading title="Join your workspace" subtitle="Create an account to work on projects with your team." />}<ErrorNotice message={error} />
     <form className="stack" onSubmit={submit}>
       {register && <label>Your name<input name="name" required maxLength={100} autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>}
       <label>Work email<input name="email" type="email" required maxLength={254} autoComplete="username" placeholder="you@company.com" value={email} onChange={e => setEmail(e.target.value)} /></label>

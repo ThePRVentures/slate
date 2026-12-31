@@ -18,14 +18,14 @@ try {
   const page = await context.newPage(); const exceptions = [];
   page.on('pageerror', e => exceptions.push(e.message));
   await page.goto(base);
-  await page.getByRole('heading', { name: 'Welcome back.' }).waitFor();
-  assert.equal(await page.locator('.auth-card h1').evaluate(el => getComputedStyle(el).fontSize), '23px');
+  await page.getByRole('region', { name: 'Sign in', exact: true }).waitFor();
+  assert.equal(await page.locator('.auth-card .page-heading').count(), 0);
   const card = await page.locator('.auth-card').boundingBox();
   assert.ok(Math.abs(card.x + card.width / 2 - 720) < 2);
   assert.ok(card.width <= 340);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  assert.equal(await page.locator('.auth-card h1').evaluate(el => getComputedStyle(el).fontSize), '22px');
+  assert.equal(await page.locator('.auth-card h1').count(), 0);
   mkdirSync(resolve('tests/artifacts'), { recursive: true });
   await page.screenshot({ path: 'tests/artifacts/mobile-login.png', fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -96,7 +96,7 @@ try {
   await page.getByRole('button', { name: 'Disable public registration' }).click();
   await page.getByRole('button', { name: 'Enable public registration' }).waitFor();
   await member.getByRole('button', { name: 'Log out' }).click();
-  await member.getByRole('heading', { name: 'Welcome back.' }).waitFor();
+  await member.getByRole('region', { name: 'Sign in', exact: true }).waitFor();
   assert.equal(await member.locator('#create-account-link').count(), 0);
   await member.locator('input[name=email]').fill('invite@example.test');
   await member.locator('input[name=password]').fill('Temporary passphrase!');
@@ -111,7 +111,7 @@ try {
   await invitedRow.getByRole('button', { name: 'Disable account' }).click();
   await page.locator('.account-item', { hasText: 'invite@example.test' }).getByRole('button', { name: 'Enable account' }).waitFor();
   await member.reload();
-  await member.getByRole('heading', { name: 'Welcome back.' }).waitFor();
+  await member.getByRole('region', { name: 'Sign in', exact: true }).waitFor();
   await page.locator('.account-item', { hasText: 'invite@example.test' }).getByRole('button', { name: 'Enable account' }).click();
   await page.locator('.account-item', { hasText: 'invite@example.test' }).getByRole('button', { name: 'Disable account' }).waitFor();
   await page.locator('.account-item', { hasText: 'invite@example.test' }).locator('summary').click();
@@ -149,7 +149,7 @@ try {
   await page.getByRole('button', { name: 'Delete project', exact: true }).click();
   await page.getByRole('heading', { name: 'Start with a project' }).waitFor();
   await page.getByRole('button', { name: 'Log out' }).click();
-  await page.getByRole('heading', { name: 'Welcome back.' }).waitFor();
+  await page.getByRole('region', { name: 'Sign in', exact: true }).waitFor();
   await page.screenshot({ path: 'tests/artifacts/login.png', fullPage: true });
   assert.deepEqual(exceptions, []);
   console.log('PASS live React UI: login, register, admin account creation, registration toggle, temporary password flow, shared project creation/edit/archive/restore/delete, refresh persistence, mobile layout and no runtime exceptions.');

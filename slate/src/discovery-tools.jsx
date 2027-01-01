@@ -4,14 +4,15 @@ import { createPortal } from 'react-dom';
 import { CRITERIA, LENSES, ranking, safeURL } from '../shared/discovery';
 import { BRIEF_HELP } from './brief-help';
 import { fieldHelp } from './discovery-field-help';
+import { BriefAssist } from './brief-assist';
 
 export const ToolReadOnly = createContext(false);
 
-export function Field({ label, value = '', onChange, options, type = 'text', hint, multiline = false, help }) {
+export function Field({ label, value = '', onChange, options, type = 'text', hint, multiline = false, help, assist }) {
   const readOnly = useContext(ToolReadOnly);
   const fieldId = useId();
   help = help || fieldHelp(label);
-  const labelRow = <div className="field-label-row">{readOnly ? <span>{label}</span> : <label htmlFor={fieldId}>{label}</label>}{help && <HelpTip title={label}>{help.map(text => <p key={text}>{text}</p>)}</HelpTip>}</div>;
+  const labelRow = <div className="field-label-row">{readOnly ? <span>{label}</span> : <label htmlFor={fieldId}>{label}</label>}{help && <HelpTip title={label}>{help.map(text => <p key={text}>{text}</p>)}</HelpTip>}{assist && <button type="button" className="quiet field-assist" aria-label={'Assist: ' + label} onClick={assist}>Assist</button>}</div>;
   if (readOnly) {
     const choice = options?.find(x => String(x.value ?? x) === String(value));
     const display = choice ? choice.label ?? choice : value;
@@ -69,9 +70,11 @@ function Picks({ label, items, value, onChange }) {
 function Collection({ title, rows, add, remove, children }) {
   return <section className="tool-collection"><div className="tool-heading"><h3>{title} <span className="count">{rows.length}</span></h3><button type="button" onClick={add}>+ Add {title === 'Ideas' ? 'idea' : title === 'Segments' ? 'segment' : title === 'Evidence' ? 'evidence' : 'challenge'}</button></div>{!rows.length && <div className="discovery-empty">Nothing recorded yet. Add your first entry; no sample findings are prefilled.</div>}<ScrollCollection label={title}>{rows.map((r, i) => <article className="tool-record" key={r.id}><div className="tool-heading"><ExpandableText title={title + " entry"}><strong>{String(i + 1).padStart(2, '0')} · {r.name || r.claim || 'New entry'}</strong></ExpandableText><button type="button" className="quiet" onClick={() => remove(r.id)}>Remove<span className="sr-only"> entry {i + 1}</span></button></div>{children(r, i)}</article>)}</ScrollCollection></section>;
 }
-export function BriefTool({ d, patch }) {
+export function BriefTool({ d, patch, projectId, discoveryVersion }) {
+  const [assisting, setAssisting] = useState(null);
+  const assistantGuard = useRef(null);
   const labels = { offering: 'What we actually deliver', buyer: 'Buyer / customer examples', goal: 'Commercial outcome', geography: 'Delivery geography', dealSize: 'Worthwhile deal size', exclusions: 'Hard exclusions', constraints: 'Delivery constraints', sources: 'Source references / customer cases', lead: 'Brief agreed with', reviewDate: 'Review date', caveats: 'Unresolved caveats' };
-  return <><Info heading="Brief canvas" title="Build a useful brief"><p>Use concrete capabilities and constraints. Distinguish a firm limit from a preference. “None known” is acceptable when genuinely checked.</p></Info><div className="tool-grid">{Object.entries(labels).map(([key, label]) => <Field key={key} label={label} value={d.brief[key]} help={BRIEF_HELP[key]} multiline={!['lead', 'reviewDate', 'geography', 'dealSize'].includes(key)} type={key === 'reviewDate' ? 'date' : 'text'} onChange={value => patch({ brief: { ...d.brief, [key]: value } })} />)}</div></>;
+  return <><Info heading="Brief canvas" title="Build a useful brief"><p>Use concrete capabilities and constraints. Distinguish a firm limit from a preference. “None known” is acceptable when genuinely checked.</p></Info><div className="tool-grid">{Object.entries(labels).map(([key, label]) => <Field key={key} label={label} value={d.brief[key]} help={BRIEF_HELP[key]} assist={async () => { if (key === assisting) return; if (assistantGuard.current && !await assistantGuard.current()) return; setAssisting(key); }} multiline={!['lead', 'reviewDate', 'geography', 'dealSize'].includes(key)} type={key === 'reviewDate' ? 'date' : 'text'} onChange={value => patch({ brief: { ...d.brief, [key]: value } })} />)}</div>{assisting && <BriefAssist key={assisting} guardRef={assistantGuard} projectId={projectId} discoveryVersion={discoveryVersion} field={assisting} brief={d.brief} onClose={() => setAssisting(null)} onApply={(key, value) => patch({ brief: { ...d.brief, [key]: value } })} />}</>;
 }
 export function IdeasTool({ d, rows }) {
   return <><Info heading="Opportunity board" title="Generate hypotheses, not conclusions"><p>Try “[buyer task] manual process industries” or “[offering] customer case study”. Open original sources and record why the idea fits. Research is manual; record the original source URL on each idea.</p></Info><Collection title="Ideas" rows={d.ideas} add={() => rows.add('ideas', { name: '', angle: '', reason: '', source: '' })} remove={id => rows.remove('ideas', id)}>{r => <div className="tool-grid"><Field label="Candidate market" value={r.name} onChange={v => rows.edit('ideas', r.id, 'name', v)} /><Field label="Angle" options={['Industry', 'Function', 'Problem / use case', 'Look-alike']} value={r.angle} onChange={v => rows.edit('ideas', r.id, 'angle', v)} /><Field label="Why relevant" multiline value={r.reason} onChange={v => rows.edit('ideas', r.id, 'reason', v)} /><Field label="Source URL" type="url" value={r.source} onChange={v => rows.edit('ideas', r.id, 'source', v)} /></div>}</Collection></>;

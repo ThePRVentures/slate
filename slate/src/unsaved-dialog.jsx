@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { registerNavigationGuard } from './navigation';
+import { registerNavigationGuard, allowNavigation } from './navigation';
 
 export function useSavePrompt({ dirty, busy, save, discard }) {
   const [pending, setPending] = useState(false);
@@ -18,9 +18,8 @@ export function useSavePrompt({ dirty, busy, save, discard }) {
     const click = async e => {
       const link = e.target.closest?.('a');
       if (!link || link.hasAttribute('download') || link.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 || link.href === location.href) return;
-      if (!latest.current.dirty && !latest.current.busy) return;
       e.preventDefault(); e.stopPropagation();
-      if (await request()) window.location.assign(link.href);
+      if (await allowNavigation()) window.location.assign(link.href);
     };
     document.addEventListener('click', click, true);
     return () => {

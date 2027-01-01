@@ -59,6 +59,51 @@ async function login(c, email = ADMIN, password = PASS) {
   await c.call('/api/session'); return c.call('/api/auth/login', 'POST', { email, password });
 }
 
+test('removed browser API is unavailable', async () => {
+  const { app, client } = await start();
+  try {
+    const c = client(); await login(c);
+    assert.equal((await c.call('/api/browser', 'POST', {})).status, 404);
+    assert.equal((await c.call('/api/browser/old-session/stream')).status, 404);
+  } finally { await app.close(); }
+});
+
+test('agent endpoints isolate interviews, enforce CSRF and password gates, and do not save canvas on apply', async () => {
+  let calls = 0;
+  const { app, client } = await start({ llmService: {
+    processText: async () => { calls++; return { provider: 'mock', output: JSON.stringify({ question: '', draft: 'Reviewed capability', memory: 'User-provided notes', missing: [] }) }; },
+    health: () => [], close() {},
+  } });
+  try {
+    const admin = client(), member = client(), guest = client(); await login(admin); await guest.call('/api/session');
+    const p = (await admin.call('/api/projects', 'POST', { name: 'Agent project' })).data.project;
+    const root = `/api/projects/${p.id}/agents`;
+    const body = { purpose: 'brief-field', field: 'offering', context: { buyer: 'Finance teams' } };
+    assert.equal((await guest.call(root, 'POST', body)).status, 401);
+    assert.equal((await admin.call(root, 'POST', body, { 'X-CSRF-Token': '' })).status, 403);
+    assert.equal((await admin.call('/api/projects/999/agents', 'POST', body)).status, 404);
+    const s = (await admin.call(root, 'POST', body)).data.interview;
+    assert.equal(calls, 0);
+    await admin.call('/api/admin/accounts', 'POST', { name: 'Agent member', email: 'agent@example.test', password: PASS });
+    await login(member, 'agent@example.test', PASS);
+    assert.equal((await member.call(root + '?purpose=brief-field&field=offering')).status, 428);
+    await member.call('/api/auth/password', 'POST', { currentPassword: PASS, newPassword: 'Member password updated!', confirm: 'Member password updated!' });
+    assert.equal((await member.call(root + '/' + s.id)).status, 404);
+    assert.equal((await member.call(root + '/' + s.id, 'DELETE', { version: 1 })).status, 404);
+    assert.equal((await member.call(root + '?purpose=brief-field&field=offering')).data.interview, null);
+    const turn = await admin.call(root + '/' + s.id + '/turn', 'POST', { version: 1, requestId: 'api-turn-request-123', action: 'answer', input: 'Only current capability' });
+    assert.equal(turn.status, 200, turn.data.error);
+    const next = turn.data.interview;
+    const applied = await admin.call(root + '/' + s.id + '/apply', 'POST', { version: next.version, turnId: next.turns[0].id, value: next.suggestion });
+    assert.equal(applied.status, 200);
+    assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM discovery').get().n, 0);
+    const reset = await admin.call(root + '/' + s.id + '/context', 'PATCH', { version: next.version, context: {} });
+    assert.equal(reset.data.interview.memory, '');
+    assert.equal((await admin.call(root + '/' + s.id, 'DELETE', { version: reset.data.interview.version })).status, 200);
+    assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM agent_turns').get().n, 0);
+  } finally { await app.close(); }
+});
+
 test('admin provider tests enforce authorization, CSRF and fixed input', async () => {
   const calls = [];
   const { app, client } = await start({ llmService: {

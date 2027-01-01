@@ -1,5 +1,7 @@
 # Reusable LLM text processing
 
+For the persistent Step 1 field-interview UI and reusable agent runtime, see `E:\businesscopilit\slate\AGENTS.md`. That feature explicitly stores private interview messages and memory; the stateless text endpoint described here continues not to retain input/output content.
+
 Slate uses native Node.js `fetch` and the supplied provider protocols. No Python process or additional packages are required. The old `E:\businesscopilit\llmprovider.py` router and the three unused Python provider files have been removed. Their replacements are `E:\businesscopilit\slate\server\llm.js` and `E:\businesscopilit\slate\server\llm-providers.js`. Provider credentials are configured only through server-side environment variables.
 
 ## Configure

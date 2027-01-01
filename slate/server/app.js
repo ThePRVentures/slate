@@ -6,6 +6,7 @@ import { openDatabase, publicUser, audit } from './database.js';
 import { token, digest, equal, cookies, identity, passwordError, hashPassword, verifyPassword } from './security.js';
 import { emptyDiscovery, validateDiscovery, issues } from '../shared/discovery.js';
 import { createLLMService, validateLLMInput } from './llm.js';
+import { createAgentService } from './agent.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const COOKIE = 'slate_session';
@@ -47,6 +48,7 @@ export async function createSlate(options = {}) {
   const llmActive = new Set();
   const db = await openDatabase(options.database || join(ROOT, 'data', 'slate.sqlite3'),
     options.adminEmail ?? process.env.SLATE_ADMIN_EMAIL, options.adminPassword ?? process.env.SLATE_ADMIN_PASSWORD);
+  const agents = createAgentService({ db, llm });
   const secure = options.secure ?? process.env.SLATE_COOKIE_SECURE === '1';
   const origin = options.origin ?? process.env.SLATE_ORIGIN;
   const now = options.now || (() => Math.floor(Date.now() / 1000));
@@ -118,6 +120,34 @@ export async function createSlate(options = {}) {
     if (ctx.user?.must_change && !['/api/session', '/api/auth/password', '/api/auth/logout'].includes(route)) {
       fail(428, 'Set your own password before continuing.');
     }
+    const agentRoute = route.match(/^\/api\/projects\/(\d+)\/agents(?:\/([\w-]+)(?:\/(turn|context|apply))?)?$/);
+    if (agentRoute) {
+      requireUser(ctx);
+      const projectId = Number(agentRoute[1]), id = agentRoute[2], action = agentRoute[3];
+      getProject(projectId);
+      const authorize = () => {
+        const user = currentUser(ctx);
+        if (user.must_change) fail(428, 'Set your own password before continuing.');
+        getProject(projectId);
+      };
+      if (!id && method === 'GET') return send(200, { interview: agents.find(projectId, ctx.user.id, url.searchParams.get('purpose'), url.searchParams.get('field')) });
+      if (!id && method === 'POST') return send(200, { interview: agents.start(projectId, ctx.user.id, data) });
+      if (id && !action && method === 'GET') return send(200, { interview: agents.get(id, projectId, ctx.user.id) });
+      if (id && !action && method === 'DELETE') { agents.remove(id, projectId, ctx.user.id, data.version); return send(200, { ok: true }); }
+      if (id && action === 'context' && method === 'PATCH') return send(200, { interview: agents.context(id, projectId, ctx.user.id, data) });
+      if (id && action === 'apply' && method === 'POST') return send(200, agents.apply(id, projectId, ctx.user.id, data));
+      if (id && action === 'turn' && method === 'POST') {
+        agents.get(id, projectId, ctx.user.id); // Ownership before any provider call.
+        rateLimit(req, 'llm', ctx.user.email);
+        if (llmActive.has(ctx.user.id)) fail(429, 'An LLM request is already running for your account.');
+        const controller = new AbortController();
+        const disconnected = () => { if (!res.writableEnded) controller.abort(); };
+        llmActive.add(ctx.user.id); res.once('close', disconnected);
+        try { return send(200, { interview: await agents.turn(id, projectId, ctx.user.id, data, { signal: controller.signal, authorize }) }); }
+        finally { llmActive.delete(ctx.user.id); res.removeListener('close', disconnected); }
+      }
+      fail(405, 'Method not allowed.');
+    }
     if (route === '/api/llm/health' && method === 'GET') {
       requireAdmin(ctx); return send(200, { providers: llm.health() });
     }
@@ -174,7 +204,7 @@ export async function createSlate(options = {}) {
       const latest = user && db.prepare('SELECT * FROM users WHERE id=?').get(user.id);
       if (!valid || !latest?.active || latest.password_hash !== user.password_hash) fail(401, 'Email or password is incorrect, or this account is unavailable.');
       ctx = sessionFor(req, res, latest.id);
-      audit(db, latest.id, 'Signed in', 'Authenticated session created.');
+      ctx = sessionFor(req, res, latest.id);
       return send(200, { user: publicUser(latest), csrf: ctx.session.csrf, registrationEnabled: setting() });
     }
     if (method === 'POST' && route === '/api/auth/register') {

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from './api';
 import { Link, Loading, LoadError, ErrorNotice, useResource } from './components';
 import { SavePrompt, CompletionBlocked, useSavePrompt } from './unsaved-dialog';
+import { allowNavigation } from './navigation';
 import { STEPS, CRITERIA, issues, ranking } from '../shared/discovery';
 import { Info, BriefTool, IdeasTool, SegmentsTool, EvidenceTool, ScoreTool, ReviewTool, DecisionTool, RankTable, ToolReadOnly } from './discovery-tools';
 
@@ -54,7 +55,7 @@ function Workspace({ initial, initialStep, notify }) {
   async function go(nextStep, summary = false) {
     if (!summary && view === 'work' && nextStep === step) return;
     if (summary && view === 'summary') return;
-    if (!await prompt.request()) return;
+    if (!await allowNavigation()) return;
     if (nextStep) setStep(nextStep);
     setView(summary ? 'summary' : 'work'); setEditing(false);
   }
@@ -133,7 +134,7 @@ function Workspace({ initial, initialStep, notify }) {
       <div className="discovery-main">{view === 'summary' ? <section className="stage-summary"><Hierarchy d={d} project={project} go={s => go(s)} /><section className="output-document"><div className="tool-heading"><h2>Complete stage summary & target brief</h2><span className="badge">{!dirty && d.completed.includes(7) ? 'Completed' : 'Draft'}</span></div><p className="hint">Generated from your entries, including unsaved drafts. No claims are independently verified.</p><ExpandableText title="Complete stage summary & target brief"><pre>{targetBrief(d, project, dirty)}</pre></ExpandableText></section></section> : <>
 
         <div className="step-controls"><InputContext key={step} step={step} d={d} /></div>
-        <div className="step-work-area"><div className={'step-tool' + (editing ? '' : ' read-only-tool')}><ToolReadOnly.Provider value={!editing}><fieldset className="tool-fields" disabled={busy}><Tool d={d} patch={patch} rows={rows} upsert={upsert} /></fieldset></ToolReadOnly.Provider></div></div>
+        <div className="step-work-area"><div className={'step-tool' + (editing ? '' : ' read-only-tool')}><ToolReadOnly.Provider value={!editing}><fieldset className="tool-fields" disabled={busy}><Tool d={d} patch={patch} rows={rows} upsert={upsert} projectId={project.id} discoveryVersion={record.version} /></fieldset></ToolReadOnly.Provider></div></div>
         <div className="step-actions"><button disabled={busy || step === 1} onClick={() => go(step - 1)}>Previous</button><button className="primary" disabled={busy} onClick={completeStep}>Complete step {step}</button><button disabled={busy || step === 7} onClick={() => go(step + 1)}>Next step</button></div>
       </>}</div>
     </div></div>;

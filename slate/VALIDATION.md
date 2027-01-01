@@ -1,5 +1,9 @@
 # Slate validation
 
+## Current test commands
+
+Browser UI tests, generated screenshots, the browser-test npm script and the Playwright dependency have been removed. Retained checks: `npm test`, `npm run build` and `node tests/dev-smoke.js`, run from `E:\businesscopilit\slate`. The results below are historical, not a description of the current test suite.
+
 Validated in the supplied Windows environment using Node.js 20.10.0 and installed Microsoft Edge.
 
 ## Results
@@ -7,7 +11,7 @@ Validated in the supplied Windows environment using Node.js 20.10.0 and installe
 - `npm test`: **12 tests passed**, 0 failed (backend integration, Market Discovery and environment-file startup checks).
 - `npm run build`: React/Vite production build passed.
 - `node tests/dev-smoke.js`: same-origin development server serves the React entry, transformed JSX and session API successfully.
-- `npm run test:browser`: live React browser scenario passed, with no captured JavaScript runtime exceptions.
+- Former browser UI suite: live React scenario passed, with no captured JavaScript runtime exceptions (suite since removed).
 - `npm audit --audit-level=moderate`: **0 reported vulnerabilities** at validation time (including development dependencies).
 
 ## Backend coverage
@@ -36,7 +40,7 @@ Validated in the supplied Windows environment using Node.js 20.10.0 and installe
 - Project create, detail reload persistence, edit, archive, restore and name-confirmed delete.
 - Entered HTML remains text, not executable markup.
 - Project page fits a 390px mobile viewport without document-level horizontal overflow.
-- Ignored screenshots: `E:\businesscopilit\slate\tests\artifacts\login.png`, `projects.png`, `mobile-project.png`.
+- Screenshots from these historical checks have been removed.
 
 ## Limitations
 

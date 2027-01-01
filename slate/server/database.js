@@ -52,7 +52,40 @@ export async function openDatabase(path, adminEmail, adminPassword) {
         updated_by INTEGER REFERENCES users(id)
       );
       INSERT OR IGNORE INTO schema_version VALUES(2);
+      CREATE TABLE IF NOT EXISTS agent_sessions(
+        id TEXT PRIMARY KEY,
+        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        purpose TEXT NOT NULL, field TEXT NOT NULL, context TEXT NOT NULL,
+        memory TEXT NOT NULL DEFAULT '', suggestion TEXT NOT NULL DEFAULT '',
+        version INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(project_id,user_id,purpose,field)
+      );
+      CREATE TABLE IF NOT EXISTS agent_turns(
+        id INTEGER PRIMARY KEY, session_id TEXT NOT NULL REFERENCES agent_sessions(id) ON DELETE CASCADE,
+        request_id TEXT NOT NULL, action TEXT NOT NULL, input TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending', response TEXT, provider TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(session_id,request_id)
+      );
+      CREATE TABLE IF NOT EXISTS agent_applications(
+        id INTEGER PRIMARY KEY, session_id TEXT NOT NULL REFERENCES agent_sessions(id) ON DELETE CASCADE,
+        turn_id INTEGER NOT NULL REFERENCES agent_turns(id) ON DELETE CASCADE,
+        value TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      INSERT OR IGNORE INTO schema_version VALUES(3);
     `);
+    // Additive migration: existing conversations remain available.
+    if (!db.prepare('PRAGMA table_info(agent_turns)').all().some(c => c.name === 'observation')) {
+      db.exec('ALTER TABLE agent_turns ADD COLUMN observation TEXT');
+    }
+    db.exec('INSERT OR IGNORE INTO schema_version VALUES(4)');
+    if (!db.prepare('PRAGMA table_info(agent_turns)').all().some(c => c.name === 'activity')) {
+      db.exec("ALTER TABLE agent_turns ADD COLUMN activity TEXT NOT NULL DEFAULT '[]'");
+    }
+    db.exec('INSERT OR IGNORE INTO schema_version VALUES(5)');
     if (!db.prepare("SELECT id FROM users WHERE role='admin'").get()) {
       if (!adminEmail || !adminPassword) throw new Error('First run requires SLATE_ADMIN_EMAIL and SLATE_ADMIN_PASSWORD (12–128 characters). No default credentials are provided.');
       const { email } = identity('Workspace administrator', adminEmail);

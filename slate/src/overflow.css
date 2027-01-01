@@ -1,4 +1,60 @@
 .expandable-text{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.discovery-workspace>.discovery-titlebar{position:sticky;top:0;z-index:101;background:#fff;padding-top:8px}
+.shell .content:has(.discovery-workspace){padding-top:0}
+.agent-run-state{padding:8px 10px;border:1px solid #d5d5d5;background:#f5f5f5;border-radius:5px;font-size:12px;font-weight:600}
+.agent-run-state small{display:block;font-size:10px;color:#666;font-weight:400;margin-top:3px}
+.human-task{padding:12px;border:1px solid #bbb;border-left:3px solid #666;background:#fafafa;border-radius:6px}
+.human-task-heading{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:12px;flex-wrap:wrap}
+.human-task h3{font-size:14px;margin:0 0 8px}
+.human-task p{margin:8px 0}
+.task-badge{background:#e5e5e5;padding:3px 6px;border-radius:4px;font-size:10px}
+.task-evidence-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.human-task .interview-actions{margin:10px 0;align-items:center}
+.human-task code{display:block;flex-basis:100%;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.human-task .button{font-size:11px}
+.tool-observation{border-left:2px solid #aaa;padding:6px 10px;margin:8px 0;background:#fff}
+.tool-history{padding:6px 0}
+.tool-history summary{font-size:11px;color:#555}
+.interview-history .interview-turn{padding:12px 0}
+.interview-history .interview-turn>strong{color:#333}
+@media(max-width:700px){.task-evidence-fields{grid-template-columns:minmax(0,1fr)}.human-task{padding:10px}.human-task select{font-size:16px}}
+.field-assist{font-size:10px;padding:3px 6px;color:#175c9e;margin-left:auto;flex-shrink:0}
+.interview-dialog{width:min(720px,calc(100vw - 24px));max-height:88vh;border:1px solid #bbb;border-radius:8px;padding:0;color:#292929;box-shadow:0 12px 40px #0003}
+.interview-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.interview-dialog::backdrop{background:#0005}
+.interview-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #ddd;flex-shrink:0}
+.interview-dialog h2{font-size:17px;margin:3px 0;overflow-wrap:anywhere}
+.interview-dialog header>button{flex-shrink:0}
+.interview-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.interview-body p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.interview-context{border:1px solid #ddd;padding:10px;border-radius:5px}
+.context-choice{padding:6px 0;border-bottom:1px solid #eee}
+.context-choice>label,.interview-consent{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-size:11px}
+.context-choice input,.interview-consent input{width:15px;height:15px;flex-shrink:0;margin-top:3px}
+.interview-history{min-height:150px;max-height:48vh;flex-shrink:0;overflow:auto;overscroll-behavior:contain;border:0;padding:4px;background:#fff}
+.chat-user{margin-left:12%;padding:10px 12px;border-radius:10px;background:#f0f0f0}
+.chat-assistant{padding:8px 0;line-height:1.65}
+.chat-activity{margin:8px 0;color:#555;font-size:11px}
+.chat-activity ul{list-style:none;border-left:2px solid #ddd;margin:8px 0;padding-left:10px}
+.chat-activity li{padding:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-activity li span{font-weight:600}
+.chat-tool{padding:8px 10px;border-left:2px solid #aaa;margin:8px 0}
+.chat-composer{border:1px solid #aaa;border-radius:10px;padding:8px;background:#fff;flex-shrink:0}
+.chat-composer textarea{border:0;width:100%;box-sizing:border-box;min-height:60px;resize:vertical;font:inherit}
+.chat-composer .interview-actions{justify-content:flex-end;margin-top:6px}
+.chat-details{font-size:11px;color:#555;flex-shrink:0}
+.chat-details[open]>*{margin-top:10px}
+.chat-welcome{padding:28px 8px;color:#555}
+.interview-turn{padding:9px 0;border-bottom:1px solid #ddd;font-size:12px}
+.interview-turn strong,.interview-turn small{display:block;margin:4px 0}
+.interview-turn ul{padding-left:18px}
+.interview-actions{display:flex;gap:8px;flex-wrap:wrap}
+.interview-proposal{border:1px solid #bbb;padding:12px;border-radius:6px}
+.interview-proposal h3{font-size:13px}
+.interview-proposal>button{margin-top:10px}
+.interview-body textarea{max-height:220px;resize:vertical;overflow:auto}
+.interview-body .notice{margin:0;padding:10px}
+@media(max-width:700px){.interview-dialog{max-height:88dvh}.interview-dialog>header{padding:10px}.interview-body{padding:12px}.interview-body input:not([type=checkbox]),.interview-body textarea{font-size:16px}.interview-history{max-height:240px}}
 .admin-llm{margin-top:20px}
 .llm-actions{display:flex;gap:8px;flex-wrap:wrap}
 .llm-provider-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}

@@ -2,6 +2,8 @@
 
 A real, minimal **React + JavaScript** application with a Node.js server and SQLite database. The visual design uses quiet Notion-inspired typography, a light sidebar, simple document pages and restrained borders.
 
+**Agent guides:** `E:\businesscopilit\slate\AGENTS.md` explains the reusable memory-backed interviews. `E:\businesscopilit\slate\AGENT-WEB-TOOLS.md` describes researched alternatives for internet access after removal of the embedded browser.
+
 ## Scope
 
 - Log in, log out, persistent server-side sessions and optional public account creation.
@@ -11,7 +13,7 @@ A real, minimal **React + JavaScript** application with a Node.js server and SQL
 - Everyone has the **same project permissions**: create, list, search, view, edit, archive/restore and delete shared projects. Account administration is the only extra capability for the admin.
 - Admin-created/reset accounts must change the temporary password before using the workspace.
 - Projects and account/settings data survive browser refresh, logout and server restart.
-- **Market Discovery:** a seven-step guided workbench with shared drafts, source-linked research, scoring, review and a target brief. No AI-generated findings, automated research, contacts, outreach, billing or later lifecycle modules.
+- **Market Discovery:** a seven-step guided workbench with shared drafts, source-linked research, scoring, review and a target brief. Step 1 has optional AI-assisted field interviews. No embedded browser, live web-search integration, unattended research or later lifecycle modules.
 
 ## Start locally (Windows / PowerShell)
 
@@ -55,7 +57,6 @@ npm start
 | `SLATE_DATABASE` | Optional SQLite path; default `E:\businesscopilit\slate\data\slate.sqlite3` |
 | `SLATE_COOKIE_SECURE` | Set `1` when serving through HTTPS; keep `0` for loopback HTTP development |
 | `SLATE_ORIGIN` | Optional expected browser origin, e.g. `https://slate.example.com`, for mutating-request origin checks |
-| `SLATE_BROWSER` | Optional Chromium/Edge executable path for browser tests |
 
 Use the same hostname/port consistently. Localhost and 127.0.0.1 have separate cookie origins.
 
@@ -71,6 +72,9 @@ Use the same hostname/port consistently. Localhost and 127.0.0.1 have separate c
 
 ## Market Discovery workbench
 
+
+**Step 1 includes AI Assist:** each Brief canvas field opens a private, resumable chat. It automatically uses current brief answers, reads relevant saved project records and shows activity and concise decision summaries—no context selection or approval checkbox. Sending a message shares relevant data with configured external AI providers. External research remains human-operated. Review and Apply suggestions, then Save draft. See `E:\businesscopilit\slate\AGENTS.md` for privacy, memory retention, limits and the agent API. Other substeps remain manual.
+
 ### Long content
 
 Long descriptions and read-only field values use a short preview with **More**, opening a full-content dialog with its own scrollbar. Activity, project/account lists, discovery collections, ranking tables, linked-record pickers, input context and the hierarchy have bounded scroll areas with **View more / View less** when needed. Expanding a list preserves mounted inputs and drafts; no data is shortened in storage or exports. Textareas scroll internally and cannot be resized beyond the workspace height limit. Dialogs support Escape, a Close button and focus restoration. Activity shows the latest 40 entries supplied by the existing API; View more expands that loaded list, not older server history.
@@ -82,7 +86,7 @@ When a project is open, the main sidebar shows its name and all **15 expandable 
 The steps follow `E:\businesscopilit\workingmodel-manual-playbooks\condensed-workflows\01-market-discovery-manual-guide.md`:
 
 1. **Kickoff & briefing — Brief canvas:** offering, buyer, goal, geography, deal size, constraints, exclusions, source references and lead review.
-2. **Brainstorm — Opportunity board:** candidate cards with angles, relevance and source URLs; a search launcher opens external research in a new tab.
+2. **Brainstorm — Opportunity board:** candidate cards with angles, relevance and source URLs. Research and source entry are manual.
 3. **Cluster — Segment builder:** link originating ideas, define membership and exclusions, and record a practical find method.
 4. **Research — Evidence notebook:** size, demand, trends and alternatives; source quotes, dates, population scope, estimates/proxies, confidence and gaps.
 5. **Compare — Weighted scorecard:** seven consistent criteria, 1–5 ratings, reasons and supporting evidence. Weights must total 100. Missing evidence yields an incomplete ranking. A local sensitivity sandbox compares another weight mix without changing saved results.
@@ -93,7 +97,7 @@ Click **Market Discovery** in the project sidebar to open the whole-stage summar
 
 Drafts can be saved at any point. Completion is sequential and checked on the server; changing upstream inputs clears downstream completion until reviewed again. Concurrent edits return a conflict without discarding the local draft: export it before loading the latest version. There is no autosave, automatic merge, or full historical snapshot store; saved edits have audit events. Existing projects/accounts remain intact; the discovery table is added automatically on server startup. Legacy status/date columns remain for compatibility but are not project form parameters.
 
-Research is **manual and source-based**, not an external data integration. Source quality and commercial judgment require human verification; a passed completeness check does not prove a market claim. Slate does not fetch/paywall-bypass sources, email the handoff, or implement Company Discovery. Anonymous and temporary-password sessions cannot access the workbench; all active workspace members share project permissions.
+Research remains **source-based and human-reviewed**. The embedded research browser has been removed, and replacement web tools are not yet connected. Source quality and commercial judgment require human verification; a passed completeness check does not prove a market claim. Slate does not bypass paywalls, email the handoff, or implement Company Discovery. Anonymous and temporary-password sessions cannot access the workbench; all active workspace members share project permissions.
 
 **All active accounts share all projects.** There are no private projects or department roles in this scope. Only expose public registration if you want anyone who can reach the app to join that shared workspace.
 
@@ -107,12 +111,12 @@ slate/
     app.js              Same-origin JSON API and React asset serving
     database.js         SQLite schema/version and atomic administrator bootstrap
     security.js         scrypt password hashing, tokens, validation
-  tests/                Node HTTP integration tests and Playwright browser smoke test
+  tests/                Node unit/API tests, shared fixtures and HTTP development smoke check
   data/                 Local SQLite database (ignored)
   dist/                 Production React build (ignored)
 ```
 
-SQLite tables: `users`, `settings`, `sessions`, `attempts`, `projects`, `audit`, `schema_version`.
+SQLite tables: `users`, `settings`, `sessions`, `attempts`, `projects`, `discovery`, `audit`, `agent_sessions`, `agent_turns`, `agent_applications`, `schema_version`.
 
 The backend uses Node's HTTP and crypto APIs, plus `better-sqlite3`; no browser-local data store is the source of truth. React is built/served by Vite. The previous in-progress Python implementation was replaced, not retained as a second server.
 
@@ -135,11 +139,10 @@ The backend uses Node's HTTP and crypto APIs, plus `better-sqlite3`; no browser-
 Set-Location 'E:\businesscopilit\slate'
 npm test
 npm run build
-npm run test:browser
 node tests/dev-smoke.js
 ```
 
-Tests use isolated temporary databases, never the workspace database. The browser suite uses the installed Edge at its usual Windows path; `SLATE_BROWSER` can point to another supported Chromium executable. Playwright is test-only and does not require a browser download when Edge is installed.
+Tests use isolated temporary databases, never the workspace database. Unit/API tests and the development-server HTTP smoke check are retained. Browser UI tests and their Playwright dependency have been removed; UI interactions now require manual verification.
 
 ## Deployment boundaries
 

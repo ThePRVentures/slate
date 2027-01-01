@@ -10,6 +10,33 @@ import { emptyDiscovery, validateDiscovery, ranking, issues } from '../shared/di
 import { discoveryFixture } from './discovery-fixture.js';
 
 const ADMIN = 'admin@example.test', PASS = 'Admin passphrase 123!';
+test('LLM API authenticates, enforces CSRF/password gates and processes member input without retaining content', async () => {
+  const calls = [];
+  const { app, client } = await start({ llmService: {
+    processText: async (input, options) => { calls.push({ input, system: options.system }); return { output: 'Processed text', provider: 'mock' }; },
+    health: () => [{ provider: 'mock', available: true }], close() {},
+  } });
+  try {
+    const admin = client(), member = client(), guest = client();
+    await guest.call('/api/session');
+    assert.equal((await guest.call('/api/llm/process', 'POST', { input: 'Hello' })).status, 401);
+    await login(admin);
+    assert.equal((await admin.call('/api/llm/process', 'POST', { input: 'Hi' }, { 'X-CSRF-Token': '' })).status, 403);
+    assert.equal((await admin.call('/api/llm/process', 'POST', { input: '' })).status, 400);
+    assert.equal((await admin.call('/api/llm/process', 'POST', { input: 'Hi', url: 'https://example.com' })).status, 400);
+    assert.equal((await admin.call('/api/llm/health')).status, 200);
+    await admin.call('/api/admin/accounts', 'POST', { name: 'LLM member', email: 'llm@example.test', password: PASS });
+    await login(member, 'llm@example.test', PASS);
+    assert.equal((await member.call('/api/llm/process', 'POST', { input: 'Hi' })).status, 428);
+    await member.call('/api/auth/password', 'POST', { currentPassword: PASS, newPassword: 'New member password!', confirm: 'New member password!' });
+    assert.equal((await member.call('/api/llm/health')).status, 403);
+    const result = await member.call('/api/llm/process', 'POST', { input: 'Private input', system: 'Summarize' });
+    assert.equal(result.status, 200); assert.equal(result.data.output, 'Processed text');
+    assert.deepEqual(calls, [{ input: 'Private input', system: 'Summarize' }]);
+    const audit = JSON.stringify(app.db.prepare("SELECT * FROM audit WHERE event='LLM processed'").all());
+    assert.ok(audit.includes('mock')); assert.ok(!audit.includes('Private input'));
+  } finally { await app.close(); }
+});
 async function start(options = {}) {
   const app = await createSlate({ database: ':memory:', adminEmail: ADMIN, adminPassword: PASS, ...options });
   await new Promise(r => app.server.listen(0, '127.0.0.1', r));
@@ -31,6 +58,30 @@ async function start(options = {}) {
 async function login(c, email = ADMIN, password = PASS) {
   await c.call('/api/session'); return c.call('/api/auth/login', 'POST', { email, password });
 }
+
+test('admin provider tests enforce authorization, CSRF and fixed input', async () => {
+  const calls = [];
+  const { app, client } = await start({ llmService: {
+    processText: async (input, options) => { calls.push({ input, provider: options.provider }); if (options.provider === 'notrack') throw new Error('private upstream detail'); return { output: 'OK', provider: options.provider }; },
+    health: () => [{ provider: 'groq', available: true }, { provider: 'notrack', available: true, lastError: 'http_403' }], close() {},
+  } });
+  try {
+    const admin = client(), member = client(), guest = client(); await guest.call('/api/session');
+    assert.equal((await guest.call('/api/admin/llm/test', 'POST', { provider: 'groq' })).status, 401);
+    await login(admin);
+    assert.equal((await admin.call('/api/admin/llm/test', 'POST', { provider: 'groq' }, { 'X-CSRF-Token': '' })).status, 403);
+    assert.equal((await admin.call('/api/admin/llm/test', 'POST', { provider: 'unknown' })).status, 400);
+    assert.equal((await admin.call('/api/admin/llm/test', 'POST', { provider: 'groq', input: 'Override' })).status, 400);
+    await admin.call('/api/admin/settings', 'PATCH', { registrationEnabled: true }); await member.call('/api/session');
+    await member.call('/api/auth/register', 'POST', { name: 'Member', email: 'test-llm@example.test', password: PASS, confirm: PASS });
+    assert.equal((await member.call('/api/admin/llm/test', 'POST', { provider: 'groq' })).status, 403);
+    const good = await admin.call('/api/admin/llm/test', 'POST', { provider: 'groq' });
+    assert.equal(good.status, 200); assert.equal(good.data.ok, true); assert.equal(good.data.output, 'OK');
+    assert.deepEqual(calls, [{ input: 'Reply with one word: OK', provider: 'groq' }]);
+    const bad = await admin.call('/api/admin/llm/test', 'POST', { provider: 'notrack' });
+    assert.equal(bad.data.ok, false); assert.match(bad.data.error, /http_403/); assert.ok(!bad.data.error.includes('private'));
+  } finally { await app.close(); }
+});
 
 test('bootstrap requires credentials, stores a hash and is idempotent across restarts', async () => {
   await assert.rejects(openDatabase(':memory:', '', ''), /requires SLATE_ADMIN_EMAIL/);

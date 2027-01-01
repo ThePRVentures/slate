@@ -1,6 +1,7 @@
 import { ExpandableText, ScrollCollection } from './content-overflow';
 import React, { useState } from 'react';
 import { api } from './api';
+import { AdminLLM } from './admin-llm';
 import { ErrorNotice, Heading, PasswordField, useResource, Loading, LoadError, Status } from './components';
 
 function AccountRow({ user, reload, notify }) {
@@ -37,5 +38,6 @@ export function AdminPage({ notify, refreshSession }) {
     {resource.loading ? <Loading /> : resource.error ? <LoadError error={resource.error} retry={() => setRevision(revision + 1)} /> : <section className="setting-row"><div><h2>Public account creation</h2><p>{resource.data.registrationEnabled ? 'Anyone who can reach Slate can create a member account.' : 'Only you can create accounts. The create-account link is hidden.'}</p><Status value={resource.data.registrationEnabled ? 'Enabled' : 'Disabled'} /></div><button disabled={busy} onClick={toggle}>{resource.data.registrationEnabled ? 'Disable' : 'Enable'} public registration</button></section>}
     <section className="card"><h2>Create a member account</h2><p className="hint">New members can manage all projects. They must change their temporary password on first login.</p><form className="stack" onSubmit={create}><div className="form-grid"><label>Name<input name="name" required maxLength={100} autoComplete="off" value={name} onChange={e => setName(e.target.value)} /></label><label>Email<input name="email" type="email" required maxLength={254} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} /></label></div><PasswordField label="Temporary password" name="password" value={password} onChange={setPassword} /><button className="primary" disabled={busy}>{busy ? 'Saving…' : 'Create member'}</button></form></section>
     <section className="document-section"><h2>Workspace accounts</h2><form className="filters" onSubmit={e => { e.preventDefault(); setQuery(q); }}><input type="search" aria-label="Search accounts" placeholder="Search name or email…" value={q} onChange={e => setQ(e.target.value)} /><button>Search</button>{query && <button type="button" className="quiet" onClick={() => { setQ(''); setQuery(''); }}>Clear</button>}</form><ScrollCollection label="Workspace accounts" className="account-list">{resource.data?.users.map(user => <AccountRow key={user.id} user={user} notify={notify} reload={() => setRevision(x => x + 1)} />)}{resource.data?.users.length === 0 && <p>No matching accounts.</p>}</ScrollCollection></section>
+    <AdminLLM />
   </>;
 }

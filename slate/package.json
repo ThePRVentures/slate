@@ -8,7 +8,7 @@
     "dev": "node --env-file=.env server/index.js --dev",
     "build": "vite build",
     "start": "node --env-file=.env server/index.js",
-    "test": "node --test tests/server.test.js tests/env.test.js",
+    "test": "node --test tests/server.test.js tests/env.test.js tests/llm.test.js",
     "test:browser": "node tests/browser.js"
   },
   "dependencies": {

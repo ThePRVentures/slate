@@ -8,7 +8,11 @@ import { discoveryBrowser } from './discovery-browser.js';
 import { overflowBrowser } from './overflow-browser.js';
 
 const temp = mkdtempSync(join(tmpdir(), 'slate-browser-'));
-const app = await createSlate({ database: join(temp, 'test.sqlite'), adminEmail: 'admin@example.test', adminPassword: 'Admin passphrase 123!' });
+const app = await createSlate({ database: join(temp, 'test.sqlite'), adminEmail: 'admin@example.test', adminPassword: 'Admin passphrase 123!', llmService: {
+  health: () => [{ provider: 'groq', available: true }, { provider: 'notrack', available: true, lastError: 'http_403' }],
+  processText: async (input, { provider }) => { if (provider === 'notrack') throw new Error('Denied'); return { output: 'OK', provider }; },
+  close() {},
+} });
 await new Promise(r => app.server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${app.server.address().port}`;
 let browser;
@@ -70,6 +74,13 @@ try {
   await page.goto(projectURL);
   await overflowBrowser(page);
   await page.getByRole('link', { name: 'Accounts & access', exact: true }).click();
+  const llmPanel = page.getByRole('region', { name: 'LLM providers', exact: true });
+  await llmPanel.getByRole('button', { name: 'Test Groq', exact: true }).waitFor();
+  assert.ok(await llmPanel.getByRole('button', { name: 'Test BookWitch', exact: true }).isDisabled());
+  await llmPanel.getByRole('button', { name: 'Test all configured', exact: true }).click();
+  await llmPanel.getByText('Test passed', { exact: true }).waitFor();
+  await llmPanel.getByText('Test failed', { exact: true }).waitFor();
+  await llmPanel.getByText(/Test failed \(http_403\)/).waitFor();
   await page.getByRole('button', { name: 'Enable public registration' }).click();
   await page.getByRole('button', { name: 'Disable public registration' }).waitFor();
   await page.locator('input[name=name]').fill('Invited member');

@@ -15,7 +15,7 @@ test('dev and start load .env with the native Node flag', () => {
   assert.equal(pkg.scripts.start, 'node --env-file=.env server/index.js');
   const example = readFileSync(join(root, '.env.example'), 'utf8');
   assert.ok(example.includes('SLATE_ADMIN_PASSWORD=""'));
-  assert.ok(!example.includes('VITE_'));
+  assert.ok(!/^\s*VITE_\w*\s*=/m.test(example));
 });
 
 test('startup reads file credentials, hashes them, supports restart and does not expose secrets', { timeout: 20000 }, async () => {

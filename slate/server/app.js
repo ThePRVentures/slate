@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { openDatabase, publicUser, audit } from './database.js';
 import { token, digest, equal, cookies, identity, passwordError, hashPassword, verifyPassword } from './security.js';
 import { emptyDiscovery, validateDiscovery, issues } from '../shared/discovery.js';
+import { createLLMService, validateLLMInput } from './llm.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const COOKIE = 'slate_session';
@@ -42,6 +43,8 @@ function projectFields(data) {
 }
 
 export async function createSlate(options = {}) {
+  const llm = options.llmService || createLLMService();
+  const llmActive = new Set();
   const db = await openDatabase(options.database || join(ROOT, 'data', 'slate.sqlite3'),
     options.adminEmail ?? process.env.SLATE_ADMIN_EMAIL, options.adminPassword ?? process.env.SLATE_ADMIN_PASSWORD);
   const secure = options.secure ?? process.env.SLATE_COOKIE_SECURE === '1';
@@ -114,6 +117,51 @@ export async function createSlate(options = {}) {
     }
     if (ctx.user?.must_change && !['/api/session', '/api/auth/password', '/api/auth/logout'].includes(route)) {
       fail(428, 'Set your own password before continuing.');
+    }
+    if (route === '/api/llm/health' && method === 'GET') {
+      requireAdmin(ctx); return send(200, { providers: llm.health() });
+    }
+    if (route === '/api/admin/llm/test' && method === 'POST') {
+      requireAdmin(ctx);
+      if (!['groq', 'notrack', 'bookwitch'].includes(data.provider) || Object.keys(data).some(k => k !== 'provider')) fail(400, 'Choose a supported provider.');
+      rateLimit(req, 'llm', ctx.user.email);
+      if (llmActive.has(ctx.user.id)) fail(429, 'An LLM request is already running for your account.');
+      const controller = new AbortController(), started = Date.now();
+      const disconnected = () => { if (!res.writableEnded) controller.abort(); };
+      res.once('close', disconnected); llmActive.add(ctx.user.id);
+      let result;
+      try {
+        try {
+          const reply = await llm.processText('Reply with one word: OK', { provider: data.provider, signal: controller.signal });
+          result = { provider: data.provider, ok: true, output: reply.output.slice(0, 2000) };
+        } catch {
+          const state = llm.health().find(p => p.provider === data.provider);
+          result = { provider: data.provider, ok: false, error: !state ? 'Not configured or enabled. Update .env and restart.' : state.lastError ? `Test failed (${state.lastError}). Check provider access, model and configuration.` : 'Provider unavailable, timed out, or cooling down. Try again later.' };
+        }
+        const user = currentUser(ctx);
+        if (user.role !== 'admin') fail(403, 'Administrator access required.');
+        if (user.must_change) fail(428, 'Set your own password before continuing.');
+        result.ms = Date.now() - started;
+        audit(db, user.id, 'LLM provider tested', `${data.provider}: ${result.ok ? 'passed' : 'failed'}; test content not retained.`);
+        return send(200, result);
+      } finally { res.removeListener('close', disconnected); llmActive.delete(ctx.user.id); }
+    }
+    if (route === '/api/llm/process' && method === 'POST') {
+      requireUser(ctx);
+      validateLLMInput(data.input, data.system ?? '');
+      if (Object.keys(data).some(k => !['input', 'system'].includes(k))) fail(400, 'Only input and system are accepted.');
+      rateLimit(req, 'llm', ctx.user.email);
+      if (llmActive.has(ctx.user.id)) fail(429, 'An LLM request is already running for your account.');
+      const controller = new AbortController();
+      const disconnected = () => { if (!res.writableEnded) controller.abort(); };
+      res.once('close', disconnected); llmActive.add(ctx.user.id);
+      try {
+        const result = await llm.processText(data.input, { system: data.system || '', signal: controller.signal });
+        const user = currentUser(ctx);
+        if (user.must_change) fail(428, 'Set your own password before continuing.');
+        audit(db, user.id, 'LLM processed', `Text processed by ${result.provider}; content not retained.`);
+        return send(200, result);
+      } finally { res.removeListener('close', disconnected); llmActive.delete(ctx.user.id); }
     }
     if (method === 'GET' && route === '/api/session') {
       return send(200, { user: ctx.user ? publicUser(ctx.user) : null, csrf: ctx.session.csrf, registrationEnabled: setting() });
@@ -355,5 +403,5 @@ export async function createSlate(options = {}) {
   });
   server.requestTimeout = 15000;
   server.headersTimeout = 10000;
-  return { server, db, close: async () => { await vite?.close(); if (server.listening) await new Promise(r => server.close(r)); db.close(); } };
+  return { server, db, close: async () => { llm.close(); await vite?.close(); if (server.listening) await new Promise(r => server.close(r)); db.close(); } };
 }

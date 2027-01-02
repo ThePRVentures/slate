@@ -22,9 +22,9 @@ function acquire(slot, signal) {
 }
 function release(slot) { slot.active--; slot.waiters.shift()?.resolve(); }
 
-export function createLLMService({ providers = createProviders(), attemptMs = 30000, totalMs = 90000, now = Date.now } = {}) {
+export function createLLMService({ providers = createProviders(), attemptMs = 30000, totalMs = 90000 } = {}) {
   const shutdown = new AbortController();
-  const slots = providers.map(provider => ({ provider, active: 0, waiters: [], failures: 0, cooldownUntil: 0, requests: 0, lastError: null }));
+  const slots = providers.map(provider => ({ provider, active: 0, waiters: [], failures: 0, requests: 0, lastError: null }));
   return {
     // This is the reusable backend text-in/text-out entry point.
     async processText(input, { system = '', signal, provider } = {}) {
@@ -38,12 +38,10 @@ export function createLLMService({ providers = createProviders(), attemptMs = 30
         for (const slot of slots) {
           if (provider && slot.provider.name !== provider) continue;
           if (combined.aborted) break;
-          if (slot.cooldownUntil > now()) continue;
           let acquired = false, attemptTimer;
           try {
             await acquire(slot, combined); acquired = true;
             if (combined.aborted) break;
-            if (slot.cooldownUntil > now()) continue;
             const attempt = new AbortController();
             attemptTimer = setTimeout(() => attempt.abort(), attemptMs);
             slot.requests++;
@@ -51,25 +49,23 @@ export function createLLMService({ providers = createProviders(), attemptMs = 30
             if (combined.aborted || attempt.signal.aborted) throw new ProviderError('timeout');
             if (typeof output !== 'string' || !output.trim()) throw new ProviderError('empty_response');
             if (output.length > 100000) throw new ProviderError('output_too_large');
-            slot.failures = 0; slot.cooldownUntil = 0; slot.lastError = null;
+            slot.failures = 0; slot.lastError = null;
             return { output, provider: slot.provider.name };
           } catch (error) {
             if (combined.aborted) break;
             slot.failures++;
             slot.lastError = error instanceof ProviderError ? error.code : 'request_failed';
-            const cooldown = slot.lastError === 'http_429' ? 300000 : slot.failures >= 5 ? 300000 : slot.failures >= 3 ? 60000 : 0;
-            slot.cooldownUntil = now() + cooldown;
           } finally { clearTimeout(attemptTimer); if (acquired) release(slot); }
         }
         if (signal?.aborted || shutdown.signal.aborted) throw new LLMError(499, 'LLM request cancelled.');
         if (deadline.signal.aborted) throw new LLMError(504, 'LLM processing timed out. Please try again.');
-        throw new LLMError(503, 'LLM providers are unavailable or cooling down. Please try again later.');
+        throw new LLMError(503, 'None of the configured AI providers returned a response. Try again to make a fresh attempt.');
       } finally { clearTimeout(timer); }
     },
     health() {
       return slots.map(s => ({ provider: s.provider.name, active: s.active, queued: s.waiters.length,
-        available: s.cooldownUntil <= now(), requests: s.requests, failures: s.failures,
-        cooldownSeconds: Math.max(0, Math.ceil((s.cooldownUntil - now()) / 1000)), lastError: s.lastError }));
+        available: true, requests: s.requests, failures: s.failures,
+        cooldownSeconds: 0, lastError: s.lastError }));
     },
     close() { shutdown.abort(); },
   };

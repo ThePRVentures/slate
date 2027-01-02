@@ -9,13 +9,14 @@ import { discoveryFixture } from './discovery-fixture.js';
 
 // Render-only component checks. No browser or browser-test dependency.
 let vite, HumanTask;
-let tools, changes;
+let tools, changes, Workspace;
 before(async () => {
   vite = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)), configFile: false,
     server: { middlewareMode: true, hmr: { server: createHTTPServer() } }, appType: 'custom' });
   ({ HumanTask } = await vite.ssrLoadModule('/src/human-task.jsx'));
   tools = await vite.ssrLoadModule('/src/discovery-tools.jsx');
   changes = await vite.ssrLoadModule('/src/discovery-changes.jsx');
+  ({ Workspace } = await vite.ssrLoadModule('/src/discovery.jsx'));
 });
 after(async () => { await vite?.close(); });
 
@@ -117,4 +118,19 @@ test('only the edited brief field is highlighted, including clearing an existing
   assert.equal((html.match(/unsaved-field/g) || []).length, 1);
   assert.match(html, /Unsaved/);
   assert.doesNotMatch(renderTool('BriefTool', saved, saved), /unsaved-field/);
+});
+
+test('completed steps render view-only controls and disable saving and completing again', () => {
+  for (let step = 1; step <= 7; step++) {
+    const data = discoveryFixture(); data.completed = Array.from({ length: step }, (_, i) => i + 1);
+    const html = renderToStaticMarkup(React.createElement(Workspace, {
+      initial: { project: { id: 1, name: 'Test project' }, version: 1, data }, initialStep: step, notify() {},
+    }));
+    assert.match(html, /disabled=""[^>]*>Edit</);
+    assert.match(html, /disabled=""[^>]*>Save draft</);
+    assert.match(html, new RegExp(`disabled=""[^>]*>Step ${step} completed<`));
+    assert.match(html, new RegExp(`>Reopen step ${step}</button>`));
+    assert.match(html, /read-only-tool/);
+    assert.doesNotMatch(html, /class="quiet field-assist"|<textarea|<select/);
+  }
 });

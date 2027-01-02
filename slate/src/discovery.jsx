@@ -5,7 +5,7 @@ import { Link, Loading, LoadError, ErrorNotice, useResource } from './components
 import { SavePrompt, CompletionBlocked, useSavePrompt } from './unsaved-dialog';
 import { allowNavigation } from './navigation';
 import { SavedDiscovery, RemovedChanges } from './discovery-changes';
-import { STEPS, CRITERIA, issues, ranking } from '../shared/discovery';
+import { STEPS, CRITERIA, issues, ranking, changedCompletedStep } from '../shared/discovery';
 import { Info, BriefTool, IdeasTool, SegmentsTool, EvidenceTool, ScoreTool, ReviewTool, DecisionTool, RankTable, ToolReadOnly } from './discovery-tools';
 
 function download(name, text, type) {
@@ -48,7 +48,7 @@ export function DiscoveryPage({ id, initialStep, notify }) {
   if (resource.error) return <LoadError error={resource.error} retry={() => setRevision(n => n + 1)} />;
   return <Workspace key={id + ':' + revision} initial={resource.data} initialStep={initialStep} notify={notify} />;
 }
-function Workspace({ initial, initialStep, notify }) {
+export function Workspace({ initial, initialStep, notify }) {
   const [completionReasons, setCompletionReasons] = useState(null);
   const [editing, setEditing] = useState(false);
   const [record, setRecord] = useState(initial), [d, setD] = useState(initial.data), [step, setStep] = useState(initialStep || Math.min(initial.data.completed.length + 1, 7)), [view, setView] = useState(initialStep ? 'work' : 'summary'), [dirty, setDirty] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
@@ -78,7 +78,12 @@ function Workspace({ initial, initialStep, notify }) {
     window.dispatchEvent(new CustomEvent('slate-discovery-position', { detail: { id: initial.project.id, step, view, project: record.project, completed: record.data.completed } }));
   }, [initial.project.id, step, view, record]);
   const project = record.project, spec = STEPS[step - 1];
-  const patch = changes => { setD(prev => ({ ...prev, ...changes })); setDirty(true); };
+  const completed = record.data.completed.includes(step);
+  const editable = editing && !completed;
+  const patch = changes => {
+    if (completed || changedCompletedStep(record.data, { ...d, ...changes })) return;
+    setD(prev => ({ ...prev, ...changes })); setDirty(true);
+  };
   const upsert = (collection, row, predicate) => patch({ [collection]: d[collection].some(predicate) ? d[collection].map(r => predicate(r) ? row : r) : [...d[collection], row] });
   const rows = {
     add: (collection, fields) => patch({ [collection]: [...d[collection], { id: crypto.randomUUID(), ...fields }] }),
@@ -97,17 +102,18 @@ function Workspace({ initial, initialStep, notify }) {
     },
   };
   async function save(complete = false) {
+    if (view === 'work' && completed) return false;
     setBusy(true); setError('');
     try {
       const next = await api(`/projects/${project.id}/discovery`, { method: 'PUT', body: { version: record.version, data: d, ...(complete ? { completeStep: step } : {}) } });
       const invalidated = record.data.completed.length > next.data.completed.length;
-      setRecord(next); setD(next.data); setDirty(false);
+      setRecord(next); setD(next.data); setDirty(false); if (complete) setEditing(false);
       notify(invalidated ? 'Saved. Earlier edits require downstream steps to be reviewed again.' : complete ? `Step ${step} completed.` : 'Discovery draft saved.');
       return true;
     } catch (e) { if (complete) setCompletionReasons([e.message]); else setError(e.message); return false; } finally { setBusy(false); }
   }
   async function completeStep() {
-    if (busy) return;
+    if (busy || completed) return;
     const reasons = [];
     if (record.data.completed.length < step - 1) reasons.push('Complete the earlier steps first.');
     for (let n = 1; n <= step; n++) {
@@ -115,6 +121,18 @@ function Workspace({ initial, initialStep, notify }) {
     }
     if (reasons.length) { setCompletionReasons(reasons); return; }
     await save(true);
+  }
+  async function reopenStep() {
+    if (busy || !completed) return;
+    if (dirty) { setError('Save or discard your unsaved changes before reopening this step.'); return; }
+    const later = record.data.completed.filter(n => n > step);
+    if (!window.confirm(`Reopen step ${step} for editing? Your answers will be kept.${later.length ? ` Steps ${later.join(', ')} will also need to be completed again.` : ''}`)) return;
+    setBusy(true); setError('');
+    try {
+      const next = await api(`/projects/${project.id}/discovery`, { method: 'PATCH', body: { version: record.version, reopenStep: step } });
+      setRecord(next); setD(next.data); setDirty(false); setEditing(true); setCompletionReasons(null);
+      notify(`Step ${step} reopened. Edit your answers, then complete it again.`);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   const tools = [BriefTool, IdeasTool, SegmentsTool, EvidenceTool, ScoreTool, ReviewTool, DecisionTool], Tool = tools[step - 1];
   return <SavedDiscovery.Provider value={record.data}><div className="discovery-workspace">
@@ -124,9 +142,9 @@ function Workspace({ initial, initialStep, notify }) {
       <Link className="discovery-back" to={`#/projects/${project.id}`} aria-label="Back to project" title="Back to project"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m10 5-7 7 7 7M3 12h18" /></svg></Link>
       {view !== 'summary' && <span className="step-meta header-step-meta">{`Step ${step} / 7`}</span>}
       <h1>{view === 'summary' ? 'Market Discovery summary' : 'Market Discovery'}</h1>
-      {view !== 'summary' && <><span className="title-separator" aria-hidden="true">/</span><div className="header-substep"><Info key={step} heading={spec.title} level="h2" actions={<div className="edit-view-switch" role="group" aria-label="Tool mode"><button type="button" aria-pressed={!editing} onClick={async () => { if (editing && await prompt.request()) setEditing(false); }}>View</button><button type="button" aria-pressed={editing} onClick={() => setEditing(true)}>Edit</button></div>} title={'How to do Step ' + step}><ol>{spec.guide.map(line => <li key={line}>{line}</li>)}</ol><p><strong>Quality check:</strong> {spec.check}</p></Info></div></>}
+      {view !== 'summary' && <><span className="title-separator" aria-hidden="true">/</span><div className="header-substep"><Info key={step} heading={spec.title} level="h2" actions={<div className="edit-view-switch" role="group" aria-label="Tool mode"><button type="button" aria-pressed={!editable} onClick={async () => { if (editing && await prompt.request()) setEditing(false); }}>View</button><button type="button" aria-pressed={editable} disabled={completed || busy} onClick={() => setEditing(true)}>Edit</button></div>} title={'How to do Step ' + step}><ol>{spec.guide.map(line => <li key={line}>{line}</li>)}</ol><p><strong>Quality check:</strong> {spec.check}</p></Info></div></>}
       <div className="discovery-meta"><span role="status">{dirty || !record.version ? 'Unsaved changes' : 'Saved'}</span></div>
-      <button className="primary" disabled={busy} onClick={() => save()}>{busy ? 'Saving...' : 'Save draft'}</button>
+      <button className="primary" disabled={busy || (view === 'work' && completed)} onClick={() => save()}>{busy ? 'Saving...' : 'Save draft'}</button>
     </header>
 
     {view === 'summary' && <div className="summary-actions"><button onClick={() => download(`discovery-${project.id}-draft.json`, JSON.stringify({ project: project.name, version: record.version, unsaved: dirty, data: d }, null, 2), 'application/json')}>Export workspace</button><button onClick={() => download(`market-discovery-${project.id}.md`, targetBrief(d, project, dirty), 'text/markdown')}>Export target brief</button></div>}
@@ -136,8 +154,9 @@ function Workspace({ initial, initialStep, notify }) {
       <div className="discovery-main">{view === 'summary' ? <section className="stage-summary"><Hierarchy d={d} project={project} go={s => go(s)} /><section className="output-document"><div className="tool-heading"><h2>Complete stage summary & target brief</h2><span className="badge">{!dirty && d.completed.includes(7) ? 'Completed' : 'Draft'}</span></div><p className="hint">Generated from your entries, including unsaved drafts. No claims are independently verified.</p><ExpandableText title="Complete stage summary & target brief"><pre>{targetBrief(d, project, dirty)}</pre></ExpandableText></section></section> : <>
 
         <div className="step-controls"><InputContext key={step} step={step} d={d} /></div>
-        <div className="step-work-area"><div className={'step-tool' + (editing ? '' : ' read-only-tool')}><ToolReadOnly.Provider value={!editing}><fieldset className="tool-fields" disabled={busy}><Tool d={d} patch={patch} rows={rows} upsert={upsert} projectId={project.id} discoveryVersion={record.version} /></fieldset></ToolReadOnly.Provider></div></div>
-        <div className="step-actions"><button disabled={busy || step === 1} onClick={() => go(step - 1)}>Previous</button><button className="primary" disabled={busy} onClick={completeStep}>Complete step {step}</button><button disabled={busy || step === 7} onClick={() => go(step + 1)}>Next step</button></div>
+        {completed && <p className="hint">Step {step} completed · read-only</p>}
+        <div className="step-work-area"><div className={'step-tool' + (editable ? '' : ' read-only-tool')}><ToolReadOnly.Provider value={!editable}><fieldset className="tool-fields" disabled={busy}><Tool key={`${step}:${completed}`} completed={completed} d={d} patch={patch} rows={rows} upsert={upsert} projectId={project.id} discoveryVersion={record.version} /></fieldset></ToolReadOnly.Provider></div></div>
+        <div className="step-actions"><button disabled={busy || step === 1} onClick={() => go(step - 1)}>Previous</button><button className="primary" disabled={busy || completed} onClick={completeStep}>{completed ? `Step ${step} completed` : `Complete step ${step}`}</button>{completed && <button disabled={busy || dirty} onClick={reopenStep}>Reopen step {step}</button>}<button disabled={busy || step === 7} onClick={() => go(step + 1)}>Next step</button></div>
       </>}</div>
     </div></div></SavedDiscovery.Provider>;
 }

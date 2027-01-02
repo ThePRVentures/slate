@@ -68,7 +68,7 @@ test('removed browser API is unavailable', async () => {
   } finally { await app.close(); }
 });
 
-test('chat has a separate 60-turn budget, accurate retry time and no provider call when blocked', async () => {
+test('chat continues beyond the former request-count limit without a waiting period', async () => {
   let clock = Math.floor(Date.now() / 1000), calls = 0;
   const { app, client } = await start({ now: () => clock, llmService: {
     processText: async () => { calls++; return { provider: 'mock', output: JSON.stringify({ question: '', draft: 'Goal: two meetings.', memory: '', missing: [] }) }; },
@@ -86,12 +86,10 @@ test('chat has a separate 60-turn budget, accurate retry time and no provider ca
     assert.equal(calls, 60);
     clock += 120;
     const turn = { version: s.version, requestId: 'chat-limit-turn-60', action: 'answer', input: '2' };
-    const blocked = await c.call(`${root}/${s.id}/turn`, 'POST', turn);
-    assert.equal(blocked.status, 429);
-    assert.match(blocked.data.error, /Slate's chat limit/);
-    assert.equal(blocked.headers.get('retry-after'), '780');
-    assert.equal(calls, 60);
-    clock += 781;
+    const continued = await c.call(`${root}/${s.id}/turn`, 'POST', turn);
+    assert.equal(continued.status, 200);
+    assert.equal(continued.headers.get('retry-after'), null);
+    assert.equal(calls, 61);
     assert.equal((await c.call(`${root}/${s.id}/turn`, 'POST', turn)).status, 200);
     assert.equal(calls, 61);
   } finally { await app.close(); }
@@ -311,7 +309,7 @@ test('discovery schema, evidence requirements, ranking math and ties', () => {
   assert.throws(() => validateDiscovery({ ...emptyDiscovery(), unexpected: true }), /fields/);
 });
 
-test('shared discovery saves, completes seven steps, blocks weak commitment, detects conflicts and invalidates downstream steps', async () => {
+test('shared discovery completes steps once and rejects changes to completed steps', async () => {
   const { app, client } = await start();
   try {
     const admin = client(), member = client(), guest = client(); await login(admin);
@@ -325,31 +323,81 @@ test('shared discovery saves, completes seven steps, blocks weak commitment, det
     const initial = await member.call(path); assert.equal(initial.data.version, 0);
     assert.equal((await member.call(path, 'PUT', { version: 0, data: emptyDiscovery(), completeStep: 1 })).status, 400);
     const d = discoveryFixture();
+    d.challenges.push({ id: 'blocker', segmentId: 'seg1', claim: 'Count scope', problem: 'Does not match population', severity: 'High', required: 'Direct count', owner: 'Analyst', state: 'Open', resolution: '', evidenceIds: [] });
     assert.equal((await member.call(path, 'PUT', { version: 0, data: d }, { 'X-CSRF-Token': '' })).status, 403);
     assert.equal((await member.call(path, 'PUT', { version: 0, data: d, completeStep: 7 })).status, 400);
     let version = 0;
     for (let step = 1; step <= 7; step++) {
+      if (step === 6) {
+        assert.equal((await member.call(path, 'PUT', { version, data: d, completeStep: step })).status, 400);
+        d.challenges[0].state = 'Resolved';
+        assert.equal((await member.call(path, 'PUT', { version, data: d, completeStep: step })).status, 400);
+        d.challenges[0].resolution = 'Verified units'; d.challenges[0].evidenceIds = ['ev0'];
+      }
       const saved = await member.call(path, 'PUT', { version, data: d, completeStep: step });
       assert.equal(saved.status, 200, saved.data.error); version = saved.data.version;
       assert.equal(saved.data.data.completed.length, step);
+      assert.equal((await member.call(path, 'PUT', { version, data: d, completeStep: step })).status, 409);
+      const changed = structuredClone(d);
+      const keys = ['brief', 'ideas', 'segments', 'evidence', 'scores', 'reviews', 'commitment'];
+      if (step === 1) changed.brief.goal = 'Changed locked goal';
+      else if (step === 7) changed.commitment.lead = 'Changed locked lead';
+      else {
+        const fields = { 2: 'reason', 3: 'problem', 4: 'claim', 5: 'reason', 6: 'notes' };
+        changed[keys[step - 1]][0][fields[step]] = 'Changed locked text';
+      }
+      // Client cannot unlock by changing its completed array.
+      changed.completed = [];
+      assert.equal((await admin.call(path, 'PUT', { version, data: changed })).status, 409);
     }
     assert.equal((await admin.call(path)).data.data.completed.length, 7);
     assert.equal((await admin.call('/api/projects')).data.projects.find(p => p.id === id).discoveryCompleted, 7);
     assert.equal((await member.call(path, 'PUT', { version: version - 1, data: d })).status, 409);
-    d.challenges.push({ id: 'blocker', segmentId: 'seg1', claim: 'Count scope', problem: 'Does not match population', severity: 'High', required: 'Direct count', owner: 'Analyst', state: 'Open', resolution: '', evidenceIds: [] });
-    const changed = await admin.call(path, 'PUT', { version, data: d });
-    assert.equal(changed.status, 200); version = changed.data.version;
-    assert.deepEqual(changed.data.data.completed, [1, 2, 3, 4, 5]);
-    assert.equal((await admin.call(path, 'PUT', { version, data: d, completeStep: 6 })).status, 400);
-    d.challenges[0].state = 'Resolved';
-    assert.equal((await admin.call(path, 'PUT', { version, data: d, completeStep: 6 })).status, 400);
-    d.challenges[0].resolution = 'Reopened and verified units'; d.challenges[0].evidenceIds = ['ev0'];
-    const resolved = await admin.call(path, 'PUT', { version, data: d, completeStep: 6 }); assert.equal(resolved.status, 200); version = resolved.data.version;
-    d.brief.goal = 'A changed objective';
-    const upstream = await member.call(path, 'PUT', { version, data: d }); assert.deepEqual(upstream.data.data.completed, []);
-    assert.ok(app.db.prepare("SELECT COUNT(*) AS n FROM audit WHERE event='Discovery draft saved'").get().n > 0);
+    const unchanged = await admin.call(path, 'PUT', { version, data: d });
+    assert.equal(unchanged.status, 200);
+    assert.equal(unchanged.data.data.completed.length, 7);
     const deleted = await member.call(`/api/projects/${id}`, 'DELETE', { confirmName: 'Discovery project', version: 1 }); assert.equal(deleted.status, 200);
     assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM discovery').get().n, 0);
+  } finally { await app.close(); }
+});
+
+test('reopening preserves answers, unlocks that step and later steps, and supports completing again', async () => {
+  const { app, client } = await start();
+  try {
+    const c = client(), guest = client(); await login(c); await guest.call('/api/session');
+    const project = (await c.call('/api/projects', 'POST', { name: 'Reopen workflow' })).data.project;
+    const path = `/api/projects/${project.id}/discovery`;
+    let record = { version: 0, data: discoveryFixture() };
+    for (let step = 1; step <= 7; step++) record = (await c.call(path, 'PUT', { version: record.version, data: record.data, completeStep: step })).data;
+    const before = structuredClone(record.data);
+    const request = { version: record.version, reopenStep: 3 };
+    assert.equal((await guest.call(path, 'PATCH', request)).status, 401);
+    assert.equal((await c.call(path, 'PATCH', request, { 'X-CSRF-Token': '' })).status, 403);
+    assert.equal((await c.call(path, 'PATCH', { ...request, reopenStep: 8 })).status, 400);
+    assert.equal((await c.call(path, 'PATCH', { ...request, data: before })).status, 400);
+    assert.equal((await c.call(path, 'PATCH', { ...request, version: 0 })).status, 409);
+    const reopened = await c.call(path, 'PATCH', request);
+    assert.equal(reopened.status, 200);
+    record = reopened.data;
+    assert.deepEqual(record.data, { ...before, completed: [1, 2] });
+    assert.equal(record.version, request.version + 1);
+    assert.equal((await c.call(path, 'PATCH', { version: record.version, reopenStep: 3 })).status, 409);
+    const lockedEdit = structuredClone(record.data); lockedEdit.brief.goal = 'Still locked';
+    assert.equal((await c.call(path, 'PUT', { version: record.version, data: lockedEdit })).status, 409);
+    record.data.segments[0].problem = 'Revised workflow';
+    assert.equal((await c.call(path, 'PUT', { version: record.version, data: record.data, completeStep: 4 })).status, 400);
+    const saved = await c.call(path, 'PUT', { version: record.version, data: record.data });
+    assert.equal(saved.status, 200); record = saved.data;
+    for (let step = 3; step <= 7; step++) {
+      const completed = await c.call(path, 'PUT', { version: record.version, data: record.data, completeStep: step });
+      assert.equal(completed.status, 200); record = completed.data;
+    }
+    assert.equal(record.data.segments[0].problem, 'Revised workflow');
+    assert.deepEqual(record.data.completed, [1, 2, 3, 4, 5, 6, 7]);
+    assert.equal(app.db.prepare("SELECT COUNT(*) AS n FROM audit WHERE event='Discovery step reopened'").get().n, 1);
+    record = (await c.call(path, 'PATCH', { version: record.version, reopenStep: 1 })).data;
+    assert.deepEqual(record.data.completed, []);
+    assert.equal((await c.call(`/api/projects/${project.id}/agents`, 'POST', { purpose: 'brief-field', field: 'offering', context: {} })).status, 200);
   } finally { await app.close(); }
 });
 

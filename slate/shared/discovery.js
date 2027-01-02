@@ -14,6 +14,10 @@ export const EMPTY_BRIEF = { offering: '', buyer: '', goal: '', geography: '', d
 export function emptyDiscovery() {
   return { brief: { ...EMPTY_BRIEF }, ideas: [], segments: [], evidence: [], weights: Object.fromEntries(CRITERIA.map(([k,, w]) => [k, w])), scores: [], reviews: [], challenges: [], decisions: [], commitment: { lead: '', recipient: '', date: '', caveats: '' }, completed: [] };
 }
+export const STEP_FIELDS = [['brief'], ['ideas'], ['segments'], ['evidence'], ['weights', 'scores'], ['reviews', 'challenges'], ['decisions', 'commitment']];
+export function changedCompletedStep(saved, next) {
+  return saved.completed.find(step => STEP_FIELDS[step - 1].some(key => JSON.stringify(saved[key]) !== JSON.stringify(next[key])));
+}
 const text = x => typeof x === 'string' && !!x.trim();
 export const safeURL = value => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };
 const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;

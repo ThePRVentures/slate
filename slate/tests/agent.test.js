@@ -407,6 +407,20 @@ test('automatic brief context stays bounded with JSON-escaped text and prioritiz
   assert.ok(Object.values(context).every(v => v.length <= 4000));
 });
 
+test('completed brief blocks new Assist chats, existing turns and applying suggestions', async () => {
+  const db = await setup(); let calls = 0;
+  const engine = createAgentService({ db, llm: { processText: async () => { calls++; return { provider: 'mock', output: response('Offering') }; } } });
+  try {
+    const s = engine.start(1, 1, { purpose: 'brief-field', field: 'offering', context: {} });
+    db.prepare('INSERT INTO discovery(project_id,data) VALUES(?,?)').run(1, JSON.stringify({ completed: [1] }));
+    assert.throws(() => engine.start(1, 1, { purpose: 'brief-field', field: 'buyer', context: {} }), /read-only/);
+    await assert.rejects(engine.turn(s.id, 1, 1, { version: 1, requestId: 'locked-step-turn-123', action: 'ask' }, { authorize() {} }), /read-only/);
+    assert.throws(() => engine.apply(s.id, 1, 1, { version: 1, turnId: 1, value: 'Change' }), /read-only/);
+    assert.equal(calls, 0);
+    assert.equal(engine.get(s.id, 1, 1).id, s.id);
+  } finally { db.close(); }
+});
+
 test('concurrent turns and deletion are blocked; cancelled generation retains one retryable answer', async () => {
   const db = await setup();
   let finish;

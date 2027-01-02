@@ -4,7 +4,7 @@ import { join, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDatabase, publicUser, audit } from './database.js';
 import { token, digest, equal, cookies, identity, passwordError, hashPassword, verifyPassword } from './security.js';
-import { emptyDiscovery, validateDiscovery, issues } from '../shared/discovery.js';
+import { emptyDiscovery, validateDiscovery, issues, changedCompletedStep } from '../shared/discovery.js';
 import { createLLMService, validateLLMInput } from './llm.js';
 import { createAgentService } from './agent.js';
 
@@ -76,11 +76,9 @@ export async function createSlate(options = {}) {
     return { session: s, user };
   }
   function rateLimit(req, action, email) {
-    // Interviews routinely need more than ten replies. Keep authentication
-    // limits strict while giving authenticated AI conversations their own budget.
-    const ai = action === 'llm';
-    const prefix = ai ? 'llm-chat' : action;
-    const buckets = [[digest(prefix + ':ip:' + req.socket.remoteAddress), ai ? 240 : 40], [digest(prefix + ':email:' + email), ai ? 60 : 10]];
+    // AI calls have no local request-count quota. Authentication limits remain.
+    if (action === 'llm') return;
+    const buckets = [[digest(action + ':ip:' + req.socket.remoteAddress), 40], [digest(action + ':email:' + email), 10]];
     db.prepare('DELETE FROM attempts WHERE at<?').run(now() - 900);
     let wait = 0;
     for (const [bucket, limit] of buckets) {
@@ -90,9 +88,7 @@ export async function createSlate(options = {}) {
       }
     }
     if (wait) {
-      const error = new HttpError(429, ai
-        ? `Slate's chat limit is reached. Try again in ${Math.ceil(wait / 60)} minute(s). Your typed answer is still here; no AI provider was called.`
-        : 'Too many attempts. Try again in 15 minutes.');
+      const error = new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
       error.retryAfter = wait;
       throw error;
     }
@@ -179,7 +175,7 @@ export async function createSlate(options = {}) {
           result = { provider: data.provider, ok: true, output: reply.output.slice(0, 2000) };
         } catch {
           const state = llm.health().find(p => p.provider === data.provider);
-          result = { provider: data.provider, ok: false, error: !state ? 'Not configured or enabled. Update .env and restart.' : state.lastError ? `Test failed (${state.lastError}). Check provider access, model and configuration.` : 'Provider unavailable, timed out, or cooling down. Try again later.' };
+          result = { provider: data.provider, ok: false, error: !state ? 'Not configured or enabled. Update .env and restart.' : state.lastError ? `Test failed (${state.lastError}). Check provider access, model and configuration.` : 'Provider unavailable or timed out. Try again for a fresh test.' };
         }
         const user = currentUser(ctx);
         if (user.role !== 'admin') fail(403, 'Administrator access required.');
@@ -320,6 +316,23 @@ export async function createSlate(options = {}) {
             checks: Array.from({ length: 7 }, (_, i) => issues(state, i + 1)) };
         };
         if (method === 'GET') return send(200, read());
+        if (method === 'PATCH') {
+          if (Object.keys(data).some(key => !['version', 'reopenStep'].includes(key)) ||
+              !Number.isInteger(data.version) || data.version < 0 ||
+              !Number.isInteger(data.reopenStep) || data.reopenStep < 1 || data.reopenStep > 7) fail(400, 'Choose a valid step to reopen.');
+          db.transaction(() => {
+            const current = db.prepare('SELECT * FROM discovery WHERE project_id=?').get(id);
+            if ((current?.version || 0) !== data.version) fail(409, 'Discovery changed in another session. Reload before reopening a step.');
+            const state = current ? JSON.parse(current.data) : emptyDiscovery();
+            if (!state.completed.includes(data.reopenStep)) fail(409, 'This step is already open.');
+            state.completed = state.completed.filter(step => step < data.reopenStep);
+            db.prepare('UPDATE discovery SET data=?,version=version+1,updated_at=CURRENT_TIMESTAMP,updated_by=? WHERE project_id=?')
+              .run(JSON.stringify(state), ctx.user.id, id);
+            db.prepare('UPDATE projects SET updated_at=CURRENT_TIMESTAMP WHERE id=?').run(id);
+            audit(db, ctx.user.id, 'Discovery step reopened', `Step ${data.reopenStep} and later completed steps reopened; answers retained.`, id);
+          })();
+          return send(200, read());
+        }
         if (method === 'PUT') {
           if (!Number.isInteger(data.version) || data.version < 0) fail(400, 'Missing discovery version.');
           const state = validateDiscovery(data.data);
@@ -327,13 +340,13 @@ export async function createSlate(options = {}) {
             const current = db.prepare('SELECT * FROM discovery WHERE project_id=?').get(id);
             if ((current?.version || 0) !== data.version) fail(409, 'Discovery changed in another session. Your draft is preserved. Export it before loading the latest version.');
             const previous = current ? JSON.parse(current.data) : emptyDiscovery();
-            // Any upstream edit invalidates completed downstream work until reviewed again.
-            const groups = [['brief'], ['ideas'], ['segments'], ['evidence'], ['weights', 'scores'], ['reviews', 'challenges'], ['decisions', 'commitment']];
-            const changedAt = groups.findIndex(keys => keys.some(k => JSON.stringify(previous[k]) !== JSON.stringify(state[k])));
-            let completed = previous.completed.filter(n => changedAt < 0 || n < changedAt + 1);
+            const lockedStep = changedCompletedStep(previous, state);
+            if (lockedStep) fail(409, `Step ${lockedStep} is completed and read-only. Its saved answers cannot be changed.`);
+            let completed = [...previous.completed];
             if (data.completeStep !== undefined) {
               const step = data.completeStep;
               if (!Number.isInteger(step) || step < 1 || step > 7) fail(400, 'Invalid completion step.');
+              if (completed.includes(step)) fail(409, `Step ${step} is already completed and read-only.`);
               if (completed.length < step - 1) fail(400, 'Complete the earlier steps first.');
               const gaps = Array.from({ length: step }, (_, i) => issues(state, i + 1)).flat();
               if (gaps.length) fail(400, gaps.slice(0, 6).join(' '));

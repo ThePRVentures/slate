@@ -42,7 +42,7 @@ Call it from an explicit user action, handle rejected promises in that action's 
 
 ## API
 
-Administrators can open **Accounts & access → LLM providers** to inspect all three providers, refresh configuration/queue/cooldown status, test a single provider, or **Test all configured** sequentially. Tests send only the fixed prompt “Reply with one word: OK”; they do not send project content. Each test uses the named provider without fallback and obeys queue limits, cooldowns and the shared LLM rate limit. Results show pass/fail, response text or a sanitized error, elapsed milliseconds and the local test time. They are displayed for the current page visit only. Tests may consume quota or incur charges. A passed test means a non-empty completed response was received, not that its contents are accurate.
+Administrators can open **Accounts & access → LLM providers** to inspect all three providers, refresh configuration and queue status, test a single provider, or **Test all configured** sequentially. Tests send only the fixed prompt “Reply with one word: OK”; they do not send project content. Each test uses the named provider without fallback and obeys queue, concurrency and timeout limits without local cooldowns or request-count quotas. Results show pass/fail, response text or a sanitized error, elapsed milliseconds and the local test time. They are displayed for the current page visit only. Tests may consume quota or incur charges. A passed test means a non-empty completed response was received, not that its contents are accurate.
 
 The test endpoint is `POST /api/admin/llm/test` with `{ "provider": "groq" }` (also accepts `notrack` or `bookwitch`). It requires administrator access and CSRF protection. Credentials are never returned to the browser; configuration remains in `E:\businesscopilit\slate\.env` and takes effect after server restart.
 
@@ -54,21 +54,21 @@ The test endpoint is `POST /api/admin/llm/test` with `{ "provider": "groq" }` (a
 
 Returns `{ "output": "Generated text", "provider": "groq" }` on success. Uses the existing session cookie, CSRF token, active-account checks and temporary-password gate. The client helper handles those headers through Slate's existing API helper. Both admins and members may call it. Provider URLs, keys and models cannot be overridden by browser requests.
 
-`GET /api/llm/health` is admin-only and reports configuration-based availability, active/queued counts, failures and cooldowns. It does **not** claim remote reachability until real requests are made.
+`GET /api/llm/health` is admin-only and reports configuration-based availability, active/queued counts, failures and last errors (the compatibility cooldownSeconds value is always zero). It does **not** claim remote reachability until real requests are made.
 
-For server code, create one `createLLMService()` instance and call its `processText(input, { system, signal })`. Reuse the instance to preserve limits and cooldowns, and call `close()` during shutdown. Slate already manages one instance per server.
+For server code, create one `createLLMService()` instance and call its `processText(input, { system, signal })`. Reuse the instance to preserve queue and concurrency controls, and call `close()` during shutdown. Slate already manages one instance per server.
 
 ## Limits and failure behavior
 
 - Input: 1–20,000 characters; instructions: at most 4,000 characters. Existing JSON body byte limits still apply.
 - Provider concurrency: Groq 5, NoTrack 3, BookWitch 2; at most 20 queued requests per provider.
-- API: one active call per user and persistent 15-minute AI rate-limit buckets (60 requests per user/email, 240 per source IP), shared by interview turns, text processing and administrator provider tests. Login/password limits remain unchanged. Local chat limits run before generation and therefore cannot be solved by provider fallback; their errors identify Slate and include the remaining Retry-After time. Upstream provider HTTP 429 responses do fall back to the next configured provider.
+- API: one active call per user. There is no Slate-imposed AI request-count quota. Login/password limits remain unchanged. Upstream provider quotas still apply; an HTTP 429 triggers fallback to the next configured provider, not repeated requests to that provider within the same call.
 - 30-second provider attempt timeout; 90-second total deadline including queue time.
-- Cooldowns: 60 seconds after three failures, 300 seconds after five failures or an HTTP 429. A later request retries once the cooldown expires.
+- No local provider cooldown: each new user request tries configured providers again in order. Each provider is attempted at most once per text-processing call; this is not an infinite retry loop. No automatic background polling or retries occur.
 - Maximum upstream response: 1 MiB; returned output: at most 100,000 characters.
 - Malformed, empty, truncated and incomplete SSE responses fail rather than being saved as successful output. No streaming response is exposed to the browser; provider streams are collected into one output string.
 - Upstream error bodies, keys, input and generated text are not logged or persisted by Slate. Audit records retain only the successful provider name. External services may retain data under their own policies.
 
 ## Validation
 
-Run `npm test` from `E:\businesscopilit\slate`. Tests cover adapter payloads, SSE parsing, fallback, cooldown recovery, queue cancellation, timeouts, response bounds and API authorization/CSRF gates using mocked providers. No paid or live external generation is required by tests. External service availability, account access and the supplied model name have not been live-verified.
+Run `npm test` from `E:\businesscopilit\slate`. Tests cover adapter payloads, SSE parsing, fallback, immediate retry after failure, queue cancellation, timeouts, response bounds and API authorization/CSRF gates using mocked providers. No paid or live external generation is required by tests. External service availability, account access and the supplied model name have not been live-verified.

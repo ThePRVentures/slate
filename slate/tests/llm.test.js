@@ -31,17 +31,17 @@ test('SSE rejects partial, malformed, gated and failed generations', () => {
   assert.throws(() => parseEvents('data: {"type":"error","code":"secret"}\n\n', 'notrack'), /provider_error/);
 });
 
-test('fallback, empty output rejection, cooldown and recovery', async () => {
-  let clock = 1000, healthy = false;
-  const service = createLLMService({ now: () => clock, providers: [
+test('fallback retries failed providers on each new request and recovers immediately', async () => {
+  let healthy = false;
+  const service = createLLMService({ providers: [
     { name: 'first', concurrency: 1, execute: async () => { if (!healthy) throw new Error('sensitive upstream details'); return 'Recovered'; } },
     { name: 'empty', concurrency: 1, execute: async () => ' ' },
     { name: 'last', concurrency: 1, execute: async () => 'Result' },
   ] });
   for (let i = 0; i < 3; i++) assert.deepEqual(await service.processText('Text'), { output: 'Result', provider: 'last' });
-  assert.equal(service.health()[0].available, false);
-  await service.processText('Text'); assert.equal(service.health()[0].requests, 3);
-  healthy = true; clock += 61000;
+  assert.equal(service.health()[0].available, true);
+  await service.processText('Text'); assert.equal(service.health()[0].requests, 4);
+  healthy = true;
   assert.equal((await service.processText('Text')).output, 'Recovered');
   assert.equal(service.health()[0].failures, 0);
   assert.ok(!JSON.stringify(service.health()).includes('sensitive'));
@@ -83,7 +83,7 @@ test('provider HTTP failures, oversized bodies and Groq truncation are not accep
   }
 });
 
-test('direct provider test does not fall back and respects cooldown/configuration', async () => {
+test('direct provider tests always make fresh attempts without fallback', async () => {
   const calls = [];
   const service = createLLMService({ providers: [
     { name: 'groq', concurrency: 1, execute: async () => { calls.push('groq'); throw new ProviderError('http_429'); } },
@@ -92,7 +92,7 @@ test('direct provider test does not fall back and respects cooldown/configuratio
   await assert.rejects(service.processText('Test', { provider: 'groq' }), e => e.status === 503);
   assert.deepEqual(calls, ['groq']);
   await assert.rejects(service.processText('Test', { provider: 'groq' }), e => e.status === 503);
-  assert.deepEqual(calls, ['groq']);
+  assert.deepEqual(calls, ['groq', 'groq']);
   assert.equal((await service.processText('Test', { provider: 'notrack' })).output, 'OK');
   await assert.rejects(service.processText('Test', { provider: 'bookwitch' }), /not configured/);
   service.close();
@@ -111,6 +111,7 @@ test('provider rate limits fall back in order without resubmitting the user turn
     assert.equal(service.health()[0].lastError, 'http_429');
     await service.processText('Next answer');
     assert.deepEqual(calls.at(-1), ['bookwitch', 'Next answer']);
-    assert.equal(calls.length, 4);
+    assert.equal(calls.length, 6);
+    assert.equal(service.health()[0].cooldownSeconds, 0);
   } finally { service.close(); }
 });

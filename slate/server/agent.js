@@ -29,6 +29,11 @@ export function createAgentService({ db, llm, definitions = [briefAgentDefinitio
     return row;
   }
   function checkVersion(row, version) { if (row.version !== version) fail(409, 'Interview changed in another tab. Reload the interview before continuing.'); }
+  function requireEditable(projectId, purpose) {
+    if (purpose !== 'brief-field') return;
+    const saved = db.prepare('SELECT data FROM discovery WHERE project_id=?').get(projectId);
+    if (saved && JSON.parse(saved.data).completed?.includes(1)) fail(409, 'Step 1 is completed and read-only. Assist cannot change this brief.');
+  }
   function snapshot(row) {
     if (!row) return null;
     const turns = db.prepare('SELECT id,request_id AS requestId,action,input,status,response,provider,observation,activity,created_at AS at FROM agent_turns WHERE session_id=? ORDER BY id').all(row.id)
@@ -50,6 +55,7 @@ export function createAgentService({ db, llm, definitions = [briefAgentDefinitio
     },
     get(id, projectId, userId) { return snapshot(owned(id, projectId, userId)); },
     start(projectId, userId, { purpose, field, context }) {
+      requireEditable(projectId, purpose);
       const def = definition(purpose, field); contextCheck(context, def);
       const existing = db.prepare('SELECT * FROM agent_sessions WHERE project_id=? AND user_id=? AND purpose=? AND field=?').get(projectId, userId, purpose, field);
       if (existing) return snapshot(existing); // Resume, never silently replace memory.
@@ -76,6 +82,7 @@ export function createAgentService({ db, llm, definitions = [briefAgentDefinitio
     },
     apply(id, projectId, userId, { version, turnId, value }) {
       const row = owned(id, projectId, userId); checkVersion(row, version);
+      requireEditable(projectId, row.purpose);
       if (locks.has(id)) fail(409, 'Wait for the interview response before applying.');
       if (db.prepare("SELECT id FROM agent_turns WHERE session_id=? AND status IN ('failed','pending') LIMIT 1").get(id)) fail(409, 'Resolve the pending or failed turn before applying a suggestion.');
       if (!text(value, 4000) || !value.trim() || !definition(row.purpose, row.field).validDraft(row.field, value)) fail(400, 'Invalid proposed field value.');
@@ -87,6 +94,7 @@ export function createAgentService({ db, llm, definitions = [briefAgentDefinitio
     async turn(id, projectId, userId, { version, requestId, action, input = '', observation, context }, { signal, authorize }) {
       if (!['ask', 'answer', 'draft', 'observe'].includes(action) || !text(input, 2000) || (action === 'answer' && !input.trim()) || !/^[\w-]{16,80}$/.test(requestId || '')) fail(400, 'Invalid interview turn.');
       let row = owned(id, projectId, userId);
+      requireEditable(projectId, row.purpose);
       const def = definition(row.purpose, row.field);
       if (context !== undefined) contextCheck(context, def);
       const prior = db.prepare('SELECT * FROM agent_turns WHERE session_id=? AND request_id=?').get(id, requestId);
@@ -143,6 +151,7 @@ export function createAgentService({ db, llm, definitions = [briefAgentDefinitio
         const result = await master.decide(payload, def, signal, { readProject, activity });
         if (signal?.aborted) fail(499, 'Interview request cancelled. Your answer was retained for retry.');
         authorize(); // Recheck session/account after the external call.
+        requireEditable(projectId, row.purpose);
         row = owned(id, projectId, userId); checkVersion(row, version);
         const response = result.response;
         db.transaction(() => {

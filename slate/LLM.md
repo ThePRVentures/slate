@@ -62,7 +62,7 @@ For server code, create one `createLLMService()` instance and call its `processT
 
 - Input: 1–20,000 characters; instructions: at most 4,000 characters. Existing JSON body byte limits still apply.
 - Provider concurrency: Groq 5, NoTrack 3, BookWitch 2; at most 20 queued requests per provider.
-- API: one active call per user and existing persistent 15-minute rate-limit buckets (10 per user/email, 40 per source IP).
+- API: one active call per user and persistent 15-minute AI rate-limit buckets (60 requests per user/email, 240 per source IP), shared by interview turns, text processing and administrator provider tests. Login/password limits remain unchanged. Local chat limits run before generation and therefore cannot be solved by provider fallback; their errors identify Slate and include the remaining Retry-After time. Upstream provider HTTP 429 responses do fall back to the next configured provider.
 - 30-second provider attempt timeout; 90-second total deadline including queue time.
 - Cooldowns: 60 seconds after three failures, 300 seconds after five failures or an HTTP 429. A later request retries once the cooldown expires.
 - Maximum upstream response: 1 MiB; returned output: at most 100,000 characters.

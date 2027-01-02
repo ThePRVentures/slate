@@ -1,4 +1,11 @@
 .expandable-text{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.discovery-workspace .unsaved-field{background:#fff8e5;border-left:3px solid #b68118;padding-left:8px;border-radius:3px}
+.discovery-workspace .unsaved-field input,.discovery-workspace .unsaved-field textarea,.discovery-workspace .unsaved-field select{background:#fffdf5;border-color:#bf9546}
+.unsaved-mark{font-size:10px!important;color:#77520c!important;font-weight:600;white-space:nowrap}
+.field-label-row:has(.unsaved-mark){flex-wrap:wrap}
+.changed-record{border-left:3px solid #b68118;padding-left:6px;margin-bottom:8px}
+.record-change-note{display:block;color:#77520c;font-size:10px;font-weight:600;margin:2px 0}
+.removed-changes{background:#fff8e5;border:1px solid #d6b979;border-radius:4px;padding:6px 8px;margin-bottom:8px;color:#77520c;font-size:12px}
 .discovery-workspace>.discovery-titlebar{position:sticky;top:0;z-index:101;background:#fff;padding-top:8px}
 .shell .content:has(.discovery-workspace){padding-top:0}
 .agent-run-state{padding:8px 10px;border:1px solid #d5d5d5;background:#f5f5f5;border-radius:5px;font-size:12px;font-weight:600}

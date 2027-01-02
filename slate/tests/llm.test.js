@@ -97,3 +97,20 @@ test('direct provider test does not fall back and respects cooldown/configuratio
   await assert.rejects(service.processText('Test', { provider: 'bookwitch' }), /not configured/);
   service.close();
 });
+
+test('provider rate limits fall back in order without resubmitting the user turn', async () => {
+  const calls = [];
+  const service = createLLMService({ providers: [
+    { name: 'groq', concurrency: 1, execute: async input => { calls.push(['groq', input]); throw new ProviderError('http_429'); } },
+    { name: 'notrack', concurrency: 1, execute: async input => { calls.push(['notrack', input]); throw new ProviderError('http_429'); } },
+    { name: 'bookwitch', concurrency: 1, execute: async input => { calls.push(['bookwitch', input]); return 'Follow-up'; } },
+  ] });
+  try {
+    assert.deepEqual(await service.processText('2'), { output: 'Follow-up', provider: 'bookwitch' });
+    assert.deepEqual(calls, [['groq', '2'], ['notrack', '2'], ['bookwitch', '2']]);
+    assert.equal(service.health()[0].lastError, 'http_429');
+    await service.processText('Next answer');
+    assert.deepEqual(calls.at(-1), ['bookwitch', 'Next answer']);
+    assert.equal(calls.length, 4);
+  } finally { service.close(); }
+});

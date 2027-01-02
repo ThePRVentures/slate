@@ -76,12 +76,25 @@ export async function createSlate(options = {}) {
     return { session: s, user };
   }
   function rateLimit(req, action, email) {
-    const buckets = [[digest(action + ':ip:' + req.socket.remoteAddress), 40], [digest(action + ':email:' + email), 10]];
+    // Interviews routinely need more than ten replies. Keep authentication
+    // limits strict while giving authenticated AI conversations their own budget.
+    const ai = action === 'llm';
+    const prefix = ai ? 'llm-chat' : action;
+    const buckets = [[digest(prefix + ':ip:' + req.socket.remoteAddress), ai ? 240 : 40], [digest(prefix + ':email:' + email), ai ? 60 : 10]];
     db.prepare('DELETE FROM attempts WHERE at<?').run(now() - 900);
+    let wait = 0;
     for (const [bucket, limit] of buckets) {
-      if (db.prepare('SELECT COUNT(*) AS n FROM attempts WHERE bucket=? AND at>?').get(bucket, now() - 900).n >= limit) {
-        fail(429, 'Too many attempts. Try again in 15 minutes.');
+      const row = db.prepare('SELECT COUNT(*) AS n, MIN(at) AS oldest FROM attempts WHERE bucket=? AND at>?').get(bucket, now() - 900);
+      if (row.n >= limit) {
+        wait = Math.max(wait, row.oldest + 900 - now());
       }
+    }
+    if (wait) {
+      const error = new HttpError(429, ai
+        ? `Slate's chat limit is reached. Try again in ${Math.ceil(wait / 60)} minute(s). Your typed answer is still here; no AI provider was called.`
+        : 'Too many attempts. Try again in 15 minutes.');
+      error.retryAfter = wait;
+      throw error;
     }
     for (const [bucket] of buckets) db.prepare('INSERT INTO attempts VALUES(?,?)').run(bucket, now());
   }
@@ -138,8 +151,8 @@ export async function createSlate(options = {}) {
       if (id && action === 'apply' && method === 'POST') return send(200, agents.apply(id, projectId, ctx.user.id, data));
       if (id && action === 'turn' && method === 'POST') {
         agents.get(id, projectId, ctx.user.id); // Ownership before any provider call.
-        rateLimit(req, 'llm', ctx.user.email);
         if (llmActive.has(ctx.user.id)) fail(429, 'An LLM request is already running for your account.');
+        rateLimit(req, 'llm', ctx.user.email);
         const controller = new AbortController();
         const disconnected = () => { if (!res.writableEnded) controller.abort(); };
         llmActive.add(ctx.user.id); res.once('close', disconnected);
@@ -425,7 +438,7 @@ export async function createSlate(options = {}) {
     } catch (error) {
       if (res.headersSent) return res.end();
       const status = error.status || 500;
-      if (status === 429) res.setHeader('Retry-After', '900');
+      if (status === 429) res.setHeader('Retry-After', String(error.retryAfter || 900));
       if (status === 500) console.error('Request failed:', error.message);
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ error: status === 500 ? 'Something went wrong. Please try again.' : error.message }));

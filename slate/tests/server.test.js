@@ -68,6 +68,35 @@ test('removed browser API is unavailable', async () => {
   } finally { await app.close(); }
 });
 
+test('chat has a separate 60-turn budget, accurate retry time and no provider call when blocked', async () => {
+  let clock = Math.floor(Date.now() / 1000), calls = 0;
+  const { app, client } = await start({ now: () => clock, llmService: {
+    processText: async () => { calls++; return { provider: 'mock', output: JSON.stringify({ question: '', draft: 'Goal: two meetings.', memory: '', missing: [] }) }; },
+    health: () => [], close() {},
+  } });
+  try {
+    const c = client(); await login(c);
+    const project = (await c.call('/api/projects', 'POST', { name: 'Chat limits' })).data.project;
+    const root = `/api/projects/${project.id}/agents`;
+    let s = (await c.call(root, 'POST', { purpose: 'brief-field', field: 'goal', context: {} })).data.interview;
+    for (let i = 0; i < 60; i++) {
+      const res = await c.call(`${root}/${s.id}/turn`, 'POST', { version: s.version, requestId: `chat-limit-turn-${i}`, action: 'answer', input: '2' });
+      assert.equal(res.status, 200); s = res.data.interview;
+    }
+    assert.equal(calls, 60);
+    clock += 120;
+    const turn = { version: s.version, requestId: 'chat-limit-turn-60', action: 'answer', input: '2' };
+    const blocked = await c.call(`${root}/${s.id}/turn`, 'POST', turn);
+    assert.equal(blocked.status, 429);
+    assert.match(blocked.data.error, /Slate's chat limit/);
+    assert.equal(blocked.headers.get('retry-after'), '780');
+    assert.equal(calls, 60);
+    clock += 781;
+    assert.equal((await c.call(`${root}/${s.id}/turn`, 'POST', turn)).status, 200);
+    assert.equal(calls, 61);
+  } finally { await app.close(); }
+});
+
 test('agent endpoints isolate interviews, enforce CSRF and password gates, and do not save canvas on apply', async () => {
   let calls = 0;
   const { app, client } = await start({ llmService: {

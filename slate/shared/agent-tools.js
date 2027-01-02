@@ -1,12 +1,12 @@
 // These are human-executed tools, never network or shell operations.
 export const HUMAN_TOOLS = {
   ask_user: { title: 'Answer a question', hint: 'Share what you know. Say when something is uncertain.' },
-  search_web: { title: 'Search the web', hint: 'Search in your own browser and paste a relevant excerpt with its source URL.' },
-  inspect_page: { title: 'Inspect a website', hint: 'Open the reference yourself. Paste what it actually says, not an assumed finding.' },
-  read_document: { title: 'Check a document', hint: 'Consult an approved document and paste only information you may share.' },
-  confirm_fact: { title: 'Confirm a fact', hint: 'Check with the responsible person or original record. Report if it is not confirmed.' },
+  search_web: { title: 'Find information online', hint: 'Open the search below. Read a useful page, then paste the relevant text and its link here.' },
+  inspect_page: { title: 'Read this page', hint: 'Open the website below, read it, then paste the useful text here.' },
+  read_document: { title: 'Check a document', hint: 'Open the document yourself. Paste the useful part and give the document’s name below.' },
+  confirm_fact: { title: 'Check this information', hint: 'Ask the person who knows, or check your records. Tell me what they say.' },
 };
-export const TOOL_OUTCOMES = { completed: 'Completed', not_found: 'Could not find it', inaccessible: 'Cannot access it', skipped: 'Skip with reason' };
+export const TOOL_OUTCOMES = { completed: 'Yes — here is what I found', not_found: 'I couldn’t find it', inaccessible: 'I couldn’t open it', skipped: 'I need to skip this' };
 export function safeReference(value) {
   try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password; } catch { return false; }
 }

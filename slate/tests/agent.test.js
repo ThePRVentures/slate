@@ -9,6 +9,7 @@ import { BRIEF_LABELS, briefAgentDefinition } from '../shared/brief-agent.js';
 import { REACT_PROTOCOL } from '../server/react-agent.js';
 import { readAgentProject } from '../server/agent-project.js';
 import { briefContext } from '../shared/agent-context.js';
+import { BRIEF_PROFILES } from '../shared/brief-profiles.js';
 import { LLMError } from '../server/llm.js';
 
 const response = (draft = '') => JSON.stringify({ question: draft ? '' : 'What do you deliver today?', draft, memory: 'User says implementation services. Buyer remains unknown.', missing: draft ? [] : ['Buyer not confirmed'] });
@@ -113,6 +114,117 @@ test('failure reasons survive resume, unknown errors are sanitized, and retries 
     assert.equal(resumed.turns.length, 1);
     assert.equal(resumed.state, 'waiting_for_human');
     assert.ok(!resumed.turns[0].activity.some(e => e.kind === 'error'));
+  } finally { db.close(); }
+});
+
+test('all eleven brief sections have distinct prompts, questions and isolated resumable interviews', async () => {
+  const fields = Object.keys(BRIEF_LABELS);
+  assert.deepEqual(Object.keys(BRIEF_PROFILES), fields);
+  assert.equal(new Set(fields.map(f => BRIEF_PROFILES[f].opening)).size, 11);
+  assert.equal(new Set(fields.map(f => BRIEF_PROFILES[f].analyze)).size, 11);
+  const db = await setup(), calls = [];
+  const agent = createAgentService({ db, llm: { processText: async (input, options) => {
+    const payload = JSON.parse(input); calls.push({ payload, ...options });
+    return { provider: 'mock', output: JSON.stringify({ question: BRIEF_PROFILES[payload.field].opening, draft: '', memory: `Private ${payload.field} interview`, missing: [], tool: null }) };
+  } } });
+  try {
+    const ids = new Set();
+    for (const field of fields) {
+      const s = agent.start(1, 1, { purpose: 'brief-field', field, context: { offering: 'Workflow automation' } });
+      ids.add(s.id);
+      const result = await agent.turn(s.id, 1, 1, { version: 1, requestId: `section-${field}-request-123`, action: 'ask' }, { authorize() {} });
+      const call = calls.at(-1), profile = BRIEF_PROFILES[field];
+      assert.ok(call.system.includes(`Brief specialist: ${field}`));
+      for (const value of Object.values(profile)) assert.ok(call.system.includes(value));
+      assert.ok(call.system.length <= 4000, `${field} exceeds provider instruction limit`);
+      assert.equal(call.payload.workingMemory, '');
+      assert.deepEqual(call.payload.recentTurns, []);
+      assert.equal(result.pendingTool.instructions, profile.opening);
+    }
+    assert.equal(ids.size, 11);
+    for (const field of fields) {
+      const resumed = agent.start(1, 1, { purpose: 'brief-field', field, context: {} });
+      assert.equal(resumed.memory, `Private ${field} interview`);
+      assert.equal(resumed.turns.length, 1);
+      assert.equal(agent.find(1, 2, 'brief-field', field), null);
+    }
+  } finally { db.close(); }
+});
+
+test('question tasks use the direct question rather than instructions for another assistant', async () => {
+  const db = await setup();
+  const question = 'What is one thing you build for a customer?';
+  const agent = createAgentService({ db, llm: { processText: async () => ({ provider: 'mock', output: JSON.stringify({
+    question, draft: '', memory: '', missing: [], message: 'For example: a dashboard showing daily sales.',
+    tool: { name: 'ask_user', title: 'Tell me what you make', instructions: 'Ask the user to name a deliverable. Then ask who uses it.', expected: 'One example' },
+  }) }) } });
+  try {
+    const s = agent.start(1, 1, { purpose: 'brief-field', field: 'offering', context: {} });
+    const result = await agent.turn(s.id, 1, 1, { version: 1, requestId: 'direct-question-123', action: 'ask' }, { authorize() {} });
+    assert.equal(result.pendingTool.instructions, question);
+    assert.equal(result.turns[0].response.question, question);
+    assert.match(result.turns[0].response.message, /^For example:/);
+  } finally { db.close(); }
+});
+
+test('question task metadata may be absent without rejecting the user answer', async () => {
+  const db = await setup();
+  try {
+    const agent = createAgentService({ db, llm: { processText: async () => ({ provider: 'mock', output: JSON.stringify({
+      question: 'Which decision does the report help your client make?', draft: '', memory: 'User calls the report Compenx.', missing: [],
+      tool: { name: 'ask_user', title: null, expected: '', instructions: null, query: null, url: null },
+    }) }) } });
+    const s = agent.start(1, 1, { purpose: 'brief-field', field: 'offering', context: {} });
+    const result = await agent.turn(s.id, 1, 1, { version: 1, requestId: 'optional-task-1234', action: 'answer', input: 'name is compenx, clients base their decision on this' }, { authorize() {} });
+    assert.equal(result.state, 'waiting_for_human');
+    assert.equal(result.pendingTool.instructions, result.turns[0].response.question);
+    assert.equal(result.pendingTool.url, '');
+    assert.equal(result.turns.length, 1);
+  } finally { db.close(); }
+});
+
+test('malformed next task is corrected once using the same saved observation', async () => {
+  const db = await setup(), prompts = [];
+  try {
+    const agent = createAgentService({ db, llm: { processText: async input => {
+      const p = JSON.parse(input); prompts.push(p);
+      return { provider: 'mock', output: JSON.stringify({ question: 'Which decision does it support?', draft: '', memory: 'Report is called Compenx.', missing: [],
+        tool: p.observation && !p.formatCorrection ? { name: 'ask_user', title: 'x'.repeat(121), instructions: 'Which decision?', expected: 'An example' } : null,
+      }) };
+    } } });
+    let s = agent.start(1, 1, { purpose: 'brief-field', field: 'offering', context: {} });
+    s = await agent.turn(s.id, 1, 1, { version: 1, requestId: 'question-start-123', action: 'ask' }, { authorize() {} });
+    const observation = { taskId: s.pendingTool.id, outcome: 'completed', text: 'name is compenx, clients base their decision on this', sourceUrl: '', sourceTitle: '', observedDate: '' };
+    const turn = { version: s.version, requestId: 'question-answer-123', action: 'observe', observation };
+    s = await agent.turn(s.id, 1, 1, turn, { authorize() {} });
+    assert.equal(prompts.length, 3);
+    assert.match(prompts.at(-1).formatCorrection, /title/);
+    assert.equal(prompts.at(-1).observation.text, observation.text);
+    assert.equal(s.turns.length, 2);
+    assert.ok(s.turns.at(-1).activity.some(e => e.text.includes('fixing the format')));
+    assert.equal(s.state, 'waiting_for_human');
+    await agent.turn(s.id, 1, 1, turn, { authorize() {} });
+    assert.equal(prompts.length, 3);
+  } finally { db.close(); }
+});
+
+test('task-format repair is bounded and does not relax unsupported-action validation', async () => {
+  const db = await setup(); let calls = 0, unsupported = false;
+  try {
+    const agent = createAgentService({ db, llm: { processText: async () => {
+      calls++;
+      return { provider: 'mock', output: JSON.stringify({ question: 'Which decision?', draft: '', memory: '', missing: [],
+        tool: { name: unsupported ? 'shell' : 'ask_user', title: 42, instructions: 'Which decision?', expected: 'An answer' },
+      }) };
+    } } });
+    const s = agent.start(1, 1, { purpose: 'brief-field', field: 'offering', context: {} });
+    const turn = { version: 1, requestId: 'bounded-task-1234', action: 'answer', input: 'Keep this answer' };
+    await assert.rejects(agent.turn(s.id, 1, 1, turn, { authorize() {} }), /could not format/);
+    assert.equal(calls, 2);
+    assert.equal(agent.get(s.id, 1, 1).turns[0].input, turn.input);
+    unsupported = true; calls = 0;
+    await assert.rejects(agent.turn(s.id, 1, 1, turn, { authorize() {} }), /cannot use/);
+    assert.equal(calls, 1);
   } finally { db.close(); }
 });
 

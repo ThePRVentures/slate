@@ -10,6 +10,10 @@ The read-only **read_project** tool accesses allowlisted business sections of th
 
 ## Resizable assistant panel
 
+### Plain-language questions and replies
+
+Ordinary questions show the actual question and an immediately visible answer box with **Send answer** and **Help me answer**. Technical task titles and expected-output checklists are hidden for questions. Help sends a recorded request to simplify the question, retaining any partial answer in that request; it does not pretend the task succeeded. Research steps say what to open and paste, using **What did you find?**, **Website link**, and **Date you checked it**. The general message box stays disabled during pending tasks and generation. Suggestions use **Use this answer**, followed by the page’s **Save draft**. Older saved model text is not rewritten; new prompts instruct the model to use everyday language.
+
 Assist opens a non-modal right-side panel, not a dialog. The desktop workspace reserves space so you can continue working beside it. Drag the left divider, or focus it and use Left/Right (32 pixels), Home or End to resize. Desktop width is stored locally, bounded to 360–820 pixels and available viewport space. On narrow screens it becomes an overlay, full-width on phones, without a modal backdrop or focus trap. Close/Escape returns focus to the opener. The transcript scrolls separately from the message composer.
 
 The active human request is a highlighted **Your action** card with instructions, expected output and safe external links. Choose **I have a result**, **I’m blocked** or **Skip task**, then submit the result/reason to resume the loop. You can instead ask for help in normal chat. A partly filled result disables the chat composer to avoid accidentally discarding it; **Cancel result** restores chat. Earlier requests remain collapsed in the transcript. Close, field switching, step navigation and route changes protect unsent assistant input independently of canvas edits.
@@ -19,6 +23,10 @@ Human tools: **ask_user**, **search_web**, **inspect_page**, **read_document**, 
 The conversation shows requested tools and returned observations. Only one human task is active. The message composer always accepts clarification, a change of direction, or an explanation of failure; a separate source/outcome form is optional. Plain chat messages are not structured verified evidence. Pending tasks survive reopening/restarting; submitted observations survive provider failure and use the existing idempotent retry flow. Unsent text warns before closing. A draft still requires explicit Apply and Save. Only the existing Step 1 Assist entry points are connected; other discovery tools have not been extended.
 
 ## Use in Step 1
+
+All 11 sections have dedicated profiles in `E:\businesscopilit\slate\shared\brief-profiles.js`: a distinct opening question, focus, analysis guidance and draft format. Offering focuses on deliverables/workflows; Buyer on buying roles and actual examples; Goal on decisions/success criteria; Geography on coverage; Deal size on currency/value/period; Exclusions on no-go rules; Constraints on delivery limits; Sources on claim/reference mapping; Lead on confirmed agreement; Review date on the actual date; Caveats on unresolved assumptions and checks. The server selects the profile by the validated field, and the panel shows that section's opening guidance. Model questions adapt to existing context rather than following a fixed questionnaire. Profile instructions guide the model but cannot guarantee relevance or accuracy.
+
+The shared ReAct engine and tools remain in use. Sessions, history and memory remain scoped to project + user + purpose + field; existing conversations resume without migration or deletion. Shared brief/project context can inform a section, but another section's private interview is not supplied.
 
 Open a project → Market Discovery → Kickoff & briefing. Each of the 11 Brief canvas fields has **Assist** in View and Edit modes.
 
@@ -61,6 +69,8 @@ The UI checks saved discovery version before applying. If another user saved dis
 Sources, factual claims, reviewer identity, agreement and dates must come from the user/context. Date outputs are validated as ISO calendar dates. There is no web browsing or independent factual verification; prompt instructions cannot guarantee factual correctness. Always review generated suggestions.
 
 ## Validation
+
+Question tasks tolerate absent title/expected text and absent or null search/link fields. Supported tasks with malformed display fields receive at most one automatic format-correction call within the five-decision limit, using the original saved answer. The correction is shown in activity and may use additional provider quota. Unsupported tools and unsafe/invented links remain rejected. If correction fails, **Try again** reuses the saved turn; it does not insert the answer twice.
 
 Follow-up questions with an omitted or null tool are normalized to `ask_user`. Whole-response JSON Markdown fences are unwrapped before strict validation; arbitrary prose is not accepted. Omitted human-task query/URL fields default to empty strings. Failed turns retain controlled error messages in activity (unknown exceptions receive a generic message), and retry replaces that attempt's trace without duplicating the user message. UI errors appear beside the composer. A synthetic live Groq check using a vague technology-offering answer succeeded; this is not a guarantee of provider availability or reliability.
 
